@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "CLAUDE.md", "counts": {"avoided-word": 1}},
+    {"key": "README.md", "counts": {"avoided-word": 2}},
+    {"key": "docs/install.md", "counts": {"avoided-word": 1}},
+    {"key": "docs/layout.md", "counts": {"avoided-word": 1}},
+    {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},
+    {"key": "tests/test_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/test_gate_result.py", "counts": {"avoided-word": 1}}
+  ]
+}

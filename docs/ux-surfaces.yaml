@@ -819,7 +819,7 @@ surfaces:
     reach:
       - Settings
     holds:
-      - Text size, with Small, Default and Large
+      - Text size, with Small, Default and Large, on its own line when the row is too narrow for it
       - Full screen on Edge, a switch shown only in Edge
     does:
       - applies at once and is remembered in the browser

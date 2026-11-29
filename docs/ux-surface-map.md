@@ -834,7 +834,7 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** Settings
 - **Holds:**
-  - Text size, with Small, Default and Large
+  - Text size, with Small, Default and Large, on its own line when the row is too narrow for it
   - Full screen on Edge, a switch shown only in Edge
 - **Does:**
   - applies at once and is remembered in the browser

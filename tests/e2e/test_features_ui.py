@@ -139,8 +139,34 @@ def test_copilot_cli_switch_persists_across_a_reload(page, base_url):
     assert config.load()["features"] == {"copilot_cli": False}
 
 
-def test_the_features_group_fits_the_screen_in_both_themes(page):
+# How far the Text size control and its segments stick out of the row's padding box, in px.
+TEXT_SIZE_FIT = """() => {
+  const control = document.querySelector('#set-textsize');
+  const row = control.closest('.settings-row');
+  const style = getComputedStyle(row), box = row.getBoundingClientRect();
+  const left = box.left + parseFloat(style.paddingLeft), right = box.right - parseFloat(style.paddingRight);
+  const parts = [control, ...control.children].map((el) => el.getBoundingClientRect());
+  return {
+    outside: Math.max(0, ...parts.map((r) => Math.max(left - r.left, r.right - right))),
+    scrolls: row.scrollWidth - row.clientWidth,
+  };
+}"""
+
+
+def test_the_settings_rows_fit_the_screen_in_both_themes(page):
     _open_settings(page)
+    for width in (390, 360):
+        page.set_viewport_size({"width": width, "height": 844})
+        for theme in ("light", "dark"):
+            for size in ("small", "default", "large"):
+                page.evaluate(
+                    "([t, s]) => Object.assign(document.documentElement.dataset, {theme: t, textsize: s})",
+                    [theme, size],
+                )
+                fit = page.evaluate(TEXT_SIZE_FIT)
+                assert fit["outside"] <= 0.5 and fit["scrolls"] == 0, (width, theme, size, fit)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.evaluate("document.documentElement.dataset.textsize = 'default'")
     for theme in ("light", "dark"):
         page.evaluate("t => document.documentElement.setAttribute('data-theme', t)", theme)
         page.locator("#group-features").scroll_into_view_if_needed()

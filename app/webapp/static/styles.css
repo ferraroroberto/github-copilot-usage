@@ -169,6 +169,10 @@ body {
  * A compact one sizes to its labels instead of filling the row. */
 .seg-mini { margin-left: auto; width: fit-content; flex: none; }
 .seg-mini .segmented-item { padding: 0 10px; }
+/* Its equal columns cannot shrink below the longest label, so a settings row too narrow for the
+ * label and the control drops the control to its own line. The block padding keeps a one-line
+ * row at --row-md. */
+.settings-row:has(> .seg-mini) { flex-wrap: wrap; row-gap: var(--space-xs); padding-block: var(--space-sm); }
 
 /* ---- stat tiles ---- */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }

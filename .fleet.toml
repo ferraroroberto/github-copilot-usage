@@ -239,8 +239,8 @@ derive = "derive"
 # request explorer's filters, history and pagination, the session sheet, the stale-tab refresh).
 # The 21st is the runtime request-budget check (tests/e2e/budget), the only test that counts the
 # page's requests over a visible and a hidden minute.
-# junit_xml holds the per-test seconds /e2e-audit reads. The gate overwrites it on each run; it sits
-# in pytest's own cache folder, git-ignored and outside every code folder.
+# junit_xml holds the per-test seconds /e2e-audit reads. The gate overwrites it on each full browser
+# run; it sits in pytest's own cache folder, git-ignored and outside every code folder.
 [e2e]
 test_budget = 21
 junit_xml   = ".pytest_cache/e2e-junit.xml"
@@ -249,6 +249,24 @@ junit_xml   = ".pytest_cache/e2e-junit.xml"
 [[e2e.rule]]
 tier   = "full"
 prefix = "app/"
+
+[[e2e.rule]]              # stamps ?v= into the shell and the ES-module imports the browser loads
+tier = "full"
+path = "src/static_versioning.py"
+
+[[e2e.rule]]              # answers the shell's conditional GET, so it decides what a reload shows
+tier = "full"
+path = "src/shell_etag.py"
+
+[[e2e.rule]]              # unit test modules; conftest.py and e2e/ stay unmatched, so they run the suite
+tier       = "none"
+prefix     = "tests/test_"
+extensions = ["py"]
+
+[[e2e.rule]]              # the logic layer: the unit suite covers it
+tier       = "none"
+prefix     = "src/"
+extensions = ["py"]
 
 [[e2e.rule]]              # prose outside the app is never rendered by it
 tier       = "none"

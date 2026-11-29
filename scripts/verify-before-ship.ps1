@@ -6,16 +6,21 @@
 .DESCRIPTION
     Stages:
       1. byte-compile      - every .py under app/ src/ tests/ parses
-      2. pytest            - the unit suite (fixtures only), bracketed by the runtime
-                             write probe (scripts/runtime_write_ratchet.py --snapshot
-                             before, --probe after): any untracked or ignored file the
-                             tests left under a code folder fails; then the request
-                             budget on webkit (scripts/tools/webkit_budget_check.py):
-                             this repo's browser tests use raw playwright.sync_api
-                             with no pytest --browser option, so it prints [NOT RUN]
-                             (exit 6), never a pass; exit 3 is a failure. pytest
-                             writes per-test seconds to the JUnit XML that
-                             .fleet.toml `[e2e] junit_xml` names
+      2. pytest            - the unit suite (fixtures only), then the browser suite
+                             as scripts/classify_e2e.py routes the diff against
+                             .fleet.toml `[e2e]` (a backend, unit-test or prose
+                             diff skips it; no verdict runs all of it), bracketed
+                             by the runtime write probe
+                             (scripts/runtime_write_ratchet.py --snapshot before,
+                             --probe after): any untracked or ignored file the tests
+                             left under a code folder fails. After a browser run,
+                             the request budget on webkit
+                             (scripts/tools/webkit_budget_check.py): this repo's
+                             browser tests use raw playwright.sync_api with no
+                             pytest --browser option, so it prints [NOT RUN]
+                             (exit 6), never a pass; exit 3 is a failure. A full
+                             browser run writes per-test seconds to the JUnit XML
+                             that .fleet.toml `[e2e] junit_xml` names
       3. structure ratchet - scripts/structure_ratchet.py: file size, function
                              length, flat directories, the src -> app layer
                              contract and the root layout against the baseline;
@@ -131,27 +136,52 @@ Invoke-Stage "byte-compile"      { & $py -m compileall -q app src tests }
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
-Invoke-Stage "pytest"            { & $py -m pytest -q --junitxml=.pytest_cache/e2e-junit.xml }
+Invoke-Stage "pytest (unit)"     { & $py -m pytest -q --ignore=tests/e2e }
 
-# The nightly engine is WebKit; this stage reruns the request-budget tests on it. 0 passed;
-# 4 (WebKit not installed), 5 (no budget test) and 6 (pytest has no --browser option) are
-# "not run", printed as such and never as a pass; anything else, 3 (not confirmed) included, fails.
-Write-Host ""
-Write-Host ">> request budget on webkit" -ForegroundColor Cyan
-& $py "scripts/tools/webkit_budget_check.py"
-$webkitBudget = $LASTEXITCODE
-if ($webkitBudget -eq 0) {
-    Write-Host "[PASS] request budget on webkit" -ForegroundColor Green
-} elseif ($webkitBudget -eq 4) {
-    Write-Host "[NOT RUN] request budget on webkit - WebKit is not installed here, so the nightly's engine was not checked" -ForegroundColor Yellow
-} elseif ($webkitBudget -eq 5) {
-    Write-Host "[NOT RUN] request budget on webkit - no request-budget test in this repo" -ForegroundColor Yellow
-} elseif ($webkitBudget -eq 6) {
-    Write-Host "[NOT RUN] request budget on webkit - this repo's pytest has no --browser option, so the nightly's engine was not checked" -ForegroundColor Yellow
-} else {
-    Write-Host "[FAIL] request budget on webkit (exit $webkitBudget)" -ForegroundColor Red
-    Complete-Gate 1
+# e2e-routing:begin
+# The browser suite runs as scripts/classify_e2e.py routes the branch's diff against .fleet.toml
+# `[e2e]`. No verdict (the classifier failed, or this interpreter predates tomllib) runs the whole
+# suite. The verdict's browser list is not passed on: these tests drive their own Chromium and
+# this pytest has no --browser option.
+$e2e = @{ E2E_TIER = "full"; E2E_PYTEST_TARGET = "tests/e2e"; E2E_REASON = "no verdict from the classifier" }
+$verdict = @{}
+foreach ($line in (& $py "scripts/classify_e2e.py")) {
+    if ($line -match '^(E2E_[A-Z_]+)=(.*)$') { $verdict[$matches[1]] = $matches[2] }
 }
+if ($verdict["E2E_TIER"]) { $e2e = $verdict }
+$tier = $e2e["E2E_TIER"]
+Write-Host ""
+Write-Host ">> e2e routing: $tier - $($e2e['E2E_REASON'])" -ForegroundColor Cyan
+if ($tier -eq "skip") {
+    Write-Host "[SKIP] pytest (e2e) and request budget on webkit - the diff touches no browser surface" -ForegroundColor DarkGray
+} else {
+    # A `surface` verdict names several targets, space-separated.
+    $e2eArgs = @("-q") + @($e2e["E2E_PYTEST_TARGET"] -split '\s+' | Where-Object { $_ })
+    # A narrowed run would overwrite the whole suite's per-test timing.
+    if ($tier -eq "full") { $e2eArgs += "--junitxml=.pytest_cache/e2e-junit.xml" }
+    Invoke-Stage "pytest (e2e)" { & $py -m pytest @e2eArgs }
+
+    # The nightly engine is WebKit; this stage reruns the request-budget tests on it. 0 passed;
+    # 4 (WebKit not installed), 5 (no budget test) and 6 (pytest has no --browser option) are
+    # "not run", printed as such and never as a pass; anything else, 3 (not confirmed) included, fails.
+    Write-Host ""
+    Write-Host ">> request budget on webkit" -ForegroundColor Cyan
+    & $py "scripts/tools/webkit_budget_check.py"
+    $webkitBudget = $LASTEXITCODE
+    if ($webkitBudget -eq 0) {
+        Write-Host "[PASS] request budget on webkit" -ForegroundColor Green
+    } elseif ($webkitBudget -eq 4) {
+        Write-Host "[NOT RUN] request budget on webkit - WebKit is not installed here, so the nightly's engine was not checked" -ForegroundColor Yellow
+    } elseif ($webkitBudget -eq 5) {
+        Write-Host "[NOT RUN] request budget on webkit - no request-budget test in this repo" -ForegroundColor Yellow
+    } elseif ($webkitBudget -eq 6) {
+        Write-Host "[NOT RUN] request budget on webkit - this repo's pytest has no --browser option, so the nightly's engine was not checked" -ForegroundColor Yellow
+    } else {
+        Write-Host "[FAIL] request budget on webkit (exit $webkitBudget)" -ForegroundColor Red
+        Complete-Gate 1
+    }
+}
+# e2e-routing:end
 Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
 Invoke-Stage "structure ratchet" { & $py "scripts/structure_ratchet.py" }
 Invoke-Stage "instruction ratchet" { & $py "scripts/instruction_ratchet.py" }

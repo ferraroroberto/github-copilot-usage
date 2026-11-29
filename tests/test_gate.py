@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -37,10 +40,43 @@ def test_gate_writes_the_junit_file_the_e2e_timing_source_names():
     fleet = (ROOT / ".fleet.toml").read_text(encoding="utf-8")
     declared = re.search(r'^junit_xml\s*=\s*"([^"]+)"', fleet, flags=re.M)
     assert declared, ".fleet.toml [e2e] declares no junit_xml"
+    assert '"--junitxml=%s"' % declared.group(1) in _routing_block()
+
+
+def _routing_block() -> str:
     gate = (ROOT / "scripts" / "verify-before-ship.ps1").read_text(encoding="utf-8")
-    stage = re.search(r'^Invoke-Stage\s+"pytest"\s+\{([^}]*)\}', gate, flags=re.M)
-    assert stage, "the gate has no pytest stage"
-    assert "--junitxml=%s" % declared.group(1) in stage.group(1).split()
+    match = re.search(r"# e2e-routing:begin\n(.*?)# e2e-routing:end", gate, re.DOTALL)
+    assert match, "the gate lost its e2e-routing block"
+    return match.group(1)
+
+
+@pytest.mark.skipif(sys.platform != "win32" or not shutil.which("powershell"), reason="the gate is a PowerShell script")
+@pytest.mark.parametrize(
+    "verdict, runs_browser",
+    [
+        (["E2E_TIER=skip", "E2E_PYTEST_TARGET="], False),
+        (["E2E_TIER=full", "E2E_PYTEST_TARGET=tests/e2e"], True),
+        ([], True),  # a classifier that answers nothing never narrows
+    ],
+)
+def test_gate_runs_the_browser_suite_as_the_classifier_routes_it(verdict, runs_browser):
+    """The gate's routing block, run for real with the interpreter replaced by a recorder."""
+    answer = "; ".join("'%s'" % line for line in verdict)
+    scenario = "\n".join([
+        "function Fake-Py { if ($args[0] -eq 'scripts/classify_e2e.py') { %s } "
+        'else { Write-Host "RAN $args"; $global:LASTEXITCODE = 0 } }' % answer,
+        "function Invoke-Stage { param($Name, $Body) & $Body }",
+        "$py = 'Fake-Py'; $global:LASTEXITCODE = 0",
+        _routing_block(),
+    ])
+    run = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", scenario],
+        cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+        stdin=subprocess.DEVNULL, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    suite_runs = [line.split() for line in run.stdout.splitlines() if line.startswith("RAN -m pytest")]
+    assert any("tests/e2e" in words for words in suite_runs) is runs_browser, run.stdout
 
 
 def test_static_ratchet_without_npx_is_not_confirmed():

@@ -32,7 +32,7 @@ Standalone, public, local-only dashboard for GitHub Copilot usage: a FastAPI JSO
 powershell -File scripts/verify-before-ship.ps1
 ```
 
-That runs `compileall -q app src tests`, `pytest -q`, and these ratchets, each a `scripts/<name>_ratchet.py` vendored byte-for-byte (`.fleet.toml` `[vendored]`) with a baseline `.<name>-ratchet-baseline.json` (all empty). **The exact stage count and order are declared once, in `scripts/verify-before-ship.ps1`'s own header comment** — treat that as canonical; this list only adds what each ratchet checks beyond its name, and `docs/layout.md` points here instead of repeating it:
+That runs `compileall -q app src tests`, `pytest -q` (the unit suite, then the browser suite as `scripts/classify_e2e.py` routes the diff against `.fleet.toml` `[e2e]`), and these ratchets, each a `scripts/<name>_ratchet.py` vendored byte-for-byte (`.fleet.toml` `[vendored]`) with a baseline `.<name>-ratchet-baseline.json` (all empty). **The exact stage count and order are declared once, in `scripts/verify-before-ship.ps1`'s own header comment** — treat that as canonical; this list only adds what each ratchet checks beyond its name, and `docs/layout.md` points here instead of repeating it:
 
 - **structure** (below).
 - **instruction**: holds `CLAUDE.md`/`AGENTS.md` to the prompt-audit lint rules and size caps.

@@ -136,7 +136,7 @@ def decode_file_uri(uri: str) -> Optional[str]:
     raw = unquote(parsed.path)
     if parsed.scheme == "vscode-remote":
         return raw  # keep the remote path verbatim, it is still a useful label
-    # Windows: "/c:/projects/repo" -> "C:\projects\repo"
+    # Windows: "/c:/<root>/repo" -> "C:\<root>\repo"
     stripped = raw.lstrip("/")
     if len(stripped) >= 2 and stripped[1] == ":":
         return stripped[0].upper() + stripped[1:].replace("/", "\\")

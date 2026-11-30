@@ -68,6 +68,12 @@
                              [install.migrate] that does not parse, or docs/install.md
                              without its Install, Update or Migrate section, against the
                              baseline; exit 3 is a failure
+     16. glossary ratchet      - scripts/glossary_ratchet.py: a word the glossaries list
+                             under _Avoid_ against the baseline; exit 3 is a failure
+     17. personal data ratchet - scripts/personal_data_ratchet.py: a local user path, an
+                             email address, the owner's handle or a word from the
+                             machine-local term list in a tracked file, against the
+                             baseline; no term list to read is exit 3, a failure
 
     Verdict line: the last line on stdout is `GATE-RESULT: PASS` or
     `GATE-RESULT: FAIL`, on every path that can still run code. Never pipe the
@@ -197,6 +203,7 @@ Invoke-Stage "ux surface ratchet" { & $py "scripts/ux_surface_ratchet.py" }
 Invoke-Stage "request budget ratchet" { & $py "scripts/request_budget_ratchet.py" }
 Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
+Invoke-Stage "personal data ratchet" { & $py "scripts/personal_data_ratchet.py" }
 
 Write-Host ""
 Write-Host "[PASS] all checks green - safe to ship." -ForegroundColor Green

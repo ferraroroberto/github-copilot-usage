@@ -106,8 +106,8 @@ def test_model_falls_back_to_details_string(tmp_path):
 
 
 def test_decode_file_uri_windows_and_posix():
-    assert decode_file_uri("file:///e%3A/automation/repo") == "E:\\automation\\repo"
-    assert decode_file_uri("file:///home/rob/repo") == "/home/rob/repo"
+    assert decode_file_uri("file:///e%3A/proj/repo") == "E:\\proj\\repo"
+    assert decode_file_uri("file:///home/you/repo") == "/home/you/repo"
     assert decode_file_uri("https://example.com/x") is None
 
 

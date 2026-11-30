@@ -168,7 +168,7 @@ GET /api/usage/time      foreground minutes: ?days=7&by=day|device|view
 .venv/Scripts/python.exe -m app         # run without opening a browser
 ```
 
-Verification gate (also needs Node, for `jscpd`): `powershell -File scripts/verify-before-ship.ps1`. Its last stdout line is `GATE-RESULT: PASS` or `GATE-RESULT: FAIL`; don't pipe it (a pipe hides the exit code), and treat a run without that line as not passed. The browser tests run as the branch's diff needs (`.venv/Scripts/python.exe scripts/classify_e2e.py` prints the verdict): a change confined to backend code, unit tests or prose skips them, and anything unrecognised runs them all.
+Verification gate (also needs Node, for `jscpd`, and a personal-data term list at `~/.config/personal-data/terms.toml` holding the lists `names`, `handles`, `emails`, `domains` and `apps`, each may be empty): `powershell -File scripts/verify-before-ship.ps1`. Its last stdout line is `GATE-RESULT: PASS` or `GATE-RESULT: FAIL`; don't pipe it (a pipe hides the exit code), and treat a run without that line as not passed. The browser tests run as the branch's diff needs (`.venv/Scripts/python.exe scripts/classify_e2e.py` prints the verdict): a change confined to backend code, unit tests or prose skips them, and anything unrecognised runs them all.
 
 The gate's WebKit request-budget stage prints `[NOT RUN]` here, and the gate still passes. The browser tests drive raw `playwright.sync_api` fixtures (`tests/conftest.py`), so this pytest has no `--browser` option for the stage to point at WebKit; it reports that as its own state, never as a pass. Moving to pytest-playwright would make the stage run, and is a separate decision.
 

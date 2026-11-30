@@ -1,7 +1,7 @@
-"""The tray restart finds its own process under either spelling of the fleet root.
+"""The tray restart finds its own process under either spelling of the checkout's root.
 
-`E:\\automation` is a junction to `C:\\automation`, so one checkout has two paths and a
-tray started from one carries it in its command line. `Test-UnderVenv` (in
+A root folder that is a junction (here `E:\\apps` to `C:\\apps`) gives one checkout two
+paths, and a tray started from one carries it in its command line. `Test-UnderVenv` (in
 `scripts/tray_match.ps1`, the match `tray_lifecycle.ps1` uses to detect and to
 reclaim) is run for real over synthetic command lines; a sibling checkout and another
 repo must stay unmatched so the restart never touches them. `/health` carries the
@@ -31,19 +31,19 @@ windows_only = pytest.mark.skipif(
     reason="the tray match is a Windows PowerShell script",
 )
 
-VENV = r"C:\automation\some-repo\.venv"
+VENV = r"C:\apps\some-repo\.venv"
 TRAY = r' -m app.tray'
 
 # (command line, expected match)
 CASES: List[Tuple[str, bool]] = [
-    (r'"C:\automation\some-repo\.venv\Scripts\pythonw.exe"' + TRAY, True),
-    (r'"E:\automation\some-repo\.venv\Scripts\pythonw.exe"' + TRAY, True),
-    (r'C:/automation/some-repo/.venv/Scripts/pythonw.exe' + TRAY, True),
-    (r'e:/Automation/Some-Repo/.venv/Scripts/pythonw.exe' + TRAY, True),
-    (r'"C:\automation\some-repo-wt-228\.venv\Scripts\pythonw.exe"' + TRAY, False),
-    (r'"C:\automation\other-repo\.venv\Scripts\pythonw.exe"' + TRAY, False),
-    (r'"C:\elsewhere\automation\some-repo\.venv\Scripts\pythonw.exe"' + TRAY, False),
-    (r'"C:\automation\some-repo\.venv-old\Scripts\pythonw.exe"' + TRAY, False),
+    (r'"C:\apps\some-repo\.venv\Scripts\pythonw.exe"' + TRAY, True),
+    (r'"E:\apps\some-repo\.venv\Scripts\pythonw.exe"' + TRAY, True),
+    (r'C:/apps/some-repo/.venv/Scripts/pythonw.exe' + TRAY, True),
+    (r'e:/apps/Some-Repo/.venv/Scripts/pythonw.exe' + TRAY, True),
+    (r'"C:\apps\some-repo-wt-228\.venv\Scripts\pythonw.exe"' + TRAY, False),
+    (r'"C:\apps\other-repo\.venv\Scripts\pythonw.exe"' + TRAY, False),
+    (r'"C:\elsewhere\apps\some-repo\.venv\Scripts\pythonw.exe"' + TRAY, False),
+    (r'"C:\apps\some-repo\.venv-old\Scripts\pythonw.exe"' + TRAY, False),
     ("", False),
 ]
 
@@ -68,7 +68,7 @@ def _match_all(venv_dir: str) -> List[bool]:
 @windows_only
 @pytest.mark.parametrize(
     "venv_dir",
-    [VENV, r"E:\automation\some-repo\.venv", "C:/automation/some-repo/.venv", "C:\\automation\\some-repo\\.venv\\"],
+    [VENV, r"E:\apps\some-repo\.venv", "C:/apps/some-repo/.venv", "C:\\apps\\some-repo\\.venv\\"],
 )
 def test_match_ignores_the_spelling_of_the_caller_and_the_process(venv_dir: str) -> None:
     assert _match_all(venv_dir) == [expected for _, expected in CASES]

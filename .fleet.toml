@@ -84,6 +84,7 @@ restart_check = { src = "src/restart_check.py", sha = "f8c2f66eae7a69f3c83438657
 ratchet_baseline = { src = "scripts/ratchet_baseline.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/ratchet_baseline.py" }
 personal_data_ratchet = { src = "scripts/personal_data_ratchet.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/personal_data_ratchet.py" }
 ps_script = { src = "src/ps_script.py", sha = "2d786d295c9b8d545aaf35703889638096f251ad", dest = "src/ps_script.py" }
+surface_capture = { src = "tests/e2e/_surface.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "tests/e2e/_surface.py" }
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "docs/fleet-glossary.md" }
 glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "dae54909419be4d63b1aca69552535eed3187073", dest = "scripts/glossary_ratchet.py" }
 
@@ -272,6 +273,18 @@ extensions = ["py"]
 [[e2e.rule]]              # prose outside the app is never rendered by it
 tier       = "none"
 extensions = ["md"]
+
+# [design.review] -- how fleet-config's /design-review reads this app. The theme is stamped on
+# html[data-theme] from this localStorage key, so a capture sets it to get a true dark shot.
+[design.review]
+theme_storage_key = "copilot-usage.theme"
+
+# `measure --synthetic` and `--e2e` walk this throwaway dashboard (invented records, a temp data folder,
+# outbound connections blocked), never the live tray (scripts/design_review_synthetic.py). The e2e leg
+# then runs tests/e2e, whose surface() calls open the sheets, menu and toast the walk cannot.
+[design.review.synthetic]
+command = ["scripts/design_review_synthetic.py"]
+startup_timeout_s = 60
 
 # [[design.accepted]] -- a design_lint finding this repo has judged and keeps. The icon family
 # is committed and linked; this public repo generates it with the standalone Pillow-only

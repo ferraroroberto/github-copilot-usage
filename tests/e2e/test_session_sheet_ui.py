@@ -17,6 +17,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="playwright is not 
 from src import aggregate  # noqa: E402
 from src.vscode_parser import RequestRecord  # noqa: E402
 from tests.conftest import TODAY_NOON  # noqa: E402
+from tests.e2e._surface import surface  # noqa: E402
 
 LONG_PROMPT = "explain this module " + "and its callers " * 20
 
@@ -29,6 +30,7 @@ def _record(n: int, **over) -> RequestRecord:
         model_requested="auto", model="gpt-5-mini", prompt_tokens=10_000 + 2_000 * n, completion_tokens=300,
         credits=1.0, elapsed_ms=1500, cache_read_tokens=4_000, cache_write_tokens=500,
         usage_source="vscode",
+        prompt_details=[{"category": "System", "label": "Tool Definitions", "percentageOfPrompt": 60}],
     )
     fields.update(over)
     return RequestRecord(**fields)
@@ -76,6 +78,7 @@ def _facts(page, index: int) -> dict:
 
 def test_requests_open_in_place_with_every_bucket_and_the_sheet_lists_prompt_growth_at_the_page_column_width(page, base_url):
     _open_sheet(page, base_url)
+    surface(page, "drill.session")
 
     # a tap opens a measured request: every bucket and the full prompt, no hover
     assert page.locator("#sd-req-0").is_hidden()
@@ -122,6 +125,14 @@ def test_requests_open_in_place_with_every_bucket_and_the_sheet_lists_prompt_gro
         sheet = page.locator("#session-dialog").bounding_box()
         assert abs(sheet["width"] - card["width"]) <= 1, width
         assert abs(sheet["x"] - card["x"]) <= 1, width
+
+    # the composition card on Trends opens the context drill-down over the whole prompt
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("#sd-close")
+    page.click('.tabs .tab[data-tab="trends"]')
+    page.click("#context-open")
+    page.wait_for_selector("#context-dialog[open] .action-row")
+    surface(page, "drill.context")
 
 
 def test_on_a_desktop_the_sheet_shares_the_page_columns_edges_beside_the_side_nav(browser, base_url):

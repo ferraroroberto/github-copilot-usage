@@ -26,6 +26,11 @@ from src.vscode_parser import RequestRecord
 TODAY_NOON = datetime.combine(date.today(), clock(12, 0)).astimezone()
 
 PHONE = {"width": 390, "height": 844}
+# A phone user agent: the design review files a captured screen as a phone one by it, not by the viewport.
+PHONE_UA = (
+    "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/126.0.0.0 Mobile Safari/537.36"
+)
 KEEP_ALIVE_SECONDS = 120
 
 # Chromium reports a drained ephemeral port pool as this error on a page load, whatever the page is.
@@ -170,7 +175,7 @@ def phone_context(browser):
     A context owns its connection pool, so sharing it lets every test reuse the connections to a server
     instead of dialling new loopback sockets.
     """
-    context = browser.new_context(viewport=PHONE, has_touch=True, is_mobile=True)
+    context = browser.new_context(viewport=PHONE, has_touch=True, is_mobile=True, user_agent=PHONE_UA)
     context.usage_posts = []
     context.route(
         "**/api/usage/**",

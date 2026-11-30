@@ -205,8 +205,27 @@ surfaces:
       - the bottom of every tab
     holds:
       - the build line, with the commit and the build time
+    does:
+      - the build line opens the restart sheet
     states:
       - blank until the version loads, and names `unknown` when the server reports no commit
+    links:
+      - to: app.restart-sheet
+        via: the build line
+
+  - id: app.restart-sheet
+    area: chrome
+    title: Restart sheet
+    root: data-surface
+    reach:
+      - the build line in the page footer
+    holds:
+      - the restart button, a note on how the restart went and, where the server offers it, a check for updates and a pull
+    does:
+      - the restart button restarts the tray and reports whether a new process is serving
+    states:
+      - the build line stays plain text when the server offers no restart
+    why: the shared page-foot component, so a restart is confirmed by the build changing, from the phone too
 
   - id: chrome.toast
     area: chrome

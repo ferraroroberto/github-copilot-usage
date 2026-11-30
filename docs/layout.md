@@ -53,7 +53,7 @@ github-copilot-usage/
 │   ├── runtime_data.py        # vendored byte-for-byte; the runtime-data root and its `FLEET_DATA_ROOT` / `<APP>_DATA_DIR` overrides
 │   └── usage_store.py         # the usage database path, resolved through `runtime_data`; creates nothing
 │
-├── tests/                     # pytest suite, fixtures only — no real logs or credentials; test_python_floor.py holds the 3.9 promise; e2e/ drives the dashboard in a phone-sized browser when Playwright is installed, through one shared Chromium context and a keep-alive test server so a run leaves few TIME_WAIT sockets, and names a drained port pool as its own failure (conftest.py); e2e/budget/ runs the vendored runtime request check on the main page, a visible and a hidden minute on a fake clock against `[request_budget] visible_requests_per_minute` in `.fleet.toml`
+├── tests/                     # pytest suite, fixtures only — no real logs or credentials; test_python_floor.py holds the 3.9 promise; e2e/ drives the dashboard in a phone-sized browser when Playwright is installed, through one shared Chromium context and a keep-alive test server so a run leaves few TIME_WAIT sockets, and names a drained port pool as its own failure (conftest.py); e2e/budget/ runs the vendored runtime request check on the main page, a visible and a hidden minute on a fake clock against `[request_budget] visible_requests_per_minute` in `.fleet.toml`; e2e/conftest.py keeps this machine's config, .env, logs and tailnet out of every browser module; e2e/_surface.py is vendored byte-for-byte and captures a sheet, menu or toast for the design review where a test calls `surface(page, "<surface id>")`
 ├── scripts/
 │   ├── start.bat, start.sh    # foreground launch (Windows / macOS and Linux); start.bat resolves the repo root from its own folder
 │   ├── verify-before-ship.ps1 # the local gate; stage list and order are CLAUDE.md's "Verification gate" section, kept in sync with this script's own header comment
@@ -73,6 +73,7 @@ github-copilot-usage/
 │   ├── box_lock_gate.ps1      # vendored byte-for-byte; the shared load lock the gate enters before running any stage
 │   ├── classify_e2e.py        # vendored byte-for-byte; maps a diff to an e2e tier from `.fleet.toml` `[e2e]` rules
 │   ├── gen_icons.py           # regenerates the PWA icon family under app/webapp/static/
+│   ├── design_review_synthetic.py # the throwaway dashboard `[design.review.synthetic]` in `.fleet.toml` boots: invented records, a temp data folder, a free loopback port, no outbound connection and no restart write
 │   ├── tray_lifecycle.ps1     # detect / stop / start / verify the tray, called by `tray.bat`
 │   └── tray_match.ps1         # the command-line match it uses, blind to which spelling of the fleet root a process carries
 └── docs/                      # durable reference (this file; install.md for a new machine and what to copy)

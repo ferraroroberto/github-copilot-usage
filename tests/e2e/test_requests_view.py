@@ -17,6 +17,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="playwright is not 
 from src import aggregate  # noqa: E402
 from src.vscode_parser import RequestRecord  # noqa: E402
 from tests.conftest import TODAY_NOON  # noqa: E402
+from tests.e2e._surface import surface  # noqa: E402
 
 
 def _records() -> List[RequestRecord]:
@@ -120,6 +121,7 @@ def test_unbilled_rows_show_without_a_credit_range_and_a_row_opens_its_session(p
 
 def test_pagination_walks_the_pages_with_history_entries_and_the_phone_layout_holds_and_the_empty_state_reads(page, base_url):
     _open(page, base_url)
+    surface(page, "drill.requests")
     assert page.inner_text("#rq-page") == "Page 1 of 2"
     assert page.is_disabled("#rq-prev")
     page.click("#rq-next")

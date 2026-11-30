@@ -16,6 +16,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api", reason="playwright is not installed")
 
 from src import aggregate, config, refresh  # noqa: E402
+from tests.e2e._surface import surface  # noqa: E402
 from src.vscode_parser import RequestRecord  # noqa: E402
 
 NOW = datetime.now(tz=timezone.utc)
@@ -203,6 +204,7 @@ def test_each_tab_shows_its_own_pane_under_one_page_header(page):
     assert page.get_attribute("#filters-btn", "aria-label") == "Filters & sort" and page.locator("#filters-count").is_hidden()
     page.click("#filters-btn")
     page.wait_for_selector("#filters-dialog[open]")
+    surface(page, "sessions.filters")
     page.click('#filters-dialog [data-sort="recent"]')
     page.click('#filters-dialog [data-period="all"]')
     page.wait_for_function("document.querySelectorAll('#session-list li').length === 2")
@@ -218,7 +220,20 @@ def test_each_tab_shows_its_own_pane_under_one_page_header(page):
 
     page.click("#settings-btn")
     page.wait_for_selector("#settings-dialog[open]")  # Settings is the header gear, never a tab
+    surface(page, "settings.sheet")
+    for row, sheet, name in (("#roots-open", "roots", "settings.roots"), ("#models-open", "models", "settings.models-sheet")):
+        page.click(row)
+        page.wait_for_selector(f"#{sheet}-dialog[open]")
+        surface(page, name)
+        page.click(f"#{sheet}-close")
+        page.wait_for_selector(f"#{sheet}-dialog", state="hidden")
     page.click("#settings-close")
+
+    page.click(".page-foot-restart")  # the build readout opens the restart sheet; nothing is confirmed
+    page.wait_for_selector(".restart-sheet[open]")
+    surface(page, "app.restart-sheet")
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".restart-sheet", state="hidden")
 
     page.set_viewport_size(DESKTOP)  # the same panes and no sideways scroll on a wide window
     for name, _ in tabs:
@@ -231,6 +246,7 @@ def test_the_refresh_menu_reports_through_a_toast_that_paints_above_an_open_shee
     items = '[role="menu"] [role="menuitem"]'
     page.click("#menu-btn")
     page.wait_for_selector(items)
+    surface(page, "chrome.refresh-menu")
     assert page.eval_on_selector_all(items, "els => els.map(e => e.textContent.trim())") == ["Refresh", "Force refresh"]
     page.keyboard.press("Escape")
     page.wait_for_selector('[role="menu"]', state="detached")
@@ -239,6 +255,7 @@ def test_the_refresh_menu_reports_through_a_toast_that_paints_above_an_open_shee
     page.click('[role="menuitem"]:has-text("Force refresh")')
     page.wait_for_function("document.querySelector('#toast') && !document.querySelector('#toast').hidden")
     assert page.inner_text("#toast").startswith("Rebuilt from the files")
+    surface(page, "chrome.toast")
 
     # The toast also paints above an open sheet.
     page.click("#settings-btn")

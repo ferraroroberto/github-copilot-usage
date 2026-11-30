@@ -36,7 +36,7 @@ Walked 2026-11-17 against build `5a2781c`, at widths 390, 1440, themes light, da
 
 | Area | Surfaces |
 |---|---|
-| [Chrome](#chrome) | 8 |
+| [Chrome](#chrome) | 9 |
 | [Overview](#overview) | 6 |
 | [Trends](#trends) | 5 |
 | [Breakdown](#breakdown) | 5 |
@@ -57,28 +57,30 @@ flowchart LR
   s4["Coverage note"]
   s5["Navigation"]
   s6["Page footer"]
-  s7["Toast"]
-  s40(["Settings page · Settings"])
-  s26(["Sessions filters and sort · Sessions"])
-  s8(["Overview tab · Overview"])
-  s14(["Trends tab · Trends"])
-  s19(["Breakdown tab · Breakdown"])
-  s24(["Sessions tab · Sessions"])
-  s15(["Charts · Trends"])
-  s16(["Bar tap · Trends"])
-  s30(["Session rename · Drill-ins"])
+  s7["Restart sheet"]
+  s8["Toast"]
+  s41(["Settings page · Settings"])
+  s27(["Sessions filters and sort · Sessions"])
+  s9(["Overview tab · Overview"])
+  s15(["Trends tab · Trends"])
+  s20(["Breakdown tab · Breakdown"])
+  s25(["Sessions tab · Sessions"])
+  s16(["Charts · Trends"])
+  s17(["Bar tap · Trends"])
+  s31(["Session rename · Drill-ins"])
   s0 -->|"the freshness readout"| s1
-  s0 -->|"the gear"| s40
-  s1 -->|"either item"| s7
-  s2 -->|"the Filters & sort button"| s26
-  s5 -->|"Overview"| s8
-  s5 -->|"Trends"| s14
-  s5 -->|"Breakdown"| s19
-  s5 -->|"Sessions"| s24
-  s15 -->|"tapping a bar"| s3
-  s15 -->|"a failed step"| s7
-  s16 --> s3
-  s30 -->|"Save name or Restore title"| s7
+  s0 -->|"the gear"| s41
+  s1 -->|"either item"| s8
+  s2 -->|"the Filters & sort button"| s27
+  s5 -->|"Overview"| s9
+  s5 -->|"Trends"| s15
+  s5 -->|"Breakdown"| s20
+  s5 -->|"Sessions"| s25
+  s6 -->|"the build line"| s7
+  s16 -->|"tapping a bar"| s3
+  s16 -->|"a failed step"| s8
+  s17 --> s3
+  s31 -->|"Save name or Restore title"| s8
 ```
 
 ### `chrome.header` Page header
@@ -178,7 +180,18 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** the bottom of every tab
 - **Holds:** the build line, with the commit and the build time
+- **Does:** the build line opens the restart sheet
 - **States:** blank until the version loads, and names `unknown` when the server reports no commit
+- **Leads to:** [Restart sheet](#apprestart-sheet-restart-sheet) (the build line)
+
+### `app.restart-sheet` Restart sheet
+
+- **Root:** `data-surface`
+- **Reach:** the build line in the page footer
+- **Holds:** the restart button, a note on how the restart went and, where the server offers it, a check for updates and a pull
+- **Does:** the restart button restarts the tray and reports whether a new process is serving
+- **States:** the build line stays plain text when the server offers no restart
+- **Why:** the shared page-foot component, so a restart is confirmed by the build changing, from the phone too
 
 ### `chrome.toast` Toast
 
@@ -195,25 +208,25 @@ The default tab: the four stat tiles, then the cards for the billing cycle, insi
 
 ```mermaid
 flowchart LR
-  s8["Overview tab"]
-  s9["Stat tiles"]
-  s10["Billing cycle"]
-  s11["Insights"]
-  s12["Official GitHub billing"]
-  s13["Data sources"]
+  s9["Overview tab"]
+  s10["Stat tiles"]
+  s11["Billing cycle"]
+  s12["Insights"]
+  s13["Official GitHub billing"]
+  s14["Data sources"]
   s5(["Navigation · Chrome"])
-  s29(["Session sheet · Drill-ins"])
-  s32(["Context drill-down · Drill-ins"])
-  s35(["Request explorer · Drill-ins"])
-  s5 -->|"Overview"| s8
-  s8 --> s9
-  s8 --> s10
-  s8 --> s11
-  s8 --> s12
-  s8 --> s13
-  s11 -->|"a finding about one session"| s29
-  s11 -->|"a finding about a prompt label"| s32
-  s11 -->|"a finding about a project, a model or a period"| s35
+  s30(["Session sheet · Drill-ins"])
+  s33(["Context drill-down · Drill-ins"])
+  s36(["Request explorer · Drill-ins"])
+  s5 -->|"Overview"| s9
+  s9 --> s10
+  s9 --> s11
+  s9 --> s12
+  s9 --> s13
+  s9 --> s14
+  s12 -->|"a finding about one session"| s30
+  s12 -->|"a finding about a prompt label"| s33
+  s12 -->|"a finding about a project, a model or a period"| s36
 ```
 
 ### `overview.pane` Overview tab
@@ -309,22 +322,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s14["Trends tab"]
-  s15["Charts"]
-  s16["Bar tap"]
-  s17["Chart tooltip"]
-  s18["Where your prompt tokens go"]
+  s15["Trends tab"]
+  s16["Charts"]
+  s17["Bar tap"]
+  s18["Chart tooltip"]
+  s19["Where your prompt tokens go"]
   s5(["Navigation · Chrome"])
   s3(["Focus bar · Chrome"])
-  s7(["Toast · Chrome"])
-  s32(["Context drill-down · Drill-ins"])
-  s5 -->|"Trends"| s14
-  s14 --> s15
-  s14 --> s18
-  s15 -->|"tapping a bar"| s3
-  s15 -->|"a failed step"| s7
-  s16 --> s3
-  s18 --> s32
+  s8(["Toast · Chrome"])
+  s33(["Context drill-down · Drill-ins"])
+  s5 -->|"Trends"| s15
+  s15 --> s16
+  s15 --> s19
+  s16 -->|"tapping a bar"| s3
+  s16 -->|"a failed step"| s8
+  s17 --> s3
+  s19 --> s33
 ```
 
 ### `trends.pane` Trends tab
@@ -399,19 +412,19 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s19["Breakdown tab"]
-  s20["By model"]
-  s21["By model, empty"]
-  s22["By project"]
-  s23["By project, empty"]
+  s20["Breakdown tab"]
+  s21["By model"]
+  s22["By model, empty"]
+  s23["By project"]
+  s24["By project, empty"]
   s5(["Navigation · Chrome"])
-  s48(["Models sheet · Settings"])
-  s5 -->|"Breakdown"| s19
-  s19 --> s20
-  s19 --> s22
-  s20 -->|"an empty period"| s21
-  s20 -->|"Settings → Merge and colour"| s48
-  s22 -->|"an empty period"| s23
+  s49(["Models sheet · Settings"])
+  s5 -->|"Breakdown"| s20
+  s20 --> s21
+  s20 --> s23
+  s21 -->|"an empty period"| s22
+  s21 -->|"Settings → Merge and colour"| s49
+  s23 -->|"an empty period"| s24
 ```
 
 ### `breakdown.pane` Breakdown tab
@@ -471,23 +484,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s24["Sessions tab"]
-  s25["Sessions"]
-  s26["Sessions filters and sort"]
-  s27["Sessions, empty"]
-  s28["Requests entry"]
+  s25["Sessions tab"]
+  s26["Sessions"]
+  s27["Sessions filters and sort"]
+  s28["Sessions, empty"]
+  s29["Requests entry"]
   s2(["Period control · Chrome"])
   s5(["Navigation · Chrome"])
-  s29(["Session sheet · Drill-ins"])
-  s35(["Request explorer · Drill-ins"])
-  s2 -->|"the Filters & sort button"| s26
-  s5 -->|"Sessions"| s24
-  s24 --> s25
-  s24 --> s28
-  s25 -->|"a row"| s29
-  s25 -->|"an empty period"| s27
-  s26 -->|"Done"| s25
-  s28 -->|"Search requests"| s35
+  s30(["Session sheet · Drill-ins"])
+  s36(["Request explorer · Drill-ins"])
+  s2 -->|"the Filters & sort button"| s27
+  s5 -->|"Sessions"| s25
+  s25 --> s26
+  s25 --> s29
+  s26 -->|"a row"| s30
+  s26 -->|"an empty period"| s28
+  s27 -->|"Done"| s26
+  s29 -->|"Search requests"| s36
 ```
 
 ### `sessions.pane` Sessions tab
@@ -559,40 +572,40 @@ Three dialogs hold every drill-in: the session sheet, the context drill-down and
 
 ```mermaid
 flowchart LR
-  s29["Session sheet"]
-  s30["Session rename"]
-  s31["Session diagnostics"]
-  s32["Context drill-down"]
-  s33["Context items"]
-  s34["Context drill-down, empty"]
-  s35["Request explorer"]
-  s36["Request filters"]
-  s37["Requests, loading"]
-  s38["Requests, empty"]
-  s39["Requests, error"]
-  s11(["Insights · Overview"])
-  s18(["Where your prompt tokens go · Trends"])
-  s25(["Sessions · Sessions"])
-  s28(["Requests entry · Sessions"])
-  s7(["Toast · Chrome"])
-  s11 -->|"a finding about one session"| s29
-  s11 -->|"a finding about a prompt label"| s32
-  s11 -->|"a finding about a project, a model or a period"| s35
-  s18 --> s32
-  s25 -->|"a row"| s29
-  s28 -->|"Search requests"| s35
-  s29 --> s30
-  s29 --> s31
-  s30 -->|"Save name or Restore title"| s7
-  s32 --> s33
-  s32 --> s34
-  s32 -->|"a session or request row"| s29
-  s32 -->|"a project or model row"| s35
-  s35 --> s36
-  s35 --> s37
-  s35 --> s38
-  s35 --> s39
-  s35 -->|"a row"| s29
+  s30["Session sheet"]
+  s31["Session rename"]
+  s32["Session diagnostics"]
+  s33["Context drill-down"]
+  s34["Context items"]
+  s35["Context drill-down, empty"]
+  s36["Request explorer"]
+  s37["Request filters"]
+  s38["Requests, loading"]
+  s39["Requests, empty"]
+  s40["Requests, error"]
+  s12(["Insights · Overview"])
+  s19(["Where your prompt tokens go · Trends"])
+  s26(["Sessions · Sessions"])
+  s29(["Requests entry · Sessions"])
+  s8(["Toast · Chrome"])
+  s12 -->|"a finding about one session"| s30
+  s12 -->|"a finding about a prompt label"| s33
+  s12 -->|"a finding about a project, a model or a period"| s36
+  s19 --> s33
+  s26 -->|"a row"| s30
+  s29 -->|"Search requests"| s36
+  s30 --> s31
+  s30 --> s32
+  s31 -->|"Save name or Restore title"| s8
+  s33 --> s34
+  s33 --> s35
+  s33 -->|"a session or request row"| s30
+  s33 -->|"a project or model row"| s36
+  s36 --> s37
+  s36 --> s38
+  s36 --> s39
+  s36 --> s40
+  s36 -->|"a row"| s30
 ```
 
 ### `drill.session` Session sheet
@@ -786,27 +799,27 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s40["Settings page"]
-  s41["Display"]
-  s42["Billing cycle"]
-  s43["Models"]
-  s44["Data sources"]
-  s45["Alerts"]
-  s46["Available features"]
-  s47["Extra storage roots sheet"]
-  s48["Models sheet"]
+  s41["Settings page"]
+  s42["Display"]
+  s43["Billing cycle"]
+  s44["Models"]
+  s45["Data sources"]
+  s46["Alerts"]
+  s47["Available features"]
+  s48["Extra storage roots sheet"]
+  s49["Models sheet"]
   s0(["Page header · Chrome"])
-  s20(["By model · Breakdown"])
-  s0 -->|"the gear"| s40
-  s20 -->|"Settings → Merge and colour"| s48
-  s40 --> s41
-  s40 --> s42
-  s40 --> s43
-  s40 --> s44
-  s40 --> s45
-  s40 --> s46
-  s43 -->|"Merge and colour"| s48
-  s44 -->|"Extra storage roots"| s47
+  s21(["By model · Breakdown"])
+  s0 -->|"the gear"| s41
+  s21 -->|"Settings → Merge and colour"| s49
+  s41 --> s42
+  s41 --> s43
+  s41 --> s44
+  s41 --> s45
+  s41 --> s46
+  s41 --> s47
+  s44 -->|"Merge and colour"| s49
+  s45 -->|"Extra storage roots"| s48
 ```
 
 ### `settings.sheet` Settings page
@@ -960,6 +973,7 @@ flowchart LR
 | [Navigation](#chromenav-navigation) | Trends | [Trends tab](#trendspane-trends-tab) |
 | [Navigation](#chromenav-navigation) | Breakdown | [Breakdown tab](#breakdownpane-breakdown-tab) |
 | [Navigation](#chromenav-navigation) | Sessions | [Sessions tab](#sessionspane-sessions-tab) |
+| [Page footer](#chromefooter-page-footer) | the build line | [Restart sheet](#apprestart-sheet-restart-sheet) |
 | [Overview tab](#overviewpane-overview-tab) |  | [Stat tiles](#overviewtiles-stat-tiles) |
 | [Overview tab](#overviewpane-overview-tab) |  | [Billing cycle](#overviewbudget-billing-cycle) |
 | [Overview tab](#overviewpane-overview-tab) |  | [Insights](#overviewinsights-insights) |

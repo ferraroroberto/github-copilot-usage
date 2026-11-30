@@ -20,6 +20,7 @@ github-copilot-usage/
 │   ├── installer_migrate.py   # vendored byte-for-byte; `setup.bat -MigrateFrom`: stop the old copy, copy the declared files, rebind, install, start, verify the clone serves
 │   ├── installer_declaration.py # vendored byte-for-byte; parses `.fleet.toml` `[install.migrate]` and `[install.endpoint]`, and resolves the port this machine serves
 │   ├── installer_inplace.py   # vendored byte-for-byte; `setup.bat -Replace` (run from a fresh clone beside the install) and `-InPlace` (from the install): rename the install to a dated backup, put the fresh clone at its path, migrate from the backup
+│   ├── ports_scan.py          # vendored: who listens on a TCP port; a failed or partial scan is unknown, never free
 │   ├── tailnet.py             # the opt-in Tailscale bind: reads the machine's tailnet address and name through the tailscale command, fetches the certificate, says why it cannot
 │   ├── discovery.py           # finds Copilot's session-log folders per editor variant and OS
 │   ├── vscode_parser.py       # read-only, mtime-cached parser for VS Code chat session logs

@@ -56,6 +56,7 @@
 /src/installer_declaration.py
 /src/installer_inplace.py
 /src/installer_migrate.py
+/src/ports_scan.py
 /src/ps_script.py
 /src/request_timing.py
 /src/restart_check.py

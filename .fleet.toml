@@ -407,6 +407,9 @@ baseline = ".ratchets/glossary.json"
 # with no list to read (~/.config/personal-data/terms.toml, or the file PERSONAL_DATA_TERMS names) is
 # `unknown`, exit 3, never a pass. A finding is reported as file, line and rule, never the matched
 # text. Mechanism: project-scaffolding docs/personal-data-ratchet.md.
+# LICENSE is excluded: it names the copyright holder on purpose, and a team copy is published
+# without it.
 [personal_data_ratchet]
 enabled  = true
 baseline = ".ratchets/personal-data.json"
+exclude  = ["LICENSE"]

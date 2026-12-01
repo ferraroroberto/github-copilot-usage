@@ -12,6 +12,8 @@ extra_roots = []
 # [vendored] -- components copied byte-for-byte from project-scaffolding, with the
 # scaffold commit each came from. Re-vendor from there, never edit the copy.
 [vendored]
+schema_routes = { src = "src/schema_routes.py", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "src/schema_routes.py" }
+data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "app/webapp/static/_vendored/data-structure" }
 ux_surface_ratchet = { src = "scripts/ux_surface_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/ux_surface_ratchet.py" }
 ux_surface_map = { src = "scripts/ux_surface_map.py", sha = "adf0375e08a186330196b8d6be7b8b51078a73ae", dest = "scripts/ux_surface_map.py" }
 usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
@@ -184,10 +186,11 @@ why    = "CLAUDE.md: static assets go through CachingStaticFiles"
 
 # Each SQLite database has one connection home: the usage log for its own store,
 # cli_session_store for the read-only Copilot CLI database, read_model for the persisted
-# parsed records. Any other sqlite3.connect fails.
+# parsed records. The vendored schema_routes opens any of the app's own databases read-only
+# to list its structure. Any other sqlite3.connect fails.
 [[conventions_ratchet.must_use]]
 call   = ["sqlite3.connect"]
-helper = ["src/usage_log.py", "src/cli_session_store.py", "src/read_model.py"]
+helper = ["src/usage_log.py", "src/cli_session_store.py", "src/read_model.py", "src/schema_routes.py"]
 why    = "one connection helper per database: the usage log's store, the read-only CLI session store and the read model"
 
 # [runtime_write_ratchet] -- scripts/runtime_write_ratchet.py fails when a tracked
@@ -240,11 +243,12 @@ derive = "derive"
 # one drives (rename, start date, card fold, trend, tabs, refresh toast, four feature switches, the
 # request explorer's filters, history and pagination, the session sheet, the stale-tab refresh).
 # The 21st is the runtime request-budget check (tests/e2e/budget), the only test that counts the
-# page's requests over a visible and a hidden minute.
+# page's requests over a visible and a hidden minute. The 22nd opens Settings, Data structure: the
+# only test of that sheet, and of Copy Mermaid when the clipboard API refuses.
 # junit_xml holds the per-test seconds /e2e-audit reads. The gate overwrites it on each full browser
 # run; it sits in pytest's own cache folder, git-ignored and outside every code folder.
 [e2e]
-test_budget = 21
+test_budget = 22
 junit_xml   = ".pytest_cache/e2e-junit.xml"
 
 # Routing rules for scripts/classify_e2e.py, first match wins; a path no rule matches runs the full suite.

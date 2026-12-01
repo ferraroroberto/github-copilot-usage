@@ -814,7 +814,7 @@ surfaces:
     reach:
       - the header gear
     holds:
-      - Display, Billing cycle, Models, Data sources, Alerts and Available features
+      - Display, Billing cycle, Models, Data sources, Data structure, Alerts and Available features
       - a close button
     does:
       - every setting saves as it changes and a toast confirms; there is no Save button
@@ -828,6 +828,7 @@ surfaces:
       - to: settings.cycle
       - to: settings.models
       - to: settings.sources
+      - to: settings.data-structure
       - to: settings.alerts
       - to: settings.features
 
@@ -875,6 +876,43 @@ surfaces:
     links:
       - to: settings.models-sheet
         via: Merge and colour
+
+  - id: settings.data-structure
+    area: settings
+    title: Data structure group
+    root: data-surface
+    reach:
+      - Settings, Data structure
+    holds:
+      - "one row for the read model and one for the usage log: how many tables each has, or Unknown"
+      - a footnote saying it is structure only
+    does:
+      - a tap opens that database's sheet
+      - the files are read each time Settings opens, never on a poll
+    states:
+      - Checking… while an answer is awaited, when the row opens nothing
+      - Unknown when the database could not be read, a missing file included; never an empty one
+    links:
+      - to: settings.data-structure-sheet
+        via: a database row
+
+  - id: settings.data-structure-sheet
+    area: settings
+    title: Data structure sheet
+    root: data-surface
+    reach:
+      - Settings, Data structure, a database
+    holds:
+      - the tables as a list or a diagram of their links
+      - one table with its neighbours, columns, links and indexes
+      - Copy Mermaid, and Try again when the database could not be read
+    does:
+      - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+      - Copy Mermaid copies the diagram's source and says whether it did
+      - structure only, never a row of data
+    states:
+      - a declared link is solid; one inferred from a column name is dashed and says so
+      - a database that could not be read says why
 
   - id: settings.sources
     area: settings

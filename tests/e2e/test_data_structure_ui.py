@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import closing
-from pathlib import Path
-from typing import Iterator
 
 import pytest
 
@@ -18,9 +16,8 @@ pytest.importorskip("playwright.sync_api", reason="playwright is not installed")
 
 from playwright.sync_api import expect  # noqa: E402
 
-from src import aggregate, config, refresh  # noqa: E402
 from tests.e2e._surface import surface  # noqa: E402
-from tests.e2e.test_dashboard_controls_ui import _records  # noqa: E402
+from tests.e2e.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the server fixture, synthetic records)
 
 # The copy event says what the browser took: nothing at all when the selection could not be focused.
 _NO_CLIPBOARD_API = """() => {
@@ -29,21 +26,8 @@ _NO_CLIPBOARD_API = """() => {
 }"""
 
 
-@pytest.fixture(scope="module")
-def base_url(serve, tmp_path_factory) -> Iterator[str]:
-    original = (aggregate.gather_records, config.CONFIG_PATH, refresh.store)
-    aggregate.gather_records = lambda: (_records(), [])  # type: ignore[assignment]
-    config.CONFIG_PATH = Path(tmp_path_factory.mktemp("cfg")) / "config.json"
-    config._loaded, config._cache = False, {}
-    refresh.store = refresh.SnapshotStore()
-    with serve() as url:
-        yield url
-    aggregate.gather_records, config.CONFIG_PATH, refresh.store = original  # type: ignore[assignment]
-    config._loaded, config._cache = False, {}
-
-
 def test_settings_lists_each_database_with_its_tables_diagram_and_copy_mermaid(
-    phone_page, base_url, tmp_path, monkeypatch
+    phone_page, base_url, tmp_path, monkeypatch  # noqa: F811
 ):
     monkeypatch.setenv("GITHUB_COPILOT_USAGE_DATA_DIR", str(tmp_path))
     with closing(sqlite3.connect(str(tmp_path / "usage.sqlite3"))) as conn:

@@ -28,12 +28,14 @@ from src import (
     billing,
     config,
     context_drilldown,
+    data_structure,
     features,
     health_check,
     index_queries,
     insights,
     model_labels,
     pace_alert,
+    pools,
     read_model,
     refresh,
     request_explorer,
@@ -157,6 +159,13 @@ app.include_router(health_router(
     identity={"git_sha": build_info.GIT_SHA, "built_at": build_info.BUILT_AT},
     extra={"version": VERSION},
 ))
+
+
+@app.get("/api/schema")
+async def api_schema(response: Response) -> dict:
+    """The tables and links of this app's own databases, for Settings, Data structure. Never a row of data."""
+    response.headers["Cache-Control"] = "no-store"
+    return {"databases": await asyncio.get_running_loop().run_in_executor(pools.SCHEMA, data_structure.payloads)}
 
 
 @app.get("/api/summary")

@@ -26,6 +26,7 @@ import { flagChips, initInsights, refreshInsights, renderDiagnostics } from './i
 import { initBilling } from './billing.js';
 import { initFeatures } from './features.js';
 import { initHealthCheck } from './health-check.js';
+import { initDataStructureSettings } from './data-structure.js';
 import { initTailnet } from './tailnet.js';
 import { createModelColors, initModelSettings, summarizeModelSettings } from './models.js';
 import { createCharts } from './charts.js';
@@ -645,12 +646,15 @@ function paintSettings(cfg) {
   $('alert-test').hidden = !!alertReason;
 }
 
+const dataStructure = initDataStructureSettings($('group-alerts'));
+
 $('settings-btn').addEventListener('click', async () => {
   try {
     paintSettings(await jsonApi('/api/config'));
     await features.load();
   } catch { /* open anyway with stale values */ }
   $('settings-dialog').showModal();
+  dataStructure.refresh();
 });
 
 $('settings-close').addEventListener('click', () => $('settings-dialog').close());

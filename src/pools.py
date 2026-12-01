@@ -12,5 +12,9 @@ from src.request_timing import TimedExecutor
 # second worker lets a queued wipe wait on that lock without holding up a build that has not started.
 HEAVY_READ = TimedExecutor("heavy-read", 2)
 
+# Settings, Data structure: reads the structure of the app's own SQLite files, apart from the rebuilds so
+# opening Settings never waits on one.
+SCHEMA = TimedExecutor("schema", 1)
+
 # Tailscale address and certificate probes: a subprocess each, one at a time, off the serving loop.
 TAILNET = TimedExecutor("tailnet", 1)

@@ -42,7 +42,7 @@ Walked 2026-11-17 against build `5a2781c`, at widths 390, 1440, themes light, da
 | [Breakdown](#breakdown) | 5 |
 | [Sessions](#sessions) | 5 |
 | [Drill-ins](#drill-ins) | 11 |
-| [Settings](#settings) | 9 |
+| [Settings](#settings) | 11 |
 
 ## Chrome
 
@@ -418,12 +418,12 @@ flowchart LR
   s23["By project"]
   s24["By project, empty"]
   s5(["Navigation · Chrome"])
-  s49(["Models sheet · Settings"])
+  s51(["Models sheet · Settings"])
   s5 -->|"Breakdown"| s20
   s20 --> s21
   s20 --> s23
   s21 -->|"an empty period"| s22
-  s21 -->|"Settings → Merge and colour"| s49
+  s21 -->|"Settings → Merge and colour"| s51
   s23 -->|"an empty period"| s24
 ```
 
@@ -803,23 +803,27 @@ flowchart LR
   s42["Display"]
   s43["Billing cycle"]
   s44["Models"]
-  s45["Data sources"]
-  s46["Alerts"]
-  s47["Available features"]
-  s48["Extra storage roots sheet"]
-  s49["Models sheet"]
+  s45["Data structure group"]
+  s46["Data structure sheet"]
+  s47["Data sources"]
+  s48["Alerts"]
+  s49["Available features"]
+  s50["Extra storage roots sheet"]
+  s51["Models sheet"]
   s0(["Page header · Chrome"])
   s21(["By model · Breakdown"])
   s0 -->|"the gear"| s41
-  s21 -->|"Settings → Merge and colour"| s49
+  s21 -->|"Settings → Merge and colour"| s51
   s41 --> s42
   s41 --> s43
   s41 --> s44
-  s41 --> s45
-  s41 --> s46
   s41 --> s47
-  s44 -->|"Merge and colour"| s49
-  s45 -->|"Extra storage roots"| s48
+  s41 --> s45
+  s41 --> s48
+  s41 --> s49
+  s44 -->|"Merge and colour"| s51
+  s45 -->|"a database row"| s46
+  s47 -->|"Extra storage roots"| s50
 ```
 
 ### `settings.sheet` Settings page
@@ -827,7 +831,7 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** the header gear
 - **Holds:**
-  - Display, Billing cycle, Models, Data sources, Alerts and Available features
+  - Display, Billing cycle, Models, Data sources, Data structure, Alerts and Available features
   - a close button
 - **Does:** every setting saves as it changes and a toast confirms; there is no Save button
 - **States:** opens on stale values when the config read fails
@@ -839,6 +843,7 @@ flowchart LR
   - [Billing cycle](#settingscycle-billing-cycle)
   - [Models](#settingsmodels-models)
   - [Data sources](#settingssources-data-sources)
+  - [Data structure group](#settingsdata-structure-data-structure-group)
   - [Alerts](#settingsalerts-alerts)
   - [Available features](#settingsfeatures-available-features)
 
@@ -875,6 +880,37 @@ flowchart LR
 - **Holds:** Merge and colour, with *Default* or a count of merged models and colours
 - **Does:** opens the Models sheet
 - **Leads to:** [Models sheet](#settingsmodels-sheet-models-sheet) (Merge and colour)
+
+### `settings.data-structure` Data structure group
+
+- **Root:** `data-surface`
+- **Reach:** Settings, Data structure
+- **Holds:**
+  - one row for the read model and one for the usage log: how many tables each has, or Unknown
+  - a footnote saying it is structure only
+- **Does:**
+  - a tap opens that database's sheet
+  - the files are read each time Settings opens, never on a poll
+- **States:**
+  - Checking… while an answer is awaited, when the row opens nothing
+  - Unknown when the database could not be read, a missing file included; never an empty one
+- **Leads to:** [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) (a database row)
+
+### `settings.data-structure-sheet` Data structure sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings, Data structure, a database
+- **Holds:**
+  - the tables as a list or a diagram of their links
+  - one table with its neighbours, columns, links and indexes
+  - Copy Mermaid, and Try again when the database could not be read
+- **Does:**
+  - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+  - Copy Mermaid copies the diagram's source and says whether it did
+  - structure only, never a row of data
+- **States:**
+  - a declared link is solid; one inferred from a column name is dashed and says so
+  - a database that could not be read says why
 
 ### `settings.sources` Data sources
 
@@ -1015,7 +1051,9 @@ flowchart LR
 | [Settings page](#settingssheet-settings-page) |  | [Billing cycle](#settingscycle-billing-cycle) |
 | [Settings page](#settingssheet-settings-page) |  | [Models](#settingsmodels-models) |
 | [Settings page](#settingssheet-settings-page) |  | [Data sources](#settingssources-data-sources) |
+| [Settings page](#settingssheet-settings-page) |  | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Settings page](#settingssheet-settings-page) |  | [Alerts](#settingsalerts-alerts) |
 | [Settings page](#settingssheet-settings-page) |  | [Available features](#settingsfeatures-available-features) |
 | [Models](#settingsmodels-models) | Merge and colour | [Models sheet](#settingsmodels-sheet-models-sheet) |
+| [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Data sources](#settingssources-data-sources) | Extra storage roots | [Extra storage roots sheet](#settingsroots-extra-storage-roots-sheet) |

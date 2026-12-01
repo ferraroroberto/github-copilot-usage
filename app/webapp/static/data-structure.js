@@ -1,7 +1,7 @@
 /* Settings > Data structure: how the app's own databases are built.
  *
  * The rows and the sheet are the vendored data-structure's (GET /api/schema: structure only, never a row
- * of data). Read when Settings opens, never polled.
+ * of data). Read when Settings opens, never polled. The group's markup is here, beside what fills it.
  */
 
 import { initDataStructure } from './_vendored/data-structure/data-structure.js';
@@ -43,6 +43,14 @@ function copyWithSelection(text) {
   }
 }
 
-export function initDataStructureSettings(group) {
-  return initDataStructure(group, { copyText });
+// The heading, the card the vendored rows fill and the footnote.
+const GROUP = `
+  <h3 class="settings-group-label" id="group-structure">Data structure</h3>
+  <section class="card settings-group" data-surface="settings.data-structure" id="dataStructure" aria-labelledby="group-structure"></section>
+  <p class="settings-footnote">The tables and links of this app's own databases, read when Settings opens. Structure only, never a row of data.</p>`;
+
+// Adds the group to the Settings page, ahead of the `next` element.
+export function initDataStructureSettings(next) {
+  next.insertAdjacentHTML('beforebegin', GROUP);
+  return initDataStructure(document.getElementById('dataStructure'), { copyText });
 }

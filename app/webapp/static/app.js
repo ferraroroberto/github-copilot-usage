@@ -646,7 +646,7 @@ function paintSettings(cfg) {
   $('alert-test').hidden = !!alertReason;
 }
 
-const dataStructure = initDataStructureSettings($('dataStructure'));
+const dataStructure = initDataStructureSettings($('group-alerts'));
 
 $('settings-btn').addEventListener('click', async () => {
   try {

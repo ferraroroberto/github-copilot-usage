@@ -95,6 +95,9 @@ def _start_at(client, days_ago: int) -> None:
 
 
 def test_records_before_the_start_date_are_in_no_total(served):
+    # The budget counts the current cycle only: reset it on the day of the 2-day-old record, so the cycle holds
+    # both recent records on any date.
+    served.post("/api/config", json={"cycle_reset_day": min((TODAY - timedelta(days=2)).day, 28)})
     everything = served.get("/api/summary", params={"period": "all"}).json()
     assert everything["totals"]["credits"] == 6.0 and everything["coverage"]["state"] == "full"
 

@@ -72,6 +72,17 @@ def _isolated_runtime_data(tmp_path_factory: pytest.TempPathFactory, monkeypatch
     monkeypatch.setenv("GITHUB_COPILOT_USAGE_DATA_DIR", str(tmp_path_factory.mktemp("runtime-data")))
 
 
+@pytest.fixture(autouse=True)
+def _no_snapshot_reuse(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests swap the data source between reads, so none serves a snapshot from before the swap.
+
+    The reuse window has its own tests, which pass ``fresh_seconds`` to the store explicitly.
+    """
+    from src import refresh
+
+    monkeypatch.setattr(refresh, "FRESH_SECONDS", 0.0)
+
+
 @pytest.fixture
 def tools_heavy() -> list:
     """A composition where tool definitions dominate and the user's own text is 10%."""

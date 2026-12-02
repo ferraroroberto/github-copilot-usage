@@ -7,6 +7,9 @@ force refresh asked for during an incremental one, which needs a full rebuild of
 Each refresh takes a sequence number when it starts and only installs its snapshot if no
 newer refresh has installed one, so a slow older build never overwrites newer data.
 
+A read within ``FRESH_SECONDS`` of the last install is served that snapshot without a rebuild;
+only an explicit refresh, or a read after the window, walks the session folders again.
+
 The cached summary is keyed by a fingerprint of the record *content*, not of its count or
 newest timestamp, so an edit to one record's credits invalidates it.
 """
@@ -29,6 +32,10 @@ from src.vscode_parser import RequestRecord
 _log = logging.getLogger(__name__)
 
 Build = Callable[[], Tuple[List[RequestRecord], List[dict]]]
+
+# A snapshot younger than this is served as is: a read otherwise walks every session folder
+# and stats every chat log, and the SPA's boot makes several reads within a moment.
+FRESH_SECONDS = 3.0
 
 # One period per summary key, a few config shapes and a rolled-over day: far below this in use.
 _MAX_SUMMARIES = 64
@@ -76,8 +83,14 @@ def _clear_parsed() -> None:
 
 
 class SnapshotStore:
-    def __init__(self, build: Optional[Build] = None, clear_caches: Optional[Callable[[], None]] = None) -> None:
+    def __init__(
+        self,
+        build: Optional[Build] = None,
+        clear_caches: Optional[Callable[[], None]] = None,
+        fresh_seconds: Optional[float] = None,
+    ) -> None:
         self._build = build
+        self._fresh_seconds = fresh_seconds
         self._clear_caches = clear_caches or _clear_parsed
         # Builds touch the parsers' unlocked dicts, so two never overlap even when a force
         # refresh starts while an incremental one is still running in its thread.
@@ -86,6 +99,7 @@ class SnapshotStore:
         self._seq = 0
         self._installed_seq = 0
         self._snapshot: Optional[Snapshot] = None
+        self._installed_at = 0.0  # monotonic time the current snapshot was installed
         self._inflight: Optional["asyncio.Future[Snapshot]"] = None
         self._inflight_forced = False
         self._summaries: Dict[tuple, dict] = {}
@@ -125,6 +139,7 @@ class SnapshotStore:
             if snap.generation > self._installed_seq:
                 self._installed_seq = snap.generation
                 self._snapshot = snap
+                self._installed_at = time.monotonic()
                 return snap
             _log.info("ℹ️ refresh %d finished after a newer one installed; its result is dropped", snap.generation)
             return self._snapshot or snap
@@ -159,7 +174,17 @@ class SnapshotStore:
             _log.warning("⚠️ refresh failed: %s", flight.exception())
 
     async def snapshot(self) -> Snapshot:
-        """The data every read endpoint serves: an incremental refresh joined with any other."""
+        """The data every read endpoint serves.
+
+        A snapshot installed within ``FRESH_SECONDS`` is returned as is; an older one is
+        refreshed incrementally, joining any refresh already running. Explicit refreshes
+        (``refresh``) never take this shortcut.
+        """
+        with self._state_lock:
+            snap = self._snapshot
+            window = FRESH_SECONDS if self._fresh_seconds is None else self._fresh_seconds
+            if snap is not None and time.monotonic() - self._installed_at < window:
+                return snap
         return (await self.refresh(False)).snapshot
 
     async def clear(self) -> None:

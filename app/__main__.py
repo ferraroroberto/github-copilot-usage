@@ -44,6 +44,8 @@ def main() -> None:
     print("ℹ️ github-copilot-usage — dashboard at " + url)
     if listeners.tailnet_url:
         print("ℹ️ also open from your Tailscale network at " + listeners.tailnet_url)
+    if listeners.lan_url:
+        print("ℹ️ also open from your local network at " + listeners.lan_url)
     try:
         listeners.wait()
     except KeyboardInterrupt:

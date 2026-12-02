@@ -33,6 +33,7 @@ Setup has succeeded when it ends with `Setup complete` and exits 0; an optional 
 
 - **Copilot session logs:** `off` when no editor folder or Copilot CLI folder is found here. Use Copilot on this PC, or add another PC's `workspaceStorage` folder under **Settings → Extra storage roots**.
 - **Tailscale CLI:** `off` is fine unless you want phone access.
+- **Local network access:** off unless you switch it on under **Settings → Available features**; then the server also answers on this PC's private network address and says why when it has none.
 - **`.env` keys:** the file is created with every key empty. Fill `GITHUB_COPILOT_BILLING_PAT` for the official billing card, and `COPILOT_USAGE_TELEGRAM_BOT_TOKEN` and `COPILOT_USAGE_TELEGRAM_CHAT_ID` for the pace alert. A block with its key empty reports itself unavailable, with the reason, under **Settings → Available features**; switch it off there and its part of the page disappears.
 - **Start at log on:** put a shortcut to `tray.bat` in `shell:startup`. `setup.bat -Startup` has nothing to register for this app and says so.
 
@@ -97,7 +98,7 @@ Verify asks the port set in `config.json`, else 8377. A port set only through `C
 
 | What | Where | Moved by the installer? | Notes |
 |---|---|---|---|
-| `config.json` | repo root | yes | Holds `port`, `monthly_credits`, `cycle_reset_day`, `extra_roots`, `features`, `tailnet_access`, `model_aliases`, `model_colors`, `telemetry_start_date` and `session_names`. Without it every default applies. A value that names the old folder is rewritten to the new one. |
+| `config.json` | repo root | yes | Holds `port`, `monthly_credits`, `cycle_reset_day`, `extra_roots`, `features`, `tailnet_access`, `lan_access`, `model_aliases`, `model_colors`, `telemetry_start_date` and `session_names`. Without it every default applies. A value that names the old folder is rewritten to the new one. |
 | `.env` | repo root | yes | Secrets. Key names only: `GITHUB_COPILOT_BILLING_PAT` (billing card), `COPILOT_USAGE_TELEGRAM_BOT_TOKEN` and `COPILOT_USAGE_TELEGRAM_CHAT_ID` (pace alert), and, if you set them, `COPILOT_USAGE_PORT`, `GITHUB_COPILOT_USAGE_DATA_DIR` and `FLEET_DATA_ROOT`. |
 | `usage.sqlite3` | data folder | no, shared | The usage log (views and taps, never content). |
 | `pace-alert.json` | data folder | no, shared | Remembers which billing cycle already sent its Telegram message. |
@@ -115,10 +116,11 @@ The data folder is, in order of precedence: `GITHUB_COPILOT_USAGE_DATA_DIR`, the
   - `extra_roots`: paths on the old PC. Replace them with this PC's paths, or empty the list and let discovery find the editors.
   - `features`: review **Settings → Available features**. A block that was on there may be unavailable here, and one you want on a single PC only (the pace alert, so one chat is not messaged twice) belongs off everywhere else.
   - `tailnet_access`: works only if this PC has the `tailscale` command, is connected and has HTTPS Certificates enabled for its tailnet; otherwise the server stays on loopback and Settings says why.
+  - `lan_access`: the address is read at start from this PC's own network; with no private address the server stays on loopback and Settings says why. It is plain HTTP with no sign-in, so switch it on only on a network you trust.
   - `port`: change it if 8377 is taken here.
   - `monthly_credits`, `cycle_reset_day`: correct them if the account or plan differs.
   - `session_names`: names are keyed by session id, so they only match when the same sessions exist here.
 - **Repoint** whatever stores the old path after a `-MigrateFrom` into another folder, such as the `shell:startup` shortcut: the run lists what still points at it.
-- **Check the data** once verify passes: `GET /api/summary?period=all` and the **Data sources** card show this PC's own requests once Copilot has been used here, and with `tailnet_access` on `GET /api/tailnet` reports `live: true`, or `live: false` with the reason.
+- **Check the data** once verify passes: `GET /api/summary?period=all` and the **Data sources** card show this PC's own requests once Copilot has been used here, and with `tailnet_access` on `GET /api/tailnet` (or with `lan_access` on `GET /api/lan`) reports `live: true`, or `live: false` with the reason.
 - **Fall back** if verify fails (the report names the step): stop the new copy, rename the new folder away and the backup or old folder back to its name, and start it; it is untouched.
 - **Retire the backup** or the old folder once you are sure the new copy works, by deleting it yourself. An agent working through this playbook asks you before it deletes anything.

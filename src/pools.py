@@ -18,3 +18,6 @@ SCHEMA = TimedExecutor("schema", 1)
 
 # Tailscale address and certificate probes: a subprocess each, one at a time, off the serving loop.
 TAILNET = TimedExecutor("tailnet", 1)
+
+# The private-address lookup retried while the local network is down: a name lookup that may wait on DNS.
+LAN = TimedExecutor("lan", 1)

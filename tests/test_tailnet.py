@@ -6,12 +6,10 @@ The names, addresses and certificate here are made up; the real ones are read at
 from __future__ import annotations
 
 import json
-import socket
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import httpx
 import pytest
 from starlette.testclient import TestClient
 
@@ -155,29 +153,12 @@ def test_api_shows_the_live_url_or_the_reason(client):
     assert down["live"] is False and down["url"] is None and "not connected" in down["reason"]
 
 
-def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-def _wait_for(url: str) -> httpx.Response:
-    deadline = time.time() + 10
-    while True:
-        try:
-            return httpx.get(url, timeout=2)
-        except httpx.HTTPError:
-            if time.time() > deadline:
-                raise
-            time.sleep(0.1)
-
-
-def test_off_serves_loopback_only(settings_file, monkeypatch):
+def test_off_serves_loopback_only(settings_file, monkeypatch, free_port, wait_for):
     monkeypatch.setattr(aggregate, "gather_records", lambda: ([], []))
-    listeners = Listeners(_free_port())
+    listeners = Listeners(free_port)
     listeners.start()
     try:
-        assert _wait_for(listeners.loopback_url + "api/version").status_code == 200
+        assert wait_for(listeners.loopback_url + "api/version").status_code == 200
         names = [s.getsockname() for srv in listeners._loopback.servers for s in srv.sockets]
         assert names == [("127.0.0.1", listeners.port)]
         assert listeners._tailnet is None and listeners.tailnet_url is None
@@ -185,45 +166,45 @@ def test_off_serves_loopback_only(settings_file, monkeypatch):
         listeners.stop()
 
 
-def test_a_tailnet_address_that_cannot_bind_leaves_loopback_serving(settings_file, monkeypatch, tmp_path):
+def test_a_tailnet_address_that_cannot_bind_leaves_loopback_serving(settings_file, monkeypatch, tmp_path, free_port, wait_for):
     monkeypatch.setattr(aggregate, "gather_records", lambda: ([], []))
     # 203.0.113.0/24 is documentation space: no interface owns it, so the bind fails like a dropped tailnet.
     unbindable = tailnet.Plan(enabled=True, host="203.0.113.9", name=NAME, cert_file=tmp_path / "c", key_file=tmp_path / "k")
     monkeypatch.setattr(tailnet, "resolve", lambda: unbindable)
-    listeners = Listeners(_free_port())
+    listeners = Listeners(free_port)
     listeners.start()
     try:
-        assert _wait_for(listeners.loopback_url + "api/version").status_code == 200
+        assert wait_for(listeners.loopback_url + "api/version").status_code == 200
         deadline = time.time() + 5
         while listeners.plan.live and time.time() < deadline:
             time.sleep(0.05)
         assert listeners.plan.live is False and "could not be bound" in str(listeners.plan.reason)
         assert listeners.tailnet_url is None
         assert tailnet.describe()["live"] is False
-        assert _wait_for(listeners.loopback_url + "health").status_code == 200
+        assert wait_for(listeners.loopback_url + "health").status_code == 200
     finally:
         listeners.stop()
 
 
-def test_the_tray_is_told_when_the_tailnet_address_is_given_up(settings_file, monkeypatch, tmp_path):
+def test_the_tray_is_told_when_the_tailnet_address_is_given_up(settings_file, monkeypatch, tmp_path, free_port, wait_for):
     monkeypatch.setattr(aggregate, "gather_records", lambda: ([], []))
     unbindable = tailnet.Plan(enabled=True, host="203.0.113.9", name=NAME, cert_file=tmp_path / "c", key_file=tmp_path / "k")
     monkeypatch.setattr(tailnet, "resolve", lambda: unbindable)
-    listeners = Listeners(_free_port())
+    listeners = Listeners(free_port)
     calls: List[bool] = []
 
     def boom() -> None:
         calls.append(True)
         raise RuntimeError("the menu could not redraw")
 
-    listeners.on_tailnet_change = boom  # a failing callback must not end the listeners
+    listeners.on_access_change = boom  # a failing callback must not end the listeners
     listeners.start()
     try:
-        assert _wait_for(listeners.loopback_url + "api/version").status_code == 200
+        assert wait_for(listeners.loopback_url + "api/version").status_code == 200
         deadline = time.time() + 5
         while not calls and time.time() < deadline:
             time.sleep(0.05)
         assert calls and listeners.tailnet_url is None
-        assert _wait_for(listeners.loopback_url + "health").status_code == 200
+        assert wait_for(listeners.loopback_url + "health").status_code == 200
     finally:
         listeners.stop()

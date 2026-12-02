@@ -795,7 +795,7 @@ flowchart LR
 | | **Billing token** | Configured / Not set | read-only status (billing card on) |
 | | **Clear cache** | none | rebuilds from the files |
 | Alerts | **Pace alert (Telegram)** | On / Off | status, with **Send test message** when on (pace alert on) |
-| Available features | one switch per block | ON / OFF, or *Unavailable on this machine* | Copilot CLI sessions, Official billing card, Pace alert, Usage log, Tailscale access |
+| Available features | one switch per block | ON / OFF, or *Unavailable on this machine* | Copilot CLI sessions, Official billing card, Pace alert, Usage log, Tailscale access, Local network access |
 
 ```mermaid
 flowchart LR
@@ -958,13 +958,14 @@ flowchart LR
 - **Holds:**
   - a switch each for Copilot CLI sessions, Official billing card, Pace alert and Usage log
   - Tailscale access
+  - Local network access
   - footnotes
 - **Does:**
   - a switch applies at once, hides or shows its part of the page and stops or starts its work
-  - Tailscale access applies when the server restarts
+  - Tailscale access and Local network access apply when the server restarts
 - **States:**
   - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group
-  - the Tailscale hint reads Off, On, On after restart, Off after restart or Unavailable here
+  - the Tailscale and Local network hints read Off, On, On after restart, Off after restart or Unavailable here
 - **Why:** each switch is for this machine only, so a block that cannot run never looks broken
 
 ### `settings.roots` Extra storage roots sheet

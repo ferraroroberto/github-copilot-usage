@@ -90,8 +90,9 @@ Credits stay the billing measure. Cache tokens are kept in their own buckets, an
 
 | Key | Default | Meaning |
 |---|---|---|
-| `port` | `8377` | dashboard port (loopback, and the Tailscale address when `tailnet_access` is on), also `COPILOT_USAGE_PORT` env |
+| `port` | `8377` | dashboard port (loopback, plus the Tailscale address when `tailnet_access` is on and the private network address when `lan_access` is on), also `COPILOT_USAGE_PORT` env |
 | `tailnet_access` | `false` | also serve the dashboard over HTTPS on this machine's Tailscale address, read at server start; see [Open from your phone](#open-from-your-phone-tailscale) |
+| `lan_access` | `false` | also serve the dashboard over plain HTTP on this machine's private network address, read at server start; see [Open from your local network](#open-from-your-local-network) |
 | `monthly_credits` | `300` | your monthly credit allowance (the "/ Y" total in VS Code's Copilot menu) |
 | `cycle_reset_day` | `1` | day of month your billing cycle resets |
 | `extra_roots` | `[]` | additional editor storage paths to scan |
@@ -123,7 +124,7 @@ Set `COPILOT_USAGE_TELEGRAM_BOT_TOKEN` (from [@BotFather](https://t.me/BotFather
 
 ## Optional: system tray (Windows)
 
-`tray.bat` runs the server under a tray icon (Open dashboard / Open on private network / Restart / Quit; the private-network item appears only while Tailscale access is live) instead of a console window — handy for keeping it always on. It works directly on a fresh clone (it creates the venv and installs everything itself, including two small tray extras: pystray, pillow), so it is a full alternative to `start.bat`. Re-running it is a no-op while the tray lives; `tray.bat --restart` restarts it. Detection is scoped to this repo's `.venv` (matched under either path spelling when the folder is reachable through a junction, e.g. `C:` and `E:`), so no other Python process is ever touched. Put a shortcut in `shell:startup` to launch on login.
+`tray.bat` runs the server under a tray icon (Open dashboard / Open on private network / Open on local network / Restart / Quit; each of those two items appears only while its access option is live) instead of a console window — handy for keeping it always on. It works directly on a fresh clone (it creates the venv and installs everything itself, including two small tray extras: pystray, pillow), so it is a full alternative to `start.bat`. Re-running it is a no-op while the tray lives; `tray.bat --restart` restarts it. Detection is scoped to this repo's `.venv` (matched under either path spelling when the folder is reachable through a junction, e.g. `C:` and `E:`), so no other Python process is ever touched. Put a shortcut in `shell:startup` to launch on login.
 
 ## API
 
@@ -151,6 +152,8 @@ GET /api/features        the feature blocks: switch, whether this machine can ru
 PUT /api/features/{block_id}   {"enabled": true|false} switches one block, effective at once
 GET /api/tailnet         the Tailscale option: saved switch, whether this server serves it, its URL, or why not
 PUT /api/tailnet         {"enabled": true|false} saves the switch; the bind changes at the next server start
+GET /api/lan             the local network option: saved switch, whether this server serves it, its URL, or why not
+PUT /api/lan             {"enabled": true|false} saves the switch; the bind changes at the next server start
 POST /api/refresh?force=false|true   rebuild the data now (force drops every parsed record and the read model first); joins a rebuild already running; `read_model` says whether records were kept on disk
 POST /api/cache/clear   drop the snapshot, the cached summaries and every parsed record; the next read rebuilds
 GET /api/health-check    whether a read-model health check is running, and its last result
@@ -182,9 +185,13 @@ Layout: `app/` (FastAPI server, optional tray, the vanilla-JS dashboard in `app/
 
 Off by default: the server answers on `127.0.0.1` only. Turn on **Settings → Available features → Tailscale access** (or set `"tailnet_access": true`) and restart (`tray.bat --restart`); the server then also serves HTTPS on this machine's Tailscale address, on the same port, with the certificate from `tailscale cert`, and Settings shows the URL to open (the tray menu has an Open on private network item for the same address). It needs the `tailscale` command, a connected tailnet with MagicDNS and HTTPS Certificates enabled. If any of that is missing the server stays on loopback and Settings and the log say which. It never binds `0.0.0.0`, and anyone who can reach that address on your tailnet can use the dashboard and its settings. Details: [docs/install.md](docs/install.md).
 
+## Open from your local network
+
+Off by default: the server answers on `127.0.0.1` only. Turn on **Settings → Available features → Local network access** (or set `"lan_access": true`) and restart (`tray.bat --restart`); the server then also answers on this machine's private network address (`10.x`, `172.16–31.x` or `192.168.x`), on the same port, and Settings shows the URL to open from another device on the same network (the tray menu has an Open on local network item for the same address). Loopback keeps working, so the tray and `http://127.0.0.1` open as before. The address is read at start, from the interface on the default route; if the machine has no private address (not connected to a network) the server stays on loopback and Settings and the log say why, and it never binds `0.0.0.0`. This is plain HTTP with no sign-in: anyone who can reach that address on your network can use the dashboard and its settings, so turn it on only on a network you trust. If the network address changes (another network, a new lease), restart the server.
+
 ## Privacy
 
-Read-only over Copilot's own local log files; no subprocesses except the `tailscale` command (only while the Tailscale option above is on) and the **Settings → Data sources → Health check** run (`src/health_check.py`), which starts the same Python interpreter as a local child process over a temporary, disposable copy of the read model, only while a check is running, with every outbound connection blocked; binds to `127.0.0.1` only, plus your own Tailscale address when you turn that option on; no telemetry; the only outbound call is the optional GitHub billing API when *you* configure a PAT (the Tailscale option fetches its certificate through your local Tailscale client). Your prompts stay on your machine — the dashboard shows the first ~200 characters of each VS Code request message (VS Code itself truncates it in its log) and the whole prompt of a Copilot CLI request, cut visually in lists, and the CSV export contains the same text.
+Read-only over Copilot's own local log files; no subprocesses except the `tailscale` command (only while the Tailscale option above is on) and the **Settings → Data sources → Health check** run (`src/health_check.py`), which starts the same Python interpreter as a local child process over a temporary, disposable copy of the read model, only while a check is running, with every outbound connection blocked; binds to `127.0.0.1` only, plus your own Tailscale address or private network address when you turn those options on (never `0.0.0.0`); no telemetry; the only outbound call is the optional GitHub billing API when *you* configure a PAT (the Tailscale option fetches its certificate through your local Tailscale client). Your prompts stay on your machine — the dashboard shows the first ~200 characters of each VS Code request message (VS Code itself truncates it in its log) and the whole prompt of a Copilot CLI request, cut visually in lists, and the CSV export contains the same text.
 
 **Usage log.** Besides reading Copilot's files, the dashboard records its own use — which view or control was used, a random per-visit id, the device class and timestamps, never prompts, names, URLs or addresses — into `usage.sqlite3`, one SQLite file on the machine serving it, in `C:\sqlite\github-copilot-usage\` on Windows and `~/.local/share/sqlite/github-copilot-usage/` elsewhere (created on first write). Set `GITHUB_COPILOT_USAGE_DATA_DIR` to use another directory, or `FLEET_DATA_ROOT` to use `<root>/github-copilot-usage/`; either may live in `.env`. Rows older than a year, or beyond 200,000, are pruned; nothing leaves the machine, and deleting the file resets it.
 

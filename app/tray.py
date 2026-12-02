@@ -69,7 +69,7 @@ def main() -> None:
 
     def start_listeners() -> Listeners:
         listeners = Listeners(port)
-        listeners.on_tailnet_change = redraw_menu
+        listeners.on_access_change = redraw_menu
         listeners.start()
         return listeners
 
@@ -86,6 +86,14 @@ def main() -> None:
         tailnet_url = server.tailnet_url
         if tailnet_url is not None:
             webbrowser.open(tailnet_url)
+
+    def lan_live(item) -> bool:  # noqa: ANN001
+        return server.lan_url is not None
+
+    def on_open_lan(icon, item) -> None:  # noqa: ANN001
+        lan_url = server.lan_url
+        if lan_url is not None:
+            webbrowser.open(lan_url)
 
     def on_restart(icon, item) -> None:  # noqa: ANN001
         nonlocal server
@@ -104,6 +112,7 @@ def main() -> None:
         menu=pystray.Menu(
             pystray.MenuItem("Open dashboard", on_open, default=True),
             pystray.MenuItem("Open on private network", on_open_tailnet, visible=tailnet_live),
+            pystray.MenuItem("Open on local network", on_open_lan, visible=lan_live),
             pystray.MenuItem("Restart server", on_restart),
             pystray.MenuItem("Quit", on_quit),
         ),

@@ -27,6 +27,7 @@ import { initBilling } from './billing.js';
 import { initFeatures } from './features.js';
 import { initHealthCheck } from './health-check.js';
 import { initDataStructureSettings } from './data-structure.js';
+import { initLan } from './lan.js';
 import { initTailnet } from './tailnet.js';
 import { createModelColors, initModelSettings, summarizeModelSettings } from './models.js';
 import { createCharts } from './charts.js';
@@ -805,6 +806,7 @@ const billing = initBilling({
 features.onChange(syncUsageLog);
 await features.load();
 initTailnet({ jsonApi, showToast: toast }).load();
+initLan({ jsonApi, showToast: toast }).load();
 initHealthCheck({ $, jsonApi, showToast: toast }).load();
 
 fetch('/api/version').then((r) => r.json()).then((v) => {

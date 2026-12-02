@@ -29,3 +29,19 @@ def test_a_cross_origin_post_is_refused_and_starts_nothing():
 def test_the_recipe_runs_the_repos_own_tray_bat():
     assert TRAY_RESTART[-2:] == (".\\tray.bat", "--restart")
     assert (ROOT / "tray.bat").is_file()
+
+
+def test_the_startup_check_names_this_apps_own_recipe():
+    # The state depends on whether an earlier test started the app (and so ran the check), so it is only
+    # required to be present; the target is the contract this wiring owns.
+    res = TestClient(app).get("/api/restart/startup-check")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["target"] == "app"
+    assert isinstance(body["state"], str) and body["state"]
+
+
+def test_update_automatically_is_off_until_the_owner_turns_it_on():
+    res = TestClient(app).get("/api/restart/auto-update")
+    assert res.status_code == 200
+    assert res.json() == {"enabled": False}

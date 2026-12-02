@@ -91,6 +91,7 @@ app.include_router(restart_router(
     targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
     status_dir=usage_db_path().parent / "restart",
     guard=lambda: None,
+    startup_target="app",
 ))
 
 

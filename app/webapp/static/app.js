@@ -11,6 +11,8 @@
 
 import { buildReadoutText } from './_vendored/page-foot/page-foot.js';
 import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
+import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
 import { bindFullscreen } from './_vendored/fullscreen/fullscreen.js';
 import { initNavTabs } from './_vendored/nav/nav-tabs.js';
@@ -813,6 +815,8 @@ fetch('/api/version').then((r) => r.json()).then((v) => {
   $('buildReadout').textContent = buildReadoutText(v.git_sha || 'unknown', v.built_at || '');
 }).catch(() => {});
 initRestartSheet({ fetchJson: jsonApi, postJson: postRestart });
+initStartupUpdate({ fetchJson: jsonApi, postJson: postRestart });
+bindAutoUpdate($('autoUpdateRow'));
 
 const filters = initFilters({ $, state, periodNames: PERIOD_NAMES, setPeriod, renderSessions });
 initNavTabs({

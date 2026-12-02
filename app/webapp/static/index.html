@@ -841,11 +841,11 @@
     </label>
     <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
-      <span class="settings-row-text"><span class="settings-row-label">Update automatically</span><span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls a new version when the app starts. You still choose when to restart.</span></span>
+      <span class="settings-row-text"><span class="settings-row-label">Update automatically</span><span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls at start; you restart</span></span>
       <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update"><span class="knob"></span><span class="toggle-label">OFF</span></button>
     </label>
   </section>
-  <p class="settings-footnote">Each switch is for this machine only and applies at once, except the Tailscale and local network ones, which apply when the server restarts. A block that is off hides its part of the page and stops its work.</p>
+  <p class="settings-footnote">Each switch is for this machine only and applies at once, except the Tailscale and local network ones, which apply when the server restarts. Update automatically pulls a new version when the server starts and never restarts it. A block that is off hides its part of the page and stops its work.</p>
   <p class="settings-footnote" id="features-note" hidden></p>
   <p class="settings-footnote" id="tailnet-note"></p>
   <p class="settings-footnote" id="lan-note"></p>

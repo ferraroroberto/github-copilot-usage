@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="_vendored/action-row/action-row.css">
   <link rel="stylesheet" href="_vendored/toast/toast.css">
   <link rel="stylesheet" href="_vendored/row-menu/row-menu.css">
+  <link rel="stylesheet" href="_vendored/build-watch/build-watch.css">
+  <link rel="stylesheet" href="_vendored/auto-update/auto-update.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="_vendored/page-foot/page-foot.css">
   <link rel="stylesheet" href="_vendored/page-foot/restart-sheet.css">
@@ -846,6 +848,16 @@
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-wifi"></use></svg>
       <span class="settings-row-text"><span class="settings-row-label" title="Open from other devices on my local network">Local network access</span><span class="settings-row-hint" id="lan-hint">Off</span></span>
       <button data-track="feature-lan" id="lan-switch" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Open from other devices on my local network"><span class="knob"></span><span class="toggle-label">OFF</span></button>
+    </label>
+    <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
+      <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+      <span class="settings-row-text">
+        <span class="settings-row-label">Update automatically</span>
+        <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls a new version when the app starts. You still choose when to restart.</span>
+      </span>
+      <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+        <span class="knob"></span><span class="toggle-label">OFF</span>
+      </button>
     </label>
   </section>
   <p class="settings-footnote">Each switch is for this machine only and applies at once, except the Tailscale and local network ones, which apply when the server restarts. A block that is off hides its part of the page and stops its work.</p>

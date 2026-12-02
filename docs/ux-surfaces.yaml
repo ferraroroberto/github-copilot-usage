@@ -227,6 +227,22 @@ surfaces:
       - the build line stays plain text when the server offers no restart
     why: the shared page-foot component, so a restart is confirmed by the build changing, from the phone too
 
+  - id: app.startup-update
+    area: chrome
+    title: Startup update prompt
+    root: data-surface
+    reach:
+      - the page load that follows a server start, when the checkout is behind its remote
+    holds:
+      - one toast, "Update available" with Pull and restart, or "Update downloaded" with Restart, and a dismiss
+    does:
+      - Pull and restart pulls if needed, restarts the tray and reloads once the new build is serving
+      - dismiss hides it until the server checks again at its next start
+    states:
+      - a refused or failed pull is said as such, with no button
+      - nothing shows when the checkout is current, the check has not finished or the server offers no restart
+    why: the shared page-foot startup check, so a build that sat behind says so without a tap and never restarts without one
+
   - id: chrome.toast
     area: chrome
     title: Toast
@@ -970,13 +986,16 @@ surfaces:
       - a switch each for Copilot CLI sessions, Official billing card, Pace alert and Usage log
       - Tailscale access
       - Local network access
+      - Update automatically
       - footnotes
     does:
       - a switch applies at once, hides or shows its part of the page and stops or starts its work
       - Tailscale access and Local network access apply when the server restarts
+      - Update automatically is off by default; when on, the server pulls a new version at its start and the startup prompt offers the restart
     states:
       - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group
       - the Tailscale and Local network hints read Off, On, On after restart, Off after restart or Unavailable here
+      - the Update automatically row stays hidden when the server offers no restart, and its hint says when a save was refused
     why: each switch is for this machine only, so a block that cannot run never looks broken
 
   - id: settings.roots

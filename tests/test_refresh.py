@@ -142,6 +142,51 @@ def test_a_failed_build_is_reported_and_the_next_refresh_retries(rec):
     assert len(asyncio.run(scenario()).records) == 1
 
 
+def test_a_fresh_snapshot_is_served_without_rebuilding_until_it_ages(rec):
+    calls: List[int] = []
+
+    def build():
+        calls.append(1)
+        return [rec(0)], []
+
+    store = SnapshotStore(build=build, clear_caches=lambda: None, fresh_seconds=3600.0)
+
+    async def scenario():
+        first = await store.snapshot()
+        second = await store.snapshot()
+        forced = await store.refresh(True)  # an explicit refresh never takes the shortcut
+        third = await store.snapshot()
+        return first, second, forced.snapshot, third
+
+    first, second, forced, third = asyncio.run(scenario())
+    assert second is first and len(calls) == 2
+    assert third is forced and third is not first
+
+    aged = SnapshotStore(build=build, clear_caches=lambda: None, fresh_seconds=0.0)
+    before = len(calls)
+    asyncio.run(aged.snapshot())
+    asyncio.run(aged.snapshot())
+    assert len(calls) - before == 2
+
+
+def test_clearing_drops_a_fresh_snapshot(rec):
+    calls: List[int] = []
+
+    def build():
+        calls.append(1)
+        return [rec(0)], []
+
+    store = SnapshotStore(build=build, clear_caches=lambda: None, fresh_seconds=3600.0)
+
+    async def scenario():
+        await store.snapshot()
+        await store.clear()
+        await store.snapshot()
+
+    asyncio.run(scenario())
+    assert len(calls) == 2
+
+
 def test_fingerprint_changes_when_only_a_records_credits_change(rec):
     base = [rec(0, credits=1.0), rec(1)]
     edited = [rec(0, credits=2.5), rec(1)]

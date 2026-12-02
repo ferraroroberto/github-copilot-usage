@@ -29,7 +29,7 @@ github-copilot-usage/
 │   ├── cli_session_store.py   # read-only reader for the Copilot CLI's session-store.db per-call usage
 │   ├── read_model.py          # the persisted read model: parsed records in an indexed SQLite file in the runtime-data folder, re-parsing only new or changed sources
 │   ├── health_check.py        # the Settings health check: an online backup of the read model into a temporary folder, a child process over it, one bounded result file
-│   ├── refresh.py             # the shared snapshot of parsed records: one joined rebuild, survives a cancelled request, never overwritten by an older build, plus the summary cached on a content fingerprint
+│   ├── refresh.py             # the shared snapshot of parsed records: one joined rebuild, reused for a few seconds, survives a cancelled request, never overwritten by an older build, plus the summary cached on a content fingerprint
 │   ├── aggregate.py           # period bucketing, per-model and per-session rollups, CSV export
 │   ├── model_labels.py        # conservative model-label grouping, exact aliases, provider families and the validation of the model settings
 │   ├── request_explorer.py    # the request explorer query: filters, sorting, paging and facet counts over the parsed requests (the path used when the read model cannot answer)

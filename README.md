@@ -154,7 +154,7 @@ GET /api/tailnet         the Tailscale option: saved switch, whether this server
 PUT /api/tailnet         {"enabled": true|false} saves the switch; the bind changes at the next server start
 GET /api/lan             the local network option: saved switch, whether this server serves it, its URL, or why not
 PUT /api/lan             {"enabled": true|false} saves the switch; the bind changes at the next server start
-POST /api/refresh?force=false|true   rebuild the data now (force drops every parsed record and the read model first); joins a rebuild already running; `read_model` says whether records were kept on disk
+POST /api/refresh?force=false|true   rebuild the data now (force drops every parsed record and the read model first); joins a rebuild already running; `read_model` says whether records were kept on disk; every other read serves a snapshot built under 3 s ago as is, so data can lag the logs by up to that long
 POST /api/cache/clear   drop the snapshot, the cached summaries and every parsed record; the next read rebuilds
 GET /api/health-check    whether a read-model health check is running, and its last result
 POST /api/health-check   start one (202; 409 while one runs): it times the API over a temporary copy of the read model and never touches the live one

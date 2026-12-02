@@ -16,6 +16,7 @@ from datetime import time as clock
 from pathlib import Path
 from typing import Callable, Iterator, List, Optional
 
+import httpx
 import pytest
 import uvicorn
 
@@ -197,3 +198,28 @@ def phone_page(phone_context):
         pass
     page.close()
     phone_context.clear_cookies()
+
+
+@pytest.fixture
+def free_port() -> int:
+    """A port nothing listens on, for a test that starts its own listeners."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture
+def wait_for() -> Callable[[str], httpx.Response]:
+    """GET a URL until the server answers, for up to ten seconds."""
+
+    def get(url: str) -> httpx.Response:
+        deadline = time.time() + 10
+        while True:
+            try:
+                return httpx.get(url, timeout=2)
+            except httpx.HTTPError:
+                if time.time() > deadline:
+                    raise
+                time.sleep(0.1)
+
+    return get

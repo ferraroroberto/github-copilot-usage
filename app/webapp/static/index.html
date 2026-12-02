@@ -128,6 +128,7 @@
     <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
     <path d="M2 12h20" />
   </symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24" fill="none"><path d="M12 20h.01" /><path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M5 12.859a10 10 0 0 1 14 0" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol>
   <symbol id="i-palette" viewBox="0 0 24 24" fill="none">
     <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
     <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
@@ -838,16 +839,19 @@
     </label>
     <label class="settings-row" data-tailnet-row>
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-globe"></use></svg>
-      <span class="settings-row-text">
-        <span class="settings-row-label" title="Open from other devices on my Tailscale network">Tailscale access</span>
-        <span class="settings-row-hint" id="tailnet-hint">Off</span>
-      </span>
+      <span class="settings-row-text"><span class="settings-row-label" title="Open from other devices on my Tailscale network">Tailscale access</span><span class="settings-row-hint" id="tailnet-hint">Off</span></span>
       <button data-track="feature-tailnet" id="tailnet-switch" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Open from other devices on my Tailscale network"><span class="knob"></span><span class="toggle-label">OFF</span></button>
     </label>
+    <label class="settings-row" data-lan-row>
+      <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-wifi"></use></svg>
+      <span class="settings-row-text"><span class="settings-row-label" title="Open from other devices on my local network">Local network access</span><span class="settings-row-hint" id="lan-hint">Off</span></span>
+      <button data-track="feature-lan" id="lan-switch" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Open from other devices on my local network"><span class="knob"></span><span class="toggle-label">OFF</span></button>
+    </label>
   </section>
-  <p class="settings-footnote">Each switch is for this machine only and applies at once, except the Tailscale one, which applies when the server restarts. A block that is off hides its part of the page and stops its work.</p>
+  <p class="settings-footnote">Each switch is for this machine only and applies at once, except the Tailscale and local network ones, which apply when the server restarts. A block that is off hides its part of the page and stops its work.</p>
   <p class="settings-footnote" id="features-note" hidden></p>
   <p class="settings-footnote" id="tailnet-note"></p>
+  <p class="settings-footnote" id="lan-note"></p>
   </div>
 </dialog>
 

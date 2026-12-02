@@ -1,9 +1,9 @@
 """FastAPI app: JSON API + the static dashboard.
 
 This is a personal, local tool: app/listeners.py serves it on 127.0.0.1, and on the machine's Tailscale
-address only when the owner turns that on; it is never bound to 0.0.0.0. All endpoints are read-only over
+address and its private network address only when the owner turns those on; it is never bound to 0.0.0.0. All endpoints are read-only over
 Copilot's own log files except POST /api/config, PUT /api/sessions/{id}/name, PUT /api/features/{id} and
-PUT /api/tailnet (all write config.json); the
+PUT /api/tailnet and PUT /api/lan (all write config.json); the
 refresh and cache-clear endpoints only change this process's parsed state and its read model in the
 runtime-data folder.
 POST /api/health-check works on a temporary copy of the read model and writes only its own result file there.
@@ -15,7 +15,7 @@ import asyncio
 import logging
 import re
 from pathlib import Path
-from typing import List, Optional
+from typing import Callable, List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
@@ -33,6 +33,7 @@ from src import (
     health_check,
     index_queries,
     insights,
+    lan,
     model_labels,
     pace_alert,
     pools,
@@ -84,7 +85,7 @@ else:
     app.include_router(usage_router(usage_db_path()), dependencies=[_requires("usage_log")])
 
 # The build readout's restart sheet runs this repo's own `tray.bat --restart`. The app has no sign-in
-# (it binds loopback, or the tailnet when the owner turns that on), so the route's guard is open like
+# (it binds loopback, or the tailnet or private network when the owner turns that on), so the route's guard is open like
 # every other write route here; the POST still refuses a cross-origin request.
 app.include_router(restart_router(
     targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
@@ -364,24 +365,30 @@ async def api_features_put(block_id: str, body: dict) -> dict:
     return {"blocks": features.describe()}
 
 
-@app.get("/api/tailnet")
-async def api_tailnet_get() -> dict:
-    """The tailnet option: its switch, whether this server is serving it, the URL, or why not."""
-    return tailnet.describe()
+def _network_option_routes(path: str, config_key: str, label: str, describe: Callable[[], dict]) -> None:
+    """GET and PUT for one opt-in network bind; the bind is made at server start, so a switch applies after a restart."""
+
+    @app.get(path)
+    async def option_get() -> dict:
+        """The option: its switch, whether this server is serving it, the URL, or why not."""
+        return describe()
+
+    @app.put(path)
+    async def option_put(body: dict) -> dict:
+        """Switch the option; it applies at the next server start."""
+        enabled = (body or {}).get("enabled")
+        if not isinstance(enabled, bool):
+            raise HTTPException(status_code=400, detail="enabled: must be true or false")
+        try:
+            config.save({config_key: enabled})
+        except config.ConfigError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        _log.info("ℹ️ %s: %s in config, applies at the next server start", label, "on" if enabled else "off")
+        return describe()
 
 
-@app.put("/api/tailnet")
-async def api_tailnet_put(body: dict) -> dict:
-    """Switch the tailnet option; the bind is made at server start, so it applies after a restart."""
-    enabled = (body or {}).get("enabled")
-    if not isinstance(enabled, bool):
-        raise HTTPException(status_code=400, detail="enabled: must be true or false")
-    try:
-        config.save({"tailnet_access": enabled})
-    except config.ConfigError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    _log.info("ℹ️ tailnet access: %s in config, applies at the next server start", "on" if enabled else "off")
-    return tailnet.describe()
+_network_option_routes("/api/tailnet", "tailnet_access", "tailnet access", tailnet.describe)
+_network_option_routes("/api/lan", "lan_access", "local network access", lan.describe)
 
 
 @app.get("/api/models")

@@ -158,8 +158,8 @@ def test_test_endpoint_reports_the_message_id_and_marks_the_text(channel, monkey
         return await real(text, transport=api.transport)
 
     monkeypatch.setattr(pace_alert, "send_telegram", via_stub)
-    with TestClient(app) as client:
-        body = client.post("/api/alerts/test").json()
+    # Never entered as a context manager: startup runs the alert timer, which scans this machine's logs.
+    body = TestClient(app).post("/api/alerts/test").json()
     assert body == {"ok": True, "reason": None, "message_id": 4242}
     assert api.sent[0]["text"].startswith("TEST ONLY")
     assert api.sent[0]["chat_id"] == "42"
@@ -250,8 +250,15 @@ def test_settings_names_the_chat_in_use_without_its_id(shared, settings_file):
 
     from app.server import app
 
-    with TestClient(app) as client:
-        body = client.get("/api/config").json()
+    body = TestClient(app).get("/api/config").json()  # not entered: see the endpoint test above
     assert body["pace_alert_reason"] is None
     assert body["pace_alert_chat"] == "telegram_chat_log from chats.toml"
     assert "-100222" not in json.dumps(body)
+
+
+def test_a_send_at_the_servers_log_level_never_logs_the_token(channel, caplog):
+    import app.server  # noqa: F401 -- sets the logging the running server has
+
+    caplog.set_level("INFO")
+    _send(Telegram())
+    assert "123:abc" not in caplog.text

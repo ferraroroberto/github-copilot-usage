@@ -255,3 +255,11 @@ def test_settings_names_the_chat_in_use_without_its_id(shared, settings_file):
     assert body["pace_alert_reason"] is None
     assert body["pace_alert_chat"] == "telegram_chat_log from chats.toml"
     assert "-100222" not in json.dumps(body)
+
+
+def test_a_send_at_the_servers_log_level_never_logs_the_token(channel, caplog):
+    import app.server  # noqa: F401 -- sets the logging the running server has
+
+    caplog.set_level("INFO")
+    _send(Telegram())
+    assert "123:abc" not in caplog.text

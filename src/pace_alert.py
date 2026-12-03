@@ -34,6 +34,8 @@ except ImportError:  # httpx is a runtime dep, but the alert must never break th
     httpx = None  # type: ignore[assignment]
 
 _log = logging.getLogger(__name__)
+# httpx logs every request URL at INFO, and a Telegram URL carries the bot token.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 APP = "github-copilot-usage"
 STATE_FILENAME = "pace-alert.json"

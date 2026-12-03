@@ -1,11 +1,15 @@
 """Optional Telegram nudge when the billing-cycle projection passes the allowance.
 
 The burn-down on the dashboard is only seen when the page is open. When a
-Telegram bot token and chat id are set in ``.env``, the server checks the
+Telegram bot token and a chat are set in ``.env``, the server checks the
 cycle budget on a timer and sends one message the first time the linear
 projection reaches 100% of the allowance, then stays quiet for the rest of
 that cycle. Nothing configured → nothing runs, and the settings dialog says
 why.
+
+The chat is ``.env``'s own chat id, or, when that is empty, one entry of a
+chat file the machine already keeps for its tools. Settings names which of the
+two is in use, never the id.
 
 Which cycle already alerted is kept in a small JSON file in the app's
 runtime-data folder (never inside the repo), and is written only after
@@ -17,8 +21,9 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, NamedTuple, Optional
 
 from src import config
 from src.runtime_data import runtime_data_dir
@@ -34,6 +39,14 @@ APP = "github-copilot-usage"
 STATE_FILENAME = "pace-alert.json"
 TOKEN_ENV = "COPILOT_USAGE_TELEGRAM_BOT_TOKEN"
 CHAT_ENV = "COPILOT_USAGE_TELEGRAM_CHAT_ID"
+CHAT_FILE_ENV = "COPILOT_USAGE_TELEGRAM_CHAT_FILE"
+CHAT_FILE_KEY_ENV = "COPILOT_USAGE_TELEGRAM_CHAT_FILE_KEY"
+# A pace alert is a record to read later, not a call to act now, so the log chat.
+DEFAULT_CHAT_FILE_KEY = "telegram_chat_log"
+# A table header of the chat file; only the top level and [global] apply to every tool.
+_TABLE_LINE = re.compile(r"\s*\[\[?\s*([^\[\],=]+?)\s*\]\]?\s*(?:#.*)?$")
+# What Telegram's refusal says when the fault is the chat, not the token or the text.
+_UNREACHABLE_CHAT = ("chat not found", "not a member", "bot was kicked")
 
 # The projection is the allowance this cycle will reach at the current pace.
 THRESHOLD_PCT = 100.0
@@ -46,21 +59,73 @@ CHECK_INTERVAL_SECS = 30 * 60
 _TIMEOUT_SECS = 10.0
 
 
-def _token() -> str:
+class Chat(NamedTuple):
+    """The chat the alert posts to, or why there is none."""
+
+    chat_id: str
+    source: Optional[str]  # where the id came from, by name: safe to show
+    problem: Optional[str]
+
+
+def _env(name: str) -> str:
     config.load()  # .env values must be in the environment before reading it
-    return os.environ.get(TOKEN_ENV, "").strip()
+    return os.environ.get(name, "").strip()
 
 
-def _chat_id() -> str:
-    config.load()
-    return os.environ.get(CHAT_ENV, "").strip()
+def _chat_file_entry(text: str, key: str) -> str:
+    """``key``'s value at the top level or under ``[global]``, else empty.
+
+    Reads only ``key = "value"`` lines: Python 3.9 has no TOML parser.
+    """
+    line_of_key = re.compile(r"""\s*%s\s*=\s*(?:"([^"]*)"|'([^']*)'|(-?\d+))\s*(?:#.*)?$""" % re.escape(key))
+    table = ""
+    for line in text.splitlines():
+        header = _TABLE_LINE.match(line)
+        if header:
+            table = header.group(1)
+            continue
+        found = line_of_key.match(line) if table in ("", "global") else None
+        if found:
+            return next(group for group in found.groups() if group is not None).strip()
+    return ""
+
+
+def resolve_chat() -> Chat:
+    """``.env``'s own chat id wins; otherwise the named entry of the shared chat file."""
+    own = _env(CHAT_ENV)
+    if own:
+        return Chat(own, CHAT_ENV + " in .env", None)
+    configured = _env(CHAT_FILE_ENV)
+    if not configured:
+        return Chat("", None, "not set: add %s (or %s) to .env" % (CHAT_ENV, CHAT_FILE_ENV))
+    key = _env(CHAT_FILE_KEY_ENV) or DEFAULT_CHAT_FILE_KEY
+    path = config.PROJECT_ROOT / Path(configured).expanduser()  # an absolute path replaces the root
+    # Only the file's name is ever reported: its folder can carry a user name.
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, ValueError) as exc:
+        return Chat("", None, "chat file %s cannot be read (%s)" % (path.name, type(exc).__name__))
+    value = _chat_file_entry(text, key)
+    if not value:
+        return Chat("", None, "chat file %s has no %s entry at the top level or under [global]" % (path.name, key))
+    return Chat(value, "%s from %s" % (key, path.name), None)
+
+
+def chat_source() -> Optional[str]:
+    """Which chat the alert uses, by name and never by id; None when there is none."""
+    return resolve_chat().source
 
 
 def channel_reason() -> Optional[str]:
     """Why the alert cannot send, or None when it can."""
-    missing = [name for name, value in ((TOKEN_ENV, _token()), (CHAT_ENV, _chat_id())) if not value]
-    if missing:
-        return "not set: add " + " and ".join(missing) + " to .env"
+    reasons = []
+    if not _env(TOKEN_ENV):
+        reasons.append("not set: add %s to .env" % TOKEN_ENV)
+    problem = resolve_chat().problem
+    if problem:
+        reasons.append(problem)
+    if reasons:
+        return "; ".join(reasons)
     if httpx is None:
         return "httpx not installed"
     return None
@@ -129,10 +194,11 @@ async def send_telegram(text: str, transport: Optional[Any] = None) -> int:
     reason = channel_reason()
     if reason is not None:
         raise RuntimeError("Telegram " + reason)
-    url = "https://api.telegram.org/bot" + _token() + "/sendMessage"
+    chat = resolve_chat()
+    url = "https://api.telegram.org/bot" + _env(TOKEN_ENV) + "/sendMessage"
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_SECS, transport=transport) as client:
-            resp = await client.post(url, json={"chat_id": _chat_id(), "text": text})
+            resp = await client.post(url, json={"chat_id": chat.chat_id, "text": text})
     except httpx.HTTPError as exc:
         # The exception text can carry the URL, and the URL carries the token.
         raise RuntimeError("could not reach Telegram (" + type(exc).__name__ + ")") from None
@@ -141,6 +207,11 @@ async def send_telegram(text: str, transport: Optional[Any] = None) -> int:
             detail = str(resp.json().get("description", ""))
         except ValueError:
             detail = ""
+        if any(words in detail.lower() for words in _UNREACHABLE_CHAT):
+            raise RuntimeError(
+                "Telegram cannot post to the chat given by %s: add the bot to the chat and check the id "
+                "(HTTP %d: %s)" % (chat.source, resp.status_code, detail)
+            )
         raise RuntimeError("Telegram refused the message (HTTP %d) %s" % (resp.status_code, detail))
     try:
         message_id = resp.json()["result"]["message_id"]

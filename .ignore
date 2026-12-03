@@ -1,6 +1,8 @@
 # BEGIN vendored-copies (generated from .fleet.toml [vendored]; edit the manifest, not this block)
 /app/webapp/static/_vendored/action-row
+/app/webapp/static/_vendored/auto-update
 /app/webapp/static/_vendored/base
+/app/webapp/static/_vendored/build-watch
 /app/webapp/static/_vendored/button
 /app/webapp/static/_vendored/card
 /app/webapp/static/_vendored/data-structure

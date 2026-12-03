@@ -8,16 +8,7 @@ Everything runs locally. Read-only. Nothing ever leaves your machine.
 
 ## Quick start
 
-Requires Python 3.9+ (the local usage log below needs 3.11+ and switches itself off, with a logged warning, on older interpreters) and a machine where you use GitHub Copilot in VS Code (any variant) and/or the Copilot CLI.
-
-```
-git clone https://github.com/ferraroroberto/github-copilot-usage.git
-cd github-copilot-usage
-scripts\start.bat # Windows
-bash scripts/start.sh   # macOS / Linux
-```
-
-That's it — the first run creates a virtual environment, installs three dependencies (fastapi, uvicorn, httpx), starts the server on `http://127.0.0.1:8377/` and opens the dashboard in your browser. On another Windows PC, run `setup.bat` after the clone (venv, configs and a checklist, never overwriting what the PC has set); updating or moving an existing install across: [docs/install.md](docs/install.md).
+Install and first run, step by step, are in [docs/start-here.md](docs/start-here.md); one page on how the app works behind the screens is [docs/quick-reference.md](docs/quick-reference.md).
 
 ## What you get
 

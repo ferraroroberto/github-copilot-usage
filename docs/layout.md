@@ -80,7 +80,7 @@ github-copilot-usage/
 │   ├── design_review_synthetic.py # the throwaway dashboard `[design.review.synthetic]` in `.fleet.toml` boots: invented records, a temp data folder, a free loopback port, no outbound connection and no restart write
 │   ├── tray_lifecycle.ps1     # detect / stop / start / verify the tray, called by `tray.bat`
 │   └── tray_match.ps1         # the command-line match it uses, blind to which spelling of the fleet root a process carries
-└── docs/                      # durable reference (this file; install.md for a new machine and what to copy)
+└── docs/                      # durable reference (this file; start-here.md for a first install; quick-reference.md for how it runs; install.md for a new machine and what to copy)
 ```
 
 Root files: `setup.bat` (runs the vendored `src/installer.py`: venv, requirements, configs, checklist; `-MigrateFrom`, `-Replace` and `-InPlace` move an existing install), `tray.bat` (resident Windows tray, self-bootstrapping), `requirements*.txt`, `config.example.json`, `.env.example`, `.fleet.toml` (shape and vendored manifest), `.structure-ratchet-baseline.json`.

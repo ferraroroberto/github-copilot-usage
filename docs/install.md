@@ -6,6 +6,8 @@ The code is identical on every machine; only machine-local state differs: `confi
 
 ## Install
 
+A first install with a check after every step: [start-here.md](start-here.md). This section says what the installer does.
+
 You need:
 
 - Windows 10 or 11 and `git`.

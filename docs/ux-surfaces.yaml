@@ -967,13 +967,13 @@ surfaces:
     holds:
       - Pace alert (Telegram) with its status
       - Send test message
-      - a footnote with the reason it is off, when it is
+      - a footnote with the reason it is off, when it is, or the name of the chat setting in use, when it is on
     does:
       - Send test message posts to Telegram and toasts the result
     states:
       - the group is hidden when the pace alert block is off
       - Send test message is hidden while the alert is off
-      - the status reads Off with the reason when no bot token or chat is set
+      - the status reads Off with the reason when no bot token or chat is set, or the chat file gives none
     why: one message per cycle, sent after Telegram accepted it, so a failed send is retried
 
   - id: settings.features

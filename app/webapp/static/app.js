@@ -645,7 +645,7 @@ function paintSettings(cfg) {
   if (alertReason) alertValue.dataset.tone = 'attention'; else delete alertValue.dataset.tone;
   setNote($('set-alert-note'), alertReason
     ? 'Off — ' + alertReason + ', then restart. One message per cycle when the projection reaches your allowance.'
-    : 'One Telegram message per cycle when the projection reaches your allowance.');
+    : 'One Telegram message per cycle when the projection reaches your allowance. Chat: ' + cfg.pace_alert_chat + '.');
   $('alert-test').hidden = !!alertReason;
 }
 

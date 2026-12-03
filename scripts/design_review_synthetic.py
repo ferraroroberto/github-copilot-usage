@@ -36,7 +36,10 @@ logger = logging.getLogger("design_review_synthetic")
 STARTUP_TIMEOUT_S = 30.0
 STOP_TIMEOUT_S = 10.0
 # What a developer's shell or an earlier .env load may carry into this process.
-MACHINE_ENV = (billing.PAT_ENV, pace_alert.TOKEN_ENV, pace_alert.CHAT_ENV, "COPILOT_USAGE_PORT", "COPILOT_USAGE_CONFIG")
+MACHINE_ENV = (
+    billing.PAT_ENV, pace_alert.TOKEN_ENV, pace_alert.CHAT_ENV, pace_alert.CHAT_FILE_ENV, pace_alert.CHAT_FILE_KEY_ENV,
+    "COPILOT_USAGE_PORT", "COPILOT_USAGE_CONFIG",
+)
 
 
 @contextlib.contextmanager

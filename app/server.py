@@ -333,6 +333,7 @@ async def api_config_get() -> dict:
     cfg = config.load()
     cfg["billing_pat_configured"] = billing.pat_configured()
     cfg["pace_alert_reason"] = pace_alert.channel_reason()
+    cfg["pace_alert_chat"] = pace_alert.chat_source()
     return cfg
 
 

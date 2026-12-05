@@ -1,0 +1,119 @@
+/* The Sessions tab's list: its rows, its empty state and the model filter.
+ *
+ * With a model chosen the server (GET /api/sessions?model=) returns only the sessions that used it,
+ * ordered by what it billed in each, and every row then shows that model's requests and credits. The
+ * choice rides the address (see url-state.js), so it survives a reload and Back/Forward. The rows
+ * are drawn from the answer's own model, never the one just picked, so a row is never read under
+ * a filter it was not built for.
+ */
+
+import { actionRowHtml, esc, splitMeta } from './rows.js';
+import { commitUrl, composeUrl } from './url-state.js';
+import { flagChips } from './insights.js';
+
+const PREVIEW = 12;
+
+export function initSessions({ $, state, openSession, fmtCredits, fmtNum, fmtDay, fmtTime, onModelChange }) {
+  let optionsHtml = '';
+
+  const answer = () => state.sessions || { model: '', models: [], sessions: [] };
+
+  /** The label of a model key as the last answer lists it; the key itself until one has. */
+  function modelLabel(key) {
+    const found = (answer().models || []).find((o) => o.value === key);
+    return found ? found.label : key;
+  }
+
+  function sorted() {
+    const rows = [...(answer().sessions || [])];
+    if (state.sessionsSort === 'recent') {
+      rows.sort((a, b) => (b.last_ts || '').localeCompare(a.last_ts || ''));
+    }
+    return rows;
+  }
+
+  // "9:42 PM–10:03 PM", or one time when the session began and ended in the same minute.
+  function span(s) {
+    const first = fmtTime(s.first_ts);
+    const last = fmtTime(s.last_ts);
+    return first === last ? first : first + '–' + last;
+  }
+
+  function row(s) {
+    const use = s.model_use;
+    const when = fmtDay(s.last_ts) + ' ' + span(s);
+    // Most telling words first: a phone width cuts the line from the right.
+    const words = use
+      ? [fmtNum(use.requests) + ' of ' + fmtNum(s.requests) + ' req', s.project, when, s.ide]
+      : [s.project, when, fmtNum(s.requests) + ' req', s.ide];
+    if (s.estimated_requests) words.push('estimated');
+    let figure = fmtCredits(s.credits) + ' cr';
+    // A model none of whose requests billed has no spend figure, which is not the same as zero.
+    if (use) figure = use.billed_requests ? fmtCredits(use.credits) + ' cr' : 'unbilled';
+    return actionRowHtml({
+      track: 'session-open',
+      data: { sid: s.session_id },
+      title: s.title,
+      meta: splitMeta(words.join(' · '), figure, flagChips(s.flags)),
+    });
+  }
+
+  // The options come from the answer; they are redrawn only when they change, so a poll never
+  // rebuilds a list that is open.
+  function paintOptions() {
+    const { model, models = [] } = answer();
+    const html = '<option value="">All models</option>' + models.map((o) =>
+      `<option value="${esc(o.value)}">${esc(o.label)} (${fmtNum(o.count)})</option>`).join('');
+    const select = $('filters-model');
+    if (html !== optionsHtml) {
+      select.innerHTML = html;
+      optionsHtml = html;
+    }
+    select.value = model;
+  }
+
+  function render() {
+    const rows = sorted();
+    const model = answer().model;
+    const name = model ? modelLabel(model) : '';
+    $('sessions-count').textContent = rows.length;
+    // With no rows the empty state names the model itself.
+    $('sessions-model-note').hidden = !(model && rows.length);
+    $('sessions-model-note').textContent = model
+      ? 'Only sessions that used ' + name + '. Requests and credits are that model’s.' : '';
+    $('sessions-empty').hidden = rows.length > 0;
+    $('sessions-empty-text').textContent = model
+      ? 'No sessions used ' + name + ' in this period.' : 'No sessions in this period.';
+    // One way forward at a time: a wider period first, then every model.
+    $('sessions-all-models').hidden = !(model && state.period === 'all');
+    const shown = state.sessionsExpanded ? rows : rows.slice(0, PREVIEW);
+    $('sessions-more').hidden = rows.length <= PREVIEW;
+    $('sessions-more').textContent = state.sessionsExpanded ? 'Show fewer' : 'Show all ' + rows.length;
+    $('session-list').innerHTML = shown.map(row).join('');
+    paintOptions();
+  }
+
+  /** Narrow the list to one model key, or to every model with ''; the change is a history entry. */
+  function setModel(key) {
+    if (key === state.sessionModel) return false;
+    state.sessionModel = key;
+    state.sessionsExpanded = false;
+    commitUrl(composeUrl(state.period, null, key), 'push');
+    onModelChange();
+    return true;
+  }
+
+  $('sessions-more').addEventListener('click', () => {
+    state.sessionsExpanded = !state.sessionsExpanded;
+    render();
+  });
+  // The rows are real buttons, so Enter and Space already arrive as a click.
+  $('session-list').addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-sid]');
+    if (button) openSession(button.dataset.sid);
+  });
+  $('filters-model').addEventListener('change', (e) => setModel(e.target.value));
+  $('sessions-all-models').addEventListener('click', () => setModel(''));
+
+  return { render, setModel, modelLabel: () => modelLabel(state.sessionModel) };
+}

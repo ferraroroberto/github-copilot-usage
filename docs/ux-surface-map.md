@@ -14,7 +14,7 @@ The checklist of everything a person can see and do in the dashboard: every tab,
 
 **Layout bands.** The same markup serves a phone and a desktop. On a phone the nav is the floating bottom pill, hidden while a dialog is open; on a desktop it is the segmented control at the top. Dialogs are full-height sheets on a phone and centred cards on a desktop (`sheet-wide` ones are wider).
 
-**Where state lives.** The open tab and the folded cards live in the page and `localStorage` (`copilot-usage.tab`, `copilot-usage.collapsed`, `copilot-usage.theme`, `copilot-usage.textsize`, `copilot-usage.fullscreen`); the period or focused date range (`?dash=...`) and the request explorer's filters (`?view=requests&...`) ride the URL, and each committed change is a history entry, so Back and Forward step through them. Every setting that changes the numbers lives in the server's `config.json` and saves as it changes.
+**Where state lives.** The open tab and the folded cards live in the page and `localStorage` (`copilot-usage.tab`, `copilot-usage.collapsed`, `copilot-usage.theme`, `copilot-usage.textsize`, `copilot-usage.fullscreen`); the period or focused date range (`?dash=...`), the Sessions model filter (`?session_model=...`) and the request explorer's filters (`?view=requests&...`) ride the URL, and each committed change is a history entry, so Back and Forward step through them. Every setting that changes the numbers lives in the server's `config.json` and saves as it changes.
 
 **Gating.** A feature block that is switched off (Settings → Available features) hides its part of the page and stops its work: the official billing card with the billing token row, and the pace alert with its Settings group. A block this machine cannot run says why under the Features group.
 
@@ -29,6 +29,7 @@ The checklist of everything a person can see and do in the dashboard: every tab,
 | Esc | closes the open dialog or the refresh menu |
 | Arrow Down or Up on the freshness readout | opens the refresh menu on its first or last item |
 | `/?view=requests&period=…&q=…` | opens the request explorer over that query on load |
+| `/?session_model=…` | opens the Sessions tab narrowed to that model on load (a reload keeps the open tab) |
 
 Walked 2026-11-17 against build `5a2781c`, at widths 390, 1440, themes light, dark.
 
@@ -433,11 +434,13 @@ flowchart LR
   s25["By project, empty"]
   s5(["Navigation · Chrome"])
   s52(["Models sheet · Settings"])
+  s27(["Sessions · Sessions"])
   s5 -->|"Breakdown"| s21
   s21 --> s22
   s21 --> s24
   s22 -->|"an empty period"| s23
   s22 -->|"Settings → Merge and colour"| s52
+  s22 -->|"a model name"| s27
   s24 -->|"an empty period"| s25
 ```
 
@@ -457,13 +460,16 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** the Breakdown tab
-- **Holds:** a table of model, requests, credits, share and tokens in and out, one coloured swatch per model
-- **Does:** a model's hover names every spelling merged into it
+- **Holds:** a table of model, requests, credits, share and tokens in and out, one coloured swatch per model, each model name a link-coloured button
+- **Does:**
+  - a model's hover names every spelling merged into it
+  - a model name opens the Sessions list narrowed to that model; Back returns here
 - **States:** the empty state when the period has no usage
 - **Why:** spellings of one model that differ only in case, spacing or a release date share a row, so a model is counted once
 - **Leads to:**
   - [By model, empty](#breakdownmodels-empty-by-model-empty) (an empty period)
   - [Models sheet](#settingsmodels-sheet-models-sheet) (Settings → Merge and colour)
+  - [Sessions](#sessionslist-sessions) (a model name)
 
 ### `breakdown.models-empty` By model, empty
 
@@ -505,10 +511,12 @@ flowchart LR
   s30["Requests entry"]
   s2(["Period control · Chrome"])
   s5(["Navigation · Chrome"])
+  s22(["By model · Breakdown"])
   s31(["Session sheet · Drill-ins"])
   s37(["Request explorer · Drill-ins"])
   s2 -->|"the Filters & sort button"| s28
   s5 -->|"Sessions"| s26
+  s22 -->|"a model name"| s27
   s26 --> s27
   s26 --> s30
   s27 -->|"a row"| s31
@@ -534,11 +542,13 @@ flowchart LR
   - a count in the heading
   - one row per session with its project, time span, request count, editor, credits and flag chips
   - Show all, or Show fewer
+  - with a model chosen: a line naming it, and each row's requests as "that model's of the session's" and its credits for that model, or unbilled
 - **Does:**
   - a row opens the session sheet
   - Show all expands the preview to every session
 - **States:**
   - a preview of the first few sessions until expanded
+  - narrowed to one model, listing only the sessions that used it, the highest spend on it first
   - the empty state when the period has none
 - **Why:** sessions are sorted by cost first because the question the tab answers is what burned the credits
 - **Leads to:**
@@ -551,24 +561,31 @@ flowchart LR
 - **Reach:** the Filters & sort button beside the period control, on the Sessions tab
 - **Holds:**
   - Sort: Cost and Recent
+  - Model: All models, then each model with the number of the period's sessions that used it
   - Period: Today, Week, Month, Cycle, All (the same choice as the control on the page)
   - Clear and Done
 - **Does:**
   - each choice applies at once and the list, the totals and the badge on the button follow
-  - Clear returns the sort to Cost and the period to Today
+  - Clear returns the sort to Cost, the model to All models and the period to Today
+  - with a model chosen, Cost sorts by what that model billed in each session
   - Done and the close button end the sheet
 - **States:** the title and the footer stay pinned and the body scrolls, so Done stays on screen at 390 by 664
-- **Why:** the tab has two controls (the period and the sort), and the fleet rule puts two or more into one sheet with a count on its trigger, so a re-sorted or narrowed list never looks like the whole one
+- **Why:** the tab has three controls (the period, the sort and the model), and the fleet rule puts two or more into one sheet with a count on its trigger, so a re-sorted or narrowed list never looks like the whole one
 - **Leads to:** [Sessions](#sessionslist-sessions) (Done)
 
 ### `sessions.empty` Sessions, empty
 
 - **Root:** `data-surface`
-- **Reach:** a period with no sessions
+- **Reach:**
+  - a period with no sessions
+  - a model no session of the period used
 - **Holds:**
-  - No sessions in this period.
+  - the line "No sessions in this period.", or "No sessions used <model> in this period." with a model chosen
   - Show all time
-- **Does:** Show all time switches the period to All
+  - Show all models, with a model chosen and the period already All
+- **Does:**
+  - Show all time switches the period to All
+  - Show all models clears the model filter
 
 ### `sessions.requests-entry` Requests entry
 
@@ -1046,6 +1063,7 @@ flowchart LR
 | [Breakdown tab](#breakdownpane-breakdown-tab) |  | [By project](#breakdownprojects-by-project) |
 | [By model](#breakdownmodels-by-model) | an empty period | [By model, empty](#breakdownmodels-empty-by-model-empty) |
 | [By model](#breakdownmodels-by-model) | Settings → Merge and colour | [Models sheet](#settingsmodels-sheet-models-sheet) |
+| [By model](#breakdownmodels-by-model) | a model name | [Sessions](#sessionslist-sessions) |
 | [By project](#breakdownprojects-by-project) | an empty period | [By project, empty](#breakdownprojects-empty-by-project-empty) |
 | [Sessions tab](#sessionspane-sessions-tab) |  | [Sessions](#sessionslist-sessions) |
 | [Sessions tab](#sessionspane-sessions-tab) |  | [Requests entry](#sessionsrequests-entry-requests-entry) |

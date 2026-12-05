@@ -309,7 +309,7 @@ reason = "the one remaining arrow is the 'Settings → …' path in prose copy, 
 
 [[design.accepted]]
 check  = "hit-target"
-reason = ".model-dot is a decorative 10px colour swatch in a table cell, not a pointer target, so the 44px floor does not apply"
+reason = ".model-dot is a decorative 10px colour swatch inside the 44px model-name button, not a pointer target of its own, so the 44px floor does not apply"
 
 # [request_budget_ratchet] -- scripts/request_budget_ratchet.py (with its reader
 # scripts/request_budget_scan.py) fails when a file's count for a request-budget rule rises above

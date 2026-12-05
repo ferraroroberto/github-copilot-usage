@@ -468,11 +468,13 @@
       <span class="collapse-chevron" aria-hidden="true">›</span>
     </summary>
     <div class="collapse-body">
+      <p class="footnote sessions-model-note" id="sessions-model-note" role="status" hidden></p>
       <ul class="action-rows" id="session-list"></ul>
       <div class="empty-state" id="sessions-empty" data-surface="sessions.empty" hidden>
         <svg class="icon empty-state-icon" aria-hidden="true"><use href="#i-search"></use></svg>
-        <p class="empty-state-message">No sessions in this period.</p>
+        <p class="empty-state-message" id="sessions-empty-text">No sessions in this period.</p>
         <button data-track="empty-show-all" class="empty-state-action" type="button" data-show-all>Show all time</button>
+        <button data-track="empty-all-models" class="empty-state-action" id="sessions-all-models" type="button" hidden>Show all models</button>
       </div>
       <button data-track="sessions-show-all" class="button-surface" id="sessions-more" type="button" hidden>Show all</button>
     </div>
@@ -515,6 +517,10 @@
           <button data-track="sessions-sort-cost" data-sort="credits" class="segmented-item" aria-pressed="true" type="button">Cost</button>
           <button data-track="sessions-sort-recent" data-sort="recent" class="segmented-item" aria-pressed="false" type="button">Recent</button>
         </div>
+      </div>
+      <div class="filters-group">
+        <label class="filters-label" for="filters-model">Model</label>
+        <select data-track="filters-model" class="select-native" id="filters-model"><option value="">All models</option></select>
       </div>
       <div class="filters-group">
         <span class="filters-label" id="fs-period-label">Period</span>

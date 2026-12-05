@@ -1,4 +1,5 @@
-/* The Sessions tab's list: its rows, its empty state and the model filter.
+/* The Sessions tab's list: its rows, its empty state and the model filter (the filter's own
+ * markup too, which it adds to the Filters & sort sheet under the sort).
  *
  * With a model chosen the server (GET /api/sessions?model=) returns only the sessions that used it,
  * ordered by what it billed in each, and every row then shows that model's requests and credits. The
@@ -13,8 +14,41 @@ import { flagChips } from './insights.js';
 
 const PREVIEW = 12;
 
+const MODEL_FILTER = `
+  <div class="filters-group">
+    <label class="filters-label" for="filters-model">Model</label>
+    <select data-track="filters-model" class="select-native" id="filters-model"><option value="">All models</option></select>
+  </div>`;
+
+// "9:42 PM–10:03 PM", or one time when the session began and ended in the same minute.
+function span(s, fmtTime) {
+  const first = fmtTime(s.first_ts);
+  const last = fmtTime(s.last_ts);
+  return first === last ? first : first + '–' + last;
+}
+
+function rowHtml(s, { fmtCredits, fmtNum, fmtDay, fmtTime }) {
+  const use = s.model_use;
+  const when = fmtDay(s.last_ts) + ' ' + span(s, fmtTime);
+  // Most telling words first: a phone width cuts the line from the right.
+  const words = use
+    ? [fmtNum(use.requests) + ' of ' + fmtNum(s.requests) + ' req', s.project, when, s.ide]
+    : [s.project, when, fmtNum(s.requests) + ' req', s.ide];
+  if (s.estimated_requests) words.push('estimated');
+  let figure = fmtCredits(s.credits) + ' cr';
+  // A model none of whose requests billed has no spend figure, which is not the same as zero.
+  if (use) figure = use.billed_requests ? fmtCredits(use.credits) + ' cr' : 'unbilled';
+  return actionRowHtml({
+    track: 'session-open',
+    data: { sid: s.session_id },
+    title: s.title,
+    meta: splitMeta(words.join(' · '), figure, flagChips(s.flags)),
+  });
+}
+
 export function initSessions({ $, state, openSession, fmtCredits, fmtNum, fmtDay, fmtTime, onModelChange }) {
   let optionsHtml = '';
+  $('sessions-sort').closest('.filters-group').insertAdjacentHTML('afterend', MODEL_FILTER);
 
   const answer = () => state.sessions || { model: '', models: [], sessions: [] };
 
@@ -30,32 +64,6 @@ export function initSessions({ $, state, openSession, fmtCredits, fmtNum, fmtDay
       rows.sort((a, b) => (b.last_ts || '').localeCompare(a.last_ts || ''));
     }
     return rows;
-  }
-
-  // "9:42 PM–10:03 PM", or one time when the session began and ended in the same minute.
-  function span(s) {
-    const first = fmtTime(s.first_ts);
-    const last = fmtTime(s.last_ts);
-    return first === last ? first : first + '–' + last;
-  }
-
-  function row(s) {
-    const use = s.model_use;
-    const when = fmtDay(s.last_ts) + ' ' + span(s);
-    // Most telling words first: a phone width cuts the line from the right.
-    const words = use
-      ? [fmtNum(use.requests) + ' of ' + fmtNum(s.requests) + ' req', s.project, when, s.ide]
-      : [s.project, when, fmtNum(s.requests) + ' req', s.ide];
-    if (s.estimated_requests) words.push('estimated');
-    let figure = fmtCredits(s.credits) + ' cr';
-    // A model none of whose requests billed has no spend figure, which is not the same as zero.
-    if (use) figure = use.billed_requests ? fmtCredits(use.credits) + ' cr' : 'unbilled';
-    return actionRowHtml({
-      track: 'session-open',
-      data: { sid: s.session_id },
-      title: s.title,
-      meta: splitMeta(words.join(' · '), figure, flagChips(s.flags)),
-    });
   }
 
   // The options come from the answer; they are redrawn only when they change, so a poll never
@@ -89,7 +97,7 @@ export function initSessions({ $, state, openSession, fmtCredits, fmtNum, fmtDay
     const shown = state.sessionsExpanded ? rows : rows.slice(0, PREVIEW);
     $('sessions-more').hidden = rows.length <= PREVIEW;
     $('sessions-more').textContent = state.sessionsExpanded ? 'Show fewer' : 'Show all ' + rows.length;
-    $('session-list').innerHTML = shown.map(row).join('');
+    $('session-list').innerHTML = shown.map((s) => rowHtml(s, { fmtCredits, fmtNum, fmtDay, fmtTime })).join('');
     paintOptions();
   }
 

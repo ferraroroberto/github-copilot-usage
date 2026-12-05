@@ -14,7 +14,15 @@ from typing import Any, Callable, Dict, List, Tuple
 import pytest
 from starlette.testclient import TestClient
 
-from src import aggregate, config, index_queries, read_model, refresh, request_explorer, session_explorer
+from src import (
+    aggregate,
+    config,
+    index_queries,
+    read_model,
+    refresh,
+    request_explorer,
+    session_explorer,
+)
 from src.vscode_parser import RequestRecord
 
 Sources = List[Tuple[str, List[RequestRecord]]]

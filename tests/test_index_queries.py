@@ -1,7 +1,7 @@
 """Golden comparison: /api/requests and /api/sessions answered from the read model equal the in-memory answer.
 
 The records are synthetic and go through the real refresh and read model (stored in the per-test runtime-data
-folder); the in-memory path, ``request_explorer.explore`` and ``aggregate.get_sessions`` over the snapshot's
+folder); the in-memory path, ``request_explorer.explore`` and ``session_explorer.explore`` over the snapshot's
 records, is the reference every query is compared with.
 """
 
@@ -14,7 +14,15 @@ from typing import Any, Callable, Dict, List, Tuple
 import pytest
 from starlette.testclient import TestClient
 
-from src import aggregate, config, index_queries, read_model, refresh, request_explorer
+from src import (
+    aggregate,
+    config,
+    index_queries,
+    read_model,
+    refresh,
+    request_explorer,
+    session_explorer,
+)
 from src.vscode_parser import RequestRecord
 
 Sources = List[Tuple[str, List[RequestRecord]]]
@@ -78,8 +86,7 @@ def _expected(path: str, params: Dict[str, Any]) -> Any:
     """The in-memory answer for the snapshot the API just served."""
     records = aggregate.visible(refresh.store._snapshot.records)
     if path == "/api/sessions":
-        period = params.get("period", "all")
-        return {"period": period, "sessions": aggregate.get_sessions(records, period)}
+        return session_explorer.explore(records, params.get("period", "all"), params.get("model", ""))
     q = request_explorer.Query.build(**params)
     return request_explorer.explore(records, q)
 
@@ -150,8 +157,8 @@ def test_filters_and_facets_match(client: TestClient, spy: List[str], params: Di
 
 
 def test_sessions_match(client: TestClient, spy: List[str]) -> None:
-    for period in _periods():
-        _compare(client, "/api/sessions", {"period": period}, spy)
+    for period, model in itertools.product(_periods(), ("", "gpt-5", "Claude Sonnet 4", "no-such-model")):
+        _compare(client, "/api/sessions", {"period": period, "model": model}, spy)
 
 
 def test_start_date_and_session_names_apply(client: TestClient, spy: List[str]) -> None:

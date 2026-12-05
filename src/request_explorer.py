@@ -212,20 +212,25 @@ def request_row(r: RequestRecord, labels: ModelLabels) -> Dict[str, Any]:
     }
 
 
+def option_list(counts: Dict[str, int], labels: Dict[str, str]) -> List[dict]:
+    """One filter's options from a ``{value: count}`` map: the most used first, then by label.
+
+    Shared with ``session_explorer``, whose model options read the same way.
+    """
+    options = [
+        {"value": value, "label": labels.get(value, value), "count": count}
+        for value, count in counts.items()
+    ]
+    options.sort(key=lambda o: (-o["count"], o["label"].lower()))
+    return options
+
+
 def facets_from_counts(counts: Dict[str, Dict[str, int]], labels: Dict[str, Dict[str, str]]) -> Dict[str, List[dict]]:
     """Turn per-dimension ``{value: count}`` maps into the facet option lists.
 
     Shared with ``index_queries``, which feeds it counts computed in SQL.
     """
-    out: Dict[str, List[dict]] = {}
-    for dim in DIMENSIONS:
-        options = [
-            {"value": value, "label": labels[dim].get(value, value), "count": count}
-            for value, count in counts[dim].items()
-        ]
-        options.sort(key=lambda o: (-o["count"], o["label"].lower()))
-        out[dim] = options
-    return out
+    return {dim: option_list(counts[dim], labels[dim]) for dim in DIMENSIONS}
 
 
 def explore(records: List[RequestRecord], q: Query) -> Dict[str, Any]:

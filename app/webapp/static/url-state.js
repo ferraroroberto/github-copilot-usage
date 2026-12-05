@@ -1,9 +1,10 @@
 /* The page's address as the record of what is on show, so the browser's Back and Forward move
  * between views instead of leaving the app.
  *
- * Two things ride the query string: the dashboard's period or date-range focus (`dash`, left out
- * when it is the default) and, while the request explorer is open, its own state (`view=requests`
- * plus its filters, sort and page). The explorer composes its part; the dashboard composes the
+ * Three things ride the query string: the dashboard's period or date-range focus (`dash`, left out
+ * when it is the default), the model the Sessions list is narrowed to (`session_model`) and, while
+ * the request explorer is open, its own state (`view=requests` plus its filters, sort and page,
+ * where `model` is the explorer's own). The explorer composes its part; the dashboard composes the
  * rest. A commit adds a history entry (`push`), rewrites the current one (`replace`, for typing in
  * a text box) or only reads (`none`, when the address already says it, as after Back).
  */
@@ -19,10 +20,17 @@ export function readDash() {
   return raw !== null && (DASH_PERIODS.includes(raw) || RANGE.test(raw)) ? raw : null;
 }
 
-/** The address for a dashboard period plus, when the explorer is open, its URLSearchParams. */
-export function composeUrl(dash, explorerParams) {
+/** The Sessions list's model filter in the address, or '' for every model. */
+export function readSessionModel() {
+  return new URLSearchParams(window.location.search).get('session_model') || '';
+}
+
+/** The address for a dashboard period plus, when the explorer is open, its URLSearchParams. The
+ * Sessions model filter stays as the address has it unless the caller says what it is now. */
+export function composeUrl(dash, explorerParams, sessionModel = readSessionModel()) {
   const p = new URLSearchParams(explorerParams || undefined);
   if (dash && dash !== DEFAULT_PERIOD) p.set('dash', dash);
+  if (sessionModel) p.set('session_model', sessionModel);
   const query = p.toString();
   return window.location.pathname + (query ? '?' + query : '');
 }

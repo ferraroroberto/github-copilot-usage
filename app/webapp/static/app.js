@@ -20,11 +20,12 @@ import { renderHeadStatus } from './_vendored/home-head/home-head.js';
 import { showToast as showFleetToast } from './_vendored/toast/toast.js';
 import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { startPoll } from './_vendored/poll/poll.js';
-import { actionRowHtml, esc, splitMeta } from './rows.js';
+import { esc } from './rows.js';
 import { initRequests } from './requests.js';
-import { commitUrl, composeUrl, readDash } from './url-state.js';
+import { commitUrl, composeUrl, readDash, readSessionModel } from './url-state.js';
 import { initRequestList, renderRequestList } from './request-list.js';
-import { flagChips, initInsights, refreshInsights, renderDiagnostics } from './insights.js';
+import { initInsights, refreshInsights, renderDiagnostics } from './insights.js';
+import { initSessions } from './sessions.js';
 import { initBilling } from './billing.js';
 import { initFeatures } from './features.js';
 import { initHealthCheck } from './health-check.js';
@@ -54,12 +55,12 @@ function syncUsageLog() {
 }
 
 const POLL_MS = 30_000;
-const SESSIONS_PREVIEW = 12;
 
 const state = {
   period: DEFAULT_PERIOD,
   summary: null,
-  sessions: [],
+  sessions: null,       // the /api/sessions answer: its rows, model options and resolved model
+  sessionModel: '',     // the model the Sessions list is narrowed to; '' is every model
   sessionsSort: DEFAULT_SORT,
   sessionsExpanded: false,
   trendOffset: 0,       // how many trend windows back the charts are stepped
@@ -216,13 +217,14 @@ async function refresh() {
   try {
     const [summary, sessions, trend] = await Promise.all([
       jsonApi('/api/summary?period=' + period),
-      jsonApi('/api/sessions?period=' + period),
+      jsonApi('/api/sessions?period=' + period
+        + (state.sessionModel ? '&model=' + encodeURIComponent(state.sessionModel) : '')),
       fetchTrend(state),
     ]);
     if (seq > drawnSeq) {
       drawnSeq = seq;
       state.summary = summary;
-      state.sessions = sessions.sessions || [];
+      state.sessions = sessions;
       if (offset === state.trendOffset) state.trend = trend;
       render();
       lastLoadedAt = Date.now();
@@ -281,7 +283,8 @@ function render() {
   renderMix(s.prompt_mix || [], $('mix-card'), $('mix-bars'));
   renderModelTable(s.by_model || []);
   renderProjectTable(s.by_project || [], s.by_mode || []);
-  renderSessions();
+  sessionList.render();
+  filters.paint();   // the badge names the model as the answer lists it
   renderSources(s.sources || []);
   $('export-link').href = '/api/export.csv?period=' + encodeURIComponent(state.period);
   // An empty period offers the way forward unless it already spans every record.
@@ -422,7 +425,7 @@ function renderModelTable(rows) {
   $('model-empty').hidden = rows.length > 0;
   tbody.innerHTML = rows.map((r) => `
     <tr>
-      <td class="td-trunc" title="${esc(modelTitle(r))}"><span class="model-dot" style="background:${colors.colorOf(r.model)}"></span>${esc(r.model)}</td>
+      <td class="td-trunc" title="${esc(modelTitle(r))}"><button type="button" class="model-link" data-track="model-sessions" data-model="${esc(r.model_key)}" aria-label="Sessions that used ${esc(r.model)}"><span class="model-dot" style="background:${colors.colorOf(r.model)}"></span><span class="model-name">${esc(r.model)}</span></button></td>
       <td class="num">${fmtNum(r.requests)}</td>
       <td class="num">${fmtCredits(r.credits)}</td>
       <td class="num">${r.credits_share_pct}%</td>
@@ -447,56 +450,7 @@ function renderProjectTable(rows, byMode) {
     .join(' · ');
 }
 
-// ---- sessions ----
-
-function sortedSessions() {
-  const rows = [...state.sessions];
-  if (state.sessionsSort === 'recent') {
-    rows.sort((a, b) => (b.last_ts || '').localeCompare(a.last_ts || ''));
-  }
-  return rows;
-}
-
-// "9:42 PM–10:03 PM", or one time when the session began and ended in the same minute.
-function sessionSpan(s) {
-  const first = fmtTime(s.first_ts);
-  const last = fmtTime(s.last_ts);
-  return first === last ? first : first + '–' + last;
-}
-
-function renderSessions() {
-  const rows = sortedSessions();
-  $('sessions-count').textContent = rows.length;
-  $('sessions-empty').hidden = rows.length > 0;
-  const shown = state.sessionsExpanded ? rows : rows.slice(0, SESSIONS_PREVIEW);
-  $('sessions-more').hidden = rows.length <= SESSIONS_PREVIEW;
-  $('sessions-more').textContent = state.sessionsExpanded
-    ? 'Show fewer' : 'Show all ' + rows.length;
-
-  $('session-list').innerHTML = shown.map((s) => actionRowHtml({
-    track: 'session-open',
-    data: { sid: s.session_id },
-    title: s.title,
-    // Most telling words first: a phone width cuts the line from the right.
-    meta: splitMeta(
-      s.project + ' · ' + fmtDay(s.last_ts) + ' ' + sessionSpan(s) + ' · ' + fmtNum(s.requests) + ' req · ' + s.ide
-        + (s.estimated_requests ? ' · estimated' : ''),
-      fmtCredits(s.credits) + ' cr',
-      flagChips(s.flags),
-    ),
-  })).join('');
-}
-
-$('sessions-more').addEventListener('click', () => {
-  state.sessionsExpanded = !state.sessionsExpanded;
-  renderSessions();
-});
-
-// The rows are real buttons, so Enter and Space already arrive as a click.
-$('session-list').addEventListener('click', (e) => {
-  const row = e.target.closest('button[data-sid]');
-  if (row) openSession(row.dataset.sid);
-});
+// ---- session sheet ----
 
 async function openSession(sid) {
   let detail;
@@ -567,7 +521,7 @@ function setPeriod(period, { fromHistory = false } = {}) {
   state.trendOffset = 0;
   state.trend = null;
   paintPeriod(period);
-  if (!fromHistory) commitUrl(composeUrl(period, null), 'push');
+  if (!fromHistory) commitUrl(composeUrl(period, null, state.sessionModel), 'push');
   refresh();
 }
 
@@ -818,8 +772,12 @@ initRestartSheet({ fetchJson: jsonApi, postJson: postRestart });
 initStartupUpdate({ fetchJson: jsonApi, postJson: postRestart });
 bindAutoUpdate($('autoUpdateRow'));
 
-const filters = initFilters({ $, state, periodNames: PERIOD_NAMES, setPeriod, renderSessions });
-initNavTabs({
+const sessionList = initSessions({
+  $, state, openSession, fmtCredits, fmtNum, fmtDay, fmtTime,
+  onModelChange: () => { filters.paint(); refresh(); },
+});
+const filters = initFilters({ $, state, periodNames: PERIOD_NAMES, setPeriod, sessions: sessionList });
+const nav = initNavTabs({
   storageKey: 'copilot-usage.tab',
   // dynamic-id-exempt: the nav only ever passes one of the four constant data-tab names
   onChange: (tab) => { paintHeader(tab); filters.showFor(tab); usage.trackView(tab); },
@@ -834,18 +792,49 @@ if (addressPeriod) {
   state.period = addressPeriod;
   paintPeriod(addressPeriod);
 }
+// A link that names a model opens on the list it narrows; a reload keeps the tab you were on.
+state.sessionModel = readSessionModel();
+if (state.sessionModel) {
+  filters.paint();
+  const arrival = performance.getEntriesByType('navigation')[0];
+  if (arrival && arrival.type === 'navigate') nav.setTab('sessions');
+}
+
+// A model in "By model" opens the Sessions list narrowed to it; Back returns to the table.
+$('model-table').addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-model]');
+  if (!button) return;
+  if (button.dataset.model !== state.sessionModel) {
+    history.replaceState({ tab: 'breakdown' }, '');
+    sessionList.setModel(button.dataset.model);
+  }
+  nav.setTab('sessions');
+});
 
 const requests = initRequests({
   jsonApi, fmtCredits, fmtTok, fmtNum, fmtDay, fmtTime, openSession,
   getPeriod: () => state.period,
 });
 
-// Back and Forward: restore the period or focus, then the explorer sheet, from the address.
-window.addEventListener('popstate', () => {
+// Back and Forward: restore the model filter, the period or focus, then the explorer sheet, from
+// the address.
+window.addEventListener('popstate', (e) => {
   const period = readDash() || DEFAULT_PERIOD;
+  const model = readSessionModel();
+  const modelChanged = model !== state.sessionModel;
+  if (modelChanged) {
+    state.sessionModel = model;
+    state.sessionsExpanded = false;
+    filters.paint();
+  }
+  // The entry a "By model" tap left names its tab; a model coming back shows the list it narrows.
+  const tab = (e.state && e.state.tab) || (modelChanged && model ? 'sessions' : '');
+  if (tab && tab !== nav.getTab()) nav.setTab(tab);
   if (period !== state.period) {
     if (!period.startsWith('range:')) state.returnPeriod = null;
     setPeriod(period, { fromHistory: true });
+  } else if (modelChanged) {
+    refresh();
   }
   requests.restoreFromUrl();
 });

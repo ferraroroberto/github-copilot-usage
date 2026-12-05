@@ -40,6 +40,7 @@ from src import (
     read_model,
     refresh,
     request_explorer,
+    session_explorer,
     tailnet,
 )
 from src.health_routes import health_router
@@ -191,12 +192,12 @@ async def api_trends(
 @app.get("/api/sessions")
 async def api_sessions(
     period: str = Query("all", description="today | week | month | cycle | all | range:YYYY-MM-DD..YYYY-MM-DD"),
+    model: str = Query("", description="a model key or label; empty means every model"),
 ) -> dict:
     snap = await refresh.store.snapshot()
     with read_model.model.reading(snap.index) as conn:
         rows = index_queries.sessions(conn, snap.index, period) if conn is not None else None
-    records = aggregate.visible(snap.records)
-    return {"period": period, "sessions": aggregate.get_sessions(records, period, rows)}
+    return session_explorer.explore(aggregate.visible(snap.records), period, model, rows)
 
 
 @app.get("/api/sessions/{session_id}")

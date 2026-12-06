@@ -4,7 +4,7 @@ A local, self-contained dashboard that shows you **exactly where your GitHub Cop
 
 If you have a limited Copilot plan and only ever see the counter go *up* with no idea why, this answers: which sessions burned the credits, which models cost what, how many tokens each request sent and received, and even **what your prompt tokens are actually made of** (spoiler: often ~50% system instructions and ~45% tool definitions — your own words can be as little as 3%).
 
-Everything runs locally. Read-only. Nothing ever leaves your machine.
+Everything runs locally and read-only: your prompts, sessions and usage stay on your machine. The only connections out are the ones listed under [Privacy](#privacy): a `git fetch` of the checkout's own remote at every start, and the optional billing, Telegram and Tailscale options you switch on yourself.
 
 ## Quick start
 
@@ -184,7 +184,14 @@ Off by default: the server answers on `127.0.0.1` only. Turn on **Settings → A
 
 ## Privacy
 
-Read-only over Copilot's own local log files; no subprocesses except the `tailscale` command (only while the Tailscale option above is on) and the **Settings → Data sources → Health check** run (`src/health_check.py`), which starts the same Python interpreter as a local child process over a temporary, disposable copy of the read model, only while a check is running, with every outbound connection blocked; binds to `127.0.0.1` only, plus your own Tailscale address or private network address when you turn those options on (never `0.0.0.0`); no telemetry; the only outbound call is the optional GitHub billing API when *you* configure a PAT (the Tailscale option fetches its certificate through your local Tailscale client). Your prompts stay on your machine — the dashboard shows the first ~200 characters of each VS Code request message (VS Code itself truncates it in its log) and the whole prompt of a Copilot CLI request, cut visually in lists, and the CSV export contains the same text.
+Read-only over Copilot's own local log files; no telemetry; binds to `127.0.0.1` only, plus your own Tailscale address or private network address when you turn those options on (never `0.0.0.0`). The server starts short-lived child processes for these things only, each bounded by a timeout and with no console window:
+
+- `git`, to read the checkout's own commit (`git rev-parse`) and, **once at every server start**, to check whether the checkout is behind its remote (`git fetch` of the default branch from `origin`, then local `git` comparisons). The fetch is the one outbound connection that needs no setup: it goes to whatever `origin` the clone has, and a checkout with no `origin` or no `git` reports the check as unknown and runs on. **Check for update** in the page foot's restart sheet repeats it. With **Update automatically** on, a checkout that is clean and only behind is fast-forwarded with `git merge --ff-only`; nothing restarts without your tap.
+- `tray.bat --restart`, only when you confirm a restart from the build readout in the page foot. It runs this checkout's own script, detached so it outlives the server it replaces; its record and output are kept in the `restart/` folder of the app's data folder.
+- the `tailscale` command, only while the Tailscale option above is on.
+- the **Settings → Data sources → Health check** run (`src/health_check.py`), which starts the same Python interpreter over a temporary, disposable copy of the read model, only while a check is running, with every outbound connection blocked.
+
+Outbound connections: the `git fetch` above; `api.github.com` when *you* configure a billing PAT; `api.telegram.org` when the Telegram pace alert is on and you configured a bot token and chat, for one message per billing cycle plus the test message you ask for in Settings; and, with the Tailscale option on, the certificate that your local Tailscale client fetches (the app itself talks only to that client). Nothing else is sent, and no prompt, session or usage content is in any of them. Your prompts stay on your machine — the dashboard shows the first ~200 characters of each VS Code request message (VS Code itself truncates it in its log) and the whole prompt of a Copilot CLI request, cut visually in lists, and the CSV export contains the same text.
 
 **Usage log.** Besides reading Copilot's files, the dashboard records its own use — which view or control was used, a random per-visit id, the device class and timestamps, never prompts, names, URLs or addresses — into `usage.sqlite3`, one SQLite file on the machine serving it, in `C:\sqlite\github-copilot-usage\` on Windows and `~/.local/share/sqlite/github-copilot-usage/` elsewhere (created on first write). Set `GITHUB_COPILOT_USAGE_DATA_DIR` to use another directory, or `FLEET_DATA_ROOT` to use `<root>/github-copilot-usage/`; either may live in `.env`. Rows older than a year, or beyond 200,000, are pruned; nothing leaves the machine, and deleting the file resets it.
 

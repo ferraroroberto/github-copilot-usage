@@ -9,7 +9,7 @@ The app is a local dashboard for one person's GitHub Copilot usage. It reads the
 | Server under the tray | `tray.bat` (Windows) | one process: the JSON API, the web page, the tray icon and, while its feature is on, the pace-alert check every 30 minutes |
 | Server in a terminal | `scripts\start.bat`, `scripts/start.sh`, or `.venv\Scripts\python.exe -m app` | the same server, without the tray icon |
 
-There is no separate worker, database server or scheduled job. The server parses the logs inside its own process; an open page asks again every 30 seconds. It starts short-lived child processes for a few things: `git` to check once at start whether the checkout is behind its remote ([Update automatically](../README.md#what-you-get)), `tailscale` while that option is on, the [health check](../README.md#what-you-get) while one runs, and `tray.bat --restart` when you restart from the page.
+There is no separate worker, database server or scheduled job. The server parses the logs inside its own process; an open page asks again every 30 seconds. It starts short-lived child processes for a few things: `git` to read its own commit and to check once at start whether the checkout is behind its remote ([Update automatically](../README.md#what-you-get)), `tailscale` while that option is on, the [health check](../README.md#what-you-get) while one runs, and `tray.bat --restart` when you restart from the page.
 
 ## Ports
 

@@ -106,6 +106,7 @@ Verify asks the port set in `config.json`, else 8377. A port set only through `C
 | `pace-alert.json` | data folder | no, shared | Remembers which billing cycle already sent its Telegram message. |
 | `read_model.sqlite3` | data folder | no, shared and rebuildable | The parsed requests. |
 | `health_check.json` | data folder | no, shared and rebuildable | The last **Settings → Data sources → Health check** result. |
+| `restart/` | data folder | no, shared and rebuildable | The last restart from the page (`last.json`, its output in `last.log`) and the **Update automatically** setting (`settings.json`). Losing it turns that setting off. |
 | `tailnet.crt`, `tailnet.key` | data folder | no, shared and rebuilt | The Tailscale certificate and its private key, written by `tailscale cert` only while `tailnet_access` is on. |
 | `.venv`, `__pycache__`, `.pytest_cache`, `.launcher-tmp/` | repo root | no | `.venv` is created by `setup.bat`; the rest are caches. |
 

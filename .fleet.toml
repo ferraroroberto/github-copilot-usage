@@ -94,6 +94,9 @@ surface_capture = { src = "tests/e2e/_surface.py", sha = "c52594aa8229d12e99c71e
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "docs/fleet-glossary.md" }
 glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "dae54909419be4d63b1aca69552535eed3187073", dest = "scripts/glossary_ratchet.py" }
 
+[vendored_forks]
+tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", reason = "a smaller self-contained helper that tray.bat drives with its own detect/stop/start/verify actions and a port read from src/config.py; it needs no fleet-config install, so the scaffold's argument-driven launch helper would replace a working design rather than fix drift" }
+
 [structure_ratchet]
 enabled  = true
 baseline = ".ratchets/structure.json"

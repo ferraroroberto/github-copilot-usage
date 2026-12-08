@@ -248,11 +248,13 @@ derive = "derive"
 # request explorer's filters, history and pagination, the session sheet, the stale-tab refresh).
 # The 21st is the runtime request-budget check (tests/e2e/budget), the only test that counts the
 # page's requests over a visible and a hidden minute. The 22nd opens Settings, Data structure: the
-# only test of that sheet, and of Copy Mermaid when the clipboard API refuses.
+# only test of that sheet, and of Copy Mermaid when the clipboard API refuses. The 23rd drives the
+# Sessions model filter: the only test of narrowing and re-sorting the list by model and of that
+# choice surviving a reload and Back.
 # junit_xml holds the per-test seconds /e2e-audit reads. The gate overwrites it on each full browser
 # run; it sits in pytest's own cache folder, git-ignored and outside every code folder.
 [e2e]
-test_budget = 22
+test_budget = 23
 junit_xml   = ".pytest_cache/e2e-junit.xml"
 
 # Routing rules for scripts/classify_e2e.py, first match wins; a path no rule matches runs the full suite.

@@ -146,7 +146,7 @@ def _private_config(path: Path) -> None:
     cfg = config.load()
     cfg["features"] = {**cfg.get("features", {}), **_BLOCKS_OFF}
     cfg["extra_roots"] = []
-    cfg["tailnet_access"] = False
+    cfg["remote_access"] = False
     # runtime-write-exempt: a file in this run's own temporary folder
     path.write_text(json.dumps(cfg), encoding="utf-8")
 

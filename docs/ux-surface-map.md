@@ -37,7 +37,7 @@ Walked 2026-11-17 against build `5a2781c`, at widths 390, 1440, themes light, da
 
 | Area | Surfaces |
 |---|---|
-| [Chrome](#chrome) | 10 |
+| [Chrome](#chrome) | 11 |
 | [Overview](#overview) | 6 |
 | [Trends](#trends) | 5 |
 | [Breakdown](#breakdown) | 5 |
@@ -60,29 +60,30 @@ flowchart LR
   s6["Page footer"]
   s7["Restart sheet"]
   s8["Startup update prompt"]
-  s9["Toast"]
-  s42(["Settings page · Settings"])
-  s28(["Sessions filters and sort · Sessions"])
-  s10(["Overview tab · Overview"])
-  s16(["Trends tab · Trends"])
-  s21(["Breakdown tab · Breakdown"])
-  s26(["Sessions tab · Sessions"])
-  s17(["Charts · Trends"])
-  s18(["Bar tap · Trends"])
-  s32(["Session rename · Drill-ins"])
+  s9["Sign-in sheet"]
+  s10["Toast"]
+  s43(["Settings page · Settings"])
+  s29(["Sessions filters and sort · Sessions"])
+  s11(["Overview tab · Overview"])
+  s17(["Trends tab · Trends"])
+  s22(["Breakdown tab · Breakdown"])
+  s27(["Sessions tab · Sessions"])
+  s18(["Charts · Trends"])
+  s19(["Bar tap · Trends"])
+  s33(["Session rename · Drill-ins"])
   s0 -->|"the freshness readout"| s1
-  s0 -->|"the gear"| s42
-  s1 -->|"either item"| s9
-  s2 -->|"the Filters & sort button"| s28
-  s5 -->|"Overview"| s10
-  s5 -->|"Trends"| s16
-  s5 -->|"Breakdown"| s21
-  s5 -->|"Sessions"| s26
+  s0 -->|"the gear"| s43
+  s1 -->|"either item"| s10
+  s2 -->|"the Filters & sort button"| s29
+  s5 -->|"Overview"| s11
+  s5 -->|"Trends"| s17
+  s5 -->|"Breakdown"| s22
+  s5 -->|"Sessions"| s27
   s6 -->|"the build line"| s7
-  s17 -->|"tapping a bar"| s3
-  s17 -->|"a failed step"| s9
-  s18 --> s3
-  s32 -->|"Save name or Restore title"| s9
+  s18 -->|"tapping a bar"| s3
+  s18 -->|"a failed step"| s10
+  s19 --> s3
+  s33 -->|"Save name or Restore title"| s10
 ```
 
 ### `chrome.header` Page header
@@ -208,6 +209,17 @@ flowchart LR
   - nothing shows when the checkout is current, the check has not finished or the server offers no restart
 - **Why:** the shared page-foot startup check, so a build that sat behind says so without a tap and never restarts without one
 
+### `shared.login` Sign-in sheet
+
+- **Root:** `data-surface`
+- **Reach:** the first request a device other than this PC makes with no session
+- **Holds:** the app password field and one Sign in button
+- **Does:** a correct password opens the dashboard and keeps the device signed in; a wrong one says so, and repeated wrong ones make the device wait
+- **States:**
+  - it cannot be dismissed, so a signed-out device sees nothing but the sheet
+  - this PC never meets it
+- **Why:** remote access is on by default, so every other device proves it knows the app password before it sees any figure
+
 ### `chrome.toast` Toast
 
 - **Root:** `data-surface`
@@ -223,25 +235,25 @@ The default tab: the four stat tiles, then the cards for the billing cycle, insi
 
 ```mermaid
 flowchart LR
-  s10["Overview tab"]
-  s11["Stat tiles"]
-  s12["Billing cycle"]
-  s13["Insights"]
-  s14["Official GitHub billing"]
-  s15["Data sources"]
+  s11["Overview tab"]
+  s12["Stat tiles"]
+  s13["Billing cycle"]
+  s14["Insights"]
+  s15["Official GitHub billing"]
+  s16["Data sources"]
   s5(["Navigation · Chrome"])
-  s31(["Session sheet · Drill-ins"])
-  s34(["Context drill-down · Drill-ins"])
-  s37(["Request explorer · Drill-ins"])
-  s5 -->|"Overview"| s10
-  s10 --> s11
-  s10 --> s12
-  s10 --> s13
-  s10 --> s14
-  s10 --> s15
-  s13 -->|"a finding about one session"| s31
-  s13 -->|"a finding about a prompt label"| s34
-  s13 -->|"a finding about a project, a model or a period"| s37
+  s32(["Session sheet · Drill-ins"])
+  s35(["Context drill-down · Drill-ins"])
+  s38(["Request explorer · Drill-ins"])
+  s5 -->|"Overview"| s11
+  s11 --> s12
+  s11 --> s13
+  s11 --> s14
+  s11 --> s15
+  s11 --> s16
+  s14 -->|"a finding about one session"| s32
+  s14 -->|"a finding about a prompt label"| s35
+  s14 -->|"a finding about a project, a model or a period"| s38
 ```
 
 ### `overview.pane` Overview tab
@@ -337,22 +349,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s16["Trends tab"]
-  s17["Charts"]
-  s18["Bar tap"]
-  s19["Chart tooltip"]
-  s20["Where your prompt tokens go"]
+  s17["Trends tab"]
+  s18["Charts"]
+  s19["Bar tap"]
+  s20["Chart tooltip"]
+  s21["Where your prompt tokens go"]
   s5(["Navigation · Chrome"])
   s3(["Focus bar · Chrome"])
-  s9(["Toast · Chrome"])
-  s34(["Context drill-down · Drill-ins"])
-  s5 -->|"Trends"| s16
-  s16 --> s17
-  s16 --> s20
-  s17 -->|"tapping a bar"| s3
-  s17 -->|"a failed step"| s9
-  s18 --> s3
-  s20 --> s34
+  s10(["Toast · Chrome"])
+  s35(["Context drill-down · Drill-ins"])
+  s5 -->|"Trends"| s17
+  s17 --> s18
+  s17 --> s21
+  s18 -->|"tapping a bar"| s3
+  s18 -->|"a failed step"| s10
+  s19 --> s3
+  s21 --> s35
 ```
 
 ### `trends.pane` Trends tab
@@ -427,21 +439,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s21["Breakdown tab"]
-  s22["By model"]
-  s23["By model, empty"]
-  s24["By project"]
-  s25["By project, empty"]
+  s22["Breakdown tab"]
+  s23["By model"]
+  s24["By model, empty"]
+  s25["By project"]
+  s26["By project, empty"]
   s5(["Navigation · Chrome"])
-  s52(["Models sheet · Settings"])
-  s27(["Sessions · Sessions"])
-  s5 -->|"Breakdown"| s21
-  s21 --> s22
-  s21 --> s24
-  s22 -->|"an empty period"| s23
-  s22 -->|"Settings → Merge and colour"| s52
-  s22 -->|"a model name"| s27
-  s24 -->|"an empty period"| s25
+  s53(["Models sheet · Settings"])
+  s28(["Sessions · Sessions"])
+  s5 -->|"Breakdown"| s22
+  s22 --> s23
+  s22 --> s25
+  s23 -->|"an empty period"| s24
+  s23 -->|"Settings → Merge and colour"| s53
+  s23 -->|"a model name"| s28
+  s25 -->|"an empty period"| s26
 ```
 
 ### `breakdown.pane` Breakdown tab
@@ -504,25 +516,25 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s26["Sessions tab"]
-  s27["Sessions"]
-  s28["Sessions filters and sort"]
-  s29["Sessions, empty"]
-  s30["Requests entry"]
+  s27["Sessions tab"]
+  s28["Sessions"]
+  s29["Sessions filters and sort"]
+  s30["Sessions, empty"]
+  s31["Requests entry"]
   s2(["Period control · Chrome"])
   s5(["Navigation · Chrome"])
-  s22(["By model · Breakdown"])
-  s31(["Session sheet · Drill-ins"])
-  s37(["Request explorer · Drill-ins"])
-  s2 -->|"the Filters & sort button"| s28
-  s5 -->|"Sessions"| s26
-  s22 -->|"a model name"| s27
-  s26 --> s27
-  s26 --> s30
-  s27 -->|"a row"| s31
-  s27 -->|"an empty period"| s29
-  s28 -->|"Done"| s27
-  s30 -->|"Search requests"| s37
+  s23(["By model · Breakdown"])
+  s32(["Session sheet · Drill-ins"])
+  s38(["Request explorer · Drill-ins"])
+  s2 -->|"the Filters & sort button"| s29
+  s5 -->|"Sessions"| s27
+  s23 -->|"a model name"| s28
+  s27 --> s28
+  s27 --> s31
+  s28 -->|"a row"| s32
+  s28 -->|"an empty period"| s30
+  s29 -->|"Done"| s28
+  s31 -->|"Search requests"| s38
 ```
 
 ### `sessions.pane` Sessions tab
@@ -603,40 +615,40 @@ Three dialogs hold every drill-in: the session sheet, the context drill-down and
 
 ```mermaid
 flowchart LR
-  s31["Session sheet"]
-  s32["Session rename"]
-  s33["Session diagnostics"]
-  s34["Context drill-down"]
-  s35["Context items"]
-  s36["Context drill-down, empty"]
-  s37["Request explorer"]
-  s38["Request filters"]
-  s39["Requests, loading"]
-  s40["Requests, empty"]
-  s41["Requests, error"]
-  s13(["Insights · Overview"])
-  s20(["Where your prompt tokens go · Trends"])
-  s27(["Sessions · Sessions"])
-  s30(["Requests entry · Sessions"])
-  s9(["Toast · Chrome"])
-  s13 -->|"a finding about one session"| s31
-  s13 -->|"a finding about a prompt label"| s34
-  s13 -->|"a finding about a project, a model or a period"| s37
-  s20 --> s34
-  s27 -->|"a row"| s31
-  s30 -->|"Search requests"| s37
-  s31 --> s32
-  s31 --> s33
-  s32 -->|"Save name or Restore title"| s9
-  s34 --> s35
-  s34 --> s36
-  s34 -->|"a session or request row"| s31
-  s34 -->|"a project or model row"| s37
-  s37 --> s38
-  s37 --> s39
-  s37 --> s40
-  s37 --> s41
-  s37 -->|"a row"| s31
+  s32["Session sheet"]
+  s33["Session rename"]
+  s34["Session diagnostics"]
+  s35["Context drill-down"]
+  s36["Context items"]
+  s37["Context drill-down, empty"]
+  s38["Request explorer"]
+  s39["Request filters"]
+  s40["Requests, loading"]
+  s41["Requests, empty"]
+  s42["Requests, error"]
+  s14(["Insights · Overview"])
+  s21(["Where your prompt tokens go · Trends"])
+  s28(["Sessions · Sessions"])
+  s31(["Requests entry · Sessions"])
+  s10(["Toast · Chrome"])
+  s14 -->|"a finding about one session"| s32
+  s14 -->|"a finding about a prompt label"| s35
+  s14 -->|"a finding about a project, a model or a period"| s38
+  s21 --> s35
+  s28 -->|"a row"| s32
+  s31 -->|"Search requests"| s38
+  s32 --> s33
+  s32 --> s34
+  s33 -->|"Save name or Restore title"| s10
+  s35 --> s36
+  s35 --> s37
+  s35 -->|"a session or request row"| s32
+  s35 -->|"a project or model row"| s38
+  s38 --> s39
+  s38 --> s40
+  s38 --> s41
+  s38 --> s42
+  s38 -->|"a row"| s32
 ```
 
 ### `drill.session` Session sheet
@@ -826,35 +838,35 @@ flowchart LR
 | | **Billing token** | Configured / Not set | read-only status (billing card on) |
 | | **Clear cache** | none | rebuilds from the files |
 | Alerts | **Pace alert (Telegram)** | On / Off | status, with **Send test message** when on (pace alert on) |
-| Available features | one switch per block | ON / OFF, or *Unavailable on this machine* | Copilot CLI sessions, Official billing card, Pace alert, Usage log, Tailscale access, Local network access |
+| Available features | one switch per block | ON / OFF, or *Unavailable on this machine* | Copilot CLI sessions, Official billing card, Pace alert, Usage log, Remote access |
 
 ```mermaid
 flowchart LR
-  s42["Settings page"]
-  s43["Display"]
-  s44["Billing cycle"]
-  s45["Models"]
-  s46["Data structure group"]
-  s47["Data structure sheet"]
-  s48["Data sources"]
-  s49["Alerts"]
-  s50["Available features"]
-  s51["Extra storage roots sheet"]
-  s52["Models sheet"]
+  s43["Settings page"]
+  s44["Display"]
+  s45["Billing cycle"]
+  s46["Models"]
+  s47["Data structure group"]
+  s48["Data structure sheet"]
+  s49["Data sources"]
+  s50["Alerts"]
+  s51["Available features"]
+  s52["Extra storage roots sheet"]
+  s53["Models sheet"]
   s0(["Page header · Chrome"])
-  s22(["By model · Breakdown"])
-  s0 -->|"the gear"| s42
-  s22 -->|"Settings → Merge and colour"| s52
-  s42 --> s43
-  s42 --> s44
-  s42 --> s45
-  s42 --> s48
-  s42 --> s46
-  s42 --> s49
-  s42 --> s50
-  s45 -->|"Merge and colour"| s52
-  s46 -->|"a database row"| s47
-  s48 -->|"Extra storage roots"| s51
+  s23(["By model · Breakdown"])
+  s0 -->|"the gear"| s43
+  s23 -->|"Settings → Merge and colour"| s53
+  s43 --> s44
+  s43 --> s45
+  s43 --> s46
+  s43 --> s49
+  s43 --> s47
+  s43 --> s50
+  s43 --> s51
+  s46 -->|"Merge and colour"| s53
+  s47 -->|"a database row"| s48
+  s49 -->|"Extra storage roots"| s52
 ```
 
 ### `settings.sheet` Settings page
@@ -988,17 +1000,16 @@ flowchart LR
 - **Reach:** Settings
 - **Holds:**
   - a switch each for Copilot CLI sessions, Official billing card, Pace alert and Usage log
-  - Tailscale access
-  - Local network access
+  - Remote access, with the line that says what this server serves and the address to open
   - Update automatically
   - footnotes
 - **Does:**
   - a switch applies at once, hides or shows its part of the page and stops or starts its work
-  - Tailscale access and Local network access apply when the server restarts
+  - Remote access applies when the server restarts
   - Update automatically is off by default; when on, the server pulls a new version at its start and the startup prompt offers the restart
 - **States:**
   - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group
-  - the Tailscale and Local network hints read Off, On, On after restart, Off after restart or Unavailable here
+  - the Remote access hint reads On, Off, This PC only or Applies after restart; its footnote says why the server is on this PC only, for example that no app password is set yet
   - the Update automatically row stays hidden when the server offers no restart, and its hint says when a save was refused
 - **Why:** each switch is for this machine only, so a block that cannot run never looks broken
 

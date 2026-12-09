@@ -9,15 +9,14 @@ The app is a local dashboard for one person's GitHub Copilot usage. It reads the
 | Server under the tray | `tray.bat` (Windows) | one process: the JSON API, the web page, the tray icon and, while its feature is on, the pace-alert check every 30 minutes |
 | Server in a terminal | `scripts\start.bat`, `scripts/start.sh`, or `.venv\Scripts\python.exe -m app` | the same server, without the tray icon |
 
-There is no separate worker, database server or scheduled job. The server parses the logs inside its own process; an open page asks again every 30 seconds. It starts short-lived child processes for a few things: `git` to read its own commit and to check once at start whether the checkout is behind its remote ([Update automatically](../README.md#what-you-get)), `tailscale` while that option is on, the [health check](../README.md#what-you-get) while one runs, and `tray.bat --restart` when you restart from the page.
+There is no separate worker, database server or scheduled job. The server parses the logs inside its own process; an open page asks again every 30 seconds. It starts short-lived child processes for a few things: `git` to read its own commit and to check once at start whether the checkout is behind its remote ([Update automatically](../README.md#what-you-get)), the [health check](../README.md#what-you-get) while one runs, and `tray.bat --restart` when you restart from the page.
 
 ## Ports
 
 | Port | Serves | Notes |
 |---|---|---|
-| 8377 | the page and the API on `127.0.0.1`, plain HTTP | `port` in `config.json`, or `COPILOT_USAGE_PORT` |
-| 8377 | the same, over HTTPS on the Tailscale address | only with `tailnet_access` on ([phone](../README.md#open-from-your-phone-tailscale)) |
-| 8377 | the same, over HTTP on the private network address | only with `lan_access` on ([local network](../README.md#open-from-your-local-network)) |
+| 8377 | the page and the API on `127.0.0.1`, plain HTTP | no app password yet, or `remote_access` off; `port` in `config.json`, or `COPILOT_USAGE_PORT` |
+| 8377 | the same on every interface, over HTTPS | `remote_access` on and an app password set; other devices sign in ([phone](../README.md#open-from-your-phone)) |
 
 It never binds `0.0.0.0`.
 
@@ -41,7 +40,7 @@ Discovery, extra roots and what each source records: [where the data comes from]
 | secrets | `.env` in the repo folder | yes, never committed |
 | usage log (the dashboard's own views and taps) | `usage.sqlite3` in the data folder | yes; needs Python 3.11 or newer |
 | parsed requests | `read_model.sqlite3` in the data folder | yes, and rebuilt from the logs if lost |
-| last pace alert sent, last health check, Tailscale certificate | `pace-alert.json`, `health_check.json`, `tailnet.crt` and `tailnet.key` in the data folder | yes |
+| last pace alert sent, last health check | `pace-alert.json`, `health_check.json` in the data folder | yes |
 | last restart from the page, update setting | `restart/` in the data folder | yes |
 
 The server writes no log file: run it in a terminal to read its messages. What moves to another PC: [install.md](install.md#what-moves-and-what-stays).
@@ -54,7 +53,7 @@ The server writes no log file: run it in a terminal to read its messages. What m
 | files under `app/webapp/static/` | the same: the version stamp on asset URLs is computed at start |
 | `config.json` or `.env` by hand | the same: both are read once |
 | a setting in the page, including a feature switch | nothing |
-| Tailscale access or local network access | the same restart: the addresses are bound at server start |
+| Remote access or the app password (first one) | the same restart: the bind is made at server start |
 | `requirements.txt` | `.\setup.bat`, then `.\tray.bat --restart` |
 | `requirements-tray.txt` | `.\.venv\Scripts\python.exe -m pip install -r requirements-tray.txt`, then `.\tray.bat --restart` |
 | Copilot wrote new logs | nothing: the page picks them up |

@@ -14,7 +14,7 @@ import threading
 import webbrowser
 
 from app.listeners import Listeners
-from src import config
+from src import config, remote_bind
 
 # A stated guess at uvicorn's bind time, not a measurement: opening the browser
 # earlier can hit a refused connection (a manual reload then recovers).
@@ -29,23 +29,22 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(prog="github-copilot-usage")
-    parser.add_argument("--port", type=int, default=None, help="HTTP port (default: config.json / 8377)")
+    parser.add_argument("--port", type=int, default=None, help="port (default: config.json / 8377)")
     parser.add_argument("--open", action="store_true", help="open the dashboard in the default browser")
     args = parser.parse_args()
 
     port = args.port or int(config.load().get("port", 8377))
     listeners = Listeners(port, log_level="info")
-    url = listeners.loopback_url
-
-    if args.open:
-        threading.Timer(_BROWSER_OPEN_DELAY_SECS, webbrowser.open, args=(url,)).start()
 
     listeners.start()
+    url = listeners.local_url
+    if args.open:
+        threading.Timer(_BROWSER_OPEN_DELAY_SECS, webbrowser.open, args=(url,)).start()
     print("ℹ️ github-copilot-usage — dashboard at " + url)
-    if listeners.tailnet_url:
-        print("ℹ️ also open from your Tailscale network at " + listeners.tailnet_url)
-    if listeners.lan_url:
-        print("ℹ️ also open from your local network at " + listeners.lan_url)
+    if listeners.remote_url:
+        print("ℹ️ also open from other devices at " + listeners.remote_url + " (they sign in with the app password)")
+    else:
+        print("ℹ️ " + remote_bind.hint(listeners.bind.state))
     try:
         listeners.wait()
     except KeyboardInterrupt:

@@ -31,14 +31,11 @@ CONFIG_PATH: Path = Path(os.environ.get("COPILOT_USAGE_CONFIG") or PROJECT_ROOT 
 ENV_PATH: Path = PROJECT_ROOT / ".env"
 
 DEFAULTS: Dict[str, Any] = {
-    # Port for the dashboard: loopback over HTTP, the Tailscale address over HTTPS when tailnet_access is on, the private address over HTTP when lan_access is on.
+    # Port for the dashboard: HTTPS on every interface once remote_access is on and an app password is set, else loopback over HTTP.
     "port": 8377,
-    # Also serve the dashboard on this machine's Tailscale address (never 0.0.0.0). Off unless true; read at
-    # server start, so a change applies after a restart. src/tailnet.py says what it needs.
-    "tailnet_access": False,
-    # Also serve the dashboard over plain HTTP on this machine's private network address (never 0.0.0.0).
-    # Off unless true; read at server start, so a change applies after a restart. src/lan.py says what it needs.
-    "lan_access": False,
+    # Open the dashboard from other devices (a phone) by this PC's address over HTTPS; they sign in with the app password.
+    # On unless false; read at server start, so a change applies after a restart. src/remote_bind.py says what it needs.
+    "remote_access": True,
     # Your monthly credit allowance. Copy the total from VS Code's Copilot
     # menu ("Credits X / Y used" -> Y): plan defaults are Business 300,
     # Enterprise 1000, Pro 300, Pro+ 1500, but org-provisioned credit pools
@@ -69,8 +66,7 @@ DEFAULTS: Dict[str, Any] = {
 
 # Editable via POST /api/config — everything else requires editing the file.
 _UI_EDITABLE_KEYS = {
-    "monthly_credits", "cycle_reset_day", "extra_roots", "features", "tailnet_access",
-    "lan_access",
+    "monthly_credits", "cycle_reset_day", "extra_roots", "features", "remote_access",
     "model_aliases", "model_colors", "telemetry_start_date", "session_names",
 }
 
@@ -181,8 +177,7 @@ _VALIDATORS: Dict[str, Callable[[Any], Any]] = {
     "model_colors": model_labels.validate_colors,
     "telemetry_start_date": validate_start_date,
     "features": validate_features,
-    "tailnet_access": validate_flag,
-    "lan_access": validate_flag,
+    "remote_access": validate_flag,
     "session_names": validate_session_names,
 }
 

@@ -51,7 +51,18 @@ if ($resolved -and "$resolved".Trim() -match "^\d+$") {
         } catch { }
     }
 }
-$HealthUrl = "http://127.0.0.1:$Port/health"
+# The loopback bind is HTTPS with a self-signed certificate once remote access is on, plain HTTP otherwise,
+# so the probe tries both and trusts any certificate: it only ever talks to 127.0.0.1.
+Add-Type -TypeDefinition @"
+using System.Net;
+public static class LoopbackTrust {
+    public static void Enable() { ServicePointManager.ServerCertificateValidationCallback = delegate { return true; }; }
+}
+"@
+[LoopbackTrust]::Enable()
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$HealthUrls = @("https://127.0.0.1:$Port/health", "http://127.0.0.1:$Port/health")
+$HealthUrl = $HealthUrls -join " or "
 # A stated guess, not a measurement: time for the OS to drop the listening
 # socket after taskkill, before the port-busy check below.
 $PortReleaseWaitMs = 500
@@ -109,13 +120,16 @@ Start-Process -FilePath $Pythonw -ArgumentList "-m", "app.tray" -WorkingDirector
 $deadline = (Get-Date).AddSeconds(10)
 while ((Get-Date) -lt $deadline) {
     try {
-        $resp = Invoke-WebRequest -UseBasicParsing -Uri $HealthUrl -TimeoutSec 2
-        $body = ConvertFrom-Json $resp.Content
-        Write-Output "[ok] tray running - dashboard at http://127.0.0.1:$Port/ (v$($body.version), build $($body.git_sha))"
-        exit 0
-    } catch {
-        Start-Sleep -Milliseconds 500
-    }
+        foreach ($url in $HealthUrls) {
+            try {
+                $resp = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 2
+            } catch { continue }
+            $body = ConvertFrom-Json $resp.Content
+            Write-Output "[ok] tray running - dashboard at $($url -replace '/health$', '/') (v$($body.version), build $($body.git_sha))"
+            exit 0
+        }
+    } catch { }
+    Start-Sleep -Milliseconds 500
 }
 Write-Output "[error] tray process started but $HealthUrl did not come up within 10s."
 exit 1

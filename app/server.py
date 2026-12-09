@@ -1,9 +1,10 @@
 """FastAPI app: JSON API + the static dashboard.
 
-This is a personal, local tool: app/listeners.py serves it on 127.0.0.1, and on the machine's Tailscale
-address and its private network address only when the owner turns those on; it is never bound to 0.0.0.0. All endpoints are read-only over
+This is a personal tool: app/listeners.py serves it on 127.0.0.1, and over HTTPS on every interface only
+while remote access is on and an app password is set (src/remote_bind.py decides). Every caller that is not
+this PC signs in through POST /api/login before it reaches any /api route. All endpoints are read-only over
 Copilot's own log files except POST /api/config, PUT /api/sessions/{id}/name, PUT /api/features/{id} and
-PUT /api/tailnet and PUT /api/lan (all write config.json); the
+PUT /api/remote (all write config.json); the
 refresh and cache-clear endpoints only change this process's parsed state and its read model in the
 runtime-data folder.
 POST /api/health-check works on a temporary copy of the read model and writes only its own result file there.
@@ -15,11 +16,11 @@ import asyncio
 import logging
 import re
 from pathlib import Path
-from typing import Callable, List, Optional
+from typing import List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import PlainTextResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 from app import build_info
 from app.version import VERSION
@@ -33,17 +34,19 @@ from src import (
     health_check,
     index_queries,
     insights,
-    lan,
     model_labels,
     pace_alert,
+    password,
     pools,
     read_model,
     refresh,
+    remote_access,
+    remote_bind,
     request_explorer,
     session_explorer,
-    tailnet,
 )
 from src.health_routes import health_router
+from src.login_lockout import retry_after_header
 from src.request_timing import RequestTimingMiddleware
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.shell_etag import shell_response
@@ -63,6 +66,26 @@ app = FastAPI(title="github-copilot-usage", version=VERSION, docs_url="/api/docs
 app.add_middleware(GZipMiddleware, minimum_size=500)
 # Added last so it is outermost: Server-Timing then covers the compression too.
 app.add_middleware(RequestTimingMiddleware)
+
+# Open to every caller: the sign-in route itself, the watchdog's wedge probe, and the shell + assets (code
+# only, no data). Everything else under /api, plus the build probe and the route list, needs a session
+# unless the caller is this PC.
+_OPEN_PATHS = ("/api/login", "/healthz")
+_GUARDED_EXACT = ("/health", "/openapi.json")
+
+
+@app.middleware("http")
+async def _sign_in_gate(request: Request, call_next):  # noqa: ANN001, ANN202 - Starlette's middleware shape
+    path = request.url.path
+    guarded = (path.startswith("/api/") or path in _GUARDED_EXACT) and path not in _OPEN_PATHS
+    if guarded and not remote_access.allowed(
+        request.client.host if request.client else None,
+        request.cookies.get(remote_access.SESSION_COOKIE),
+        request.headers.get("authorization"),
+    ):
+        return JSONResponse({"detail": "sign in"}, status_code=401)
+    return await call_next(request)
+
 
 def _requires(block_id: str):
     """A route dependency that refuses the call while a feature block is switched off."""
@@ -85,8 +108,8 @@ except Exception as exc:  # any failure of this optional component must not stop
 else:
     app.include_router(usage_router(usage_db_path()), dependencies=[_requires("usage_log")])
 
-# The build readout's restart sheet runs this repo's own `tray.bat --restart`. The app has no sign-in
-# (it binds loopback, or the tailnet or private network when the owner turns that on), so the route's guard is open like
+# The build readout's restart sheet runs this repo's own `tray.bat --restart`. The sign-in gate above already
+# keeps every caller but this PC and a signed-in device out of it, so the route's own guard is open like
 # every other write route here; the POST still refuses a cross-origin request.
 app.include_router(restart_router(
     targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
@@ -368,30 +391,50 @@ async def api_features_put(block_id: str, body: dict) -> dict:
     return {"blocks": features.describe()}
 
 
-def _network_option_routes(path: str, config_key: str, label: str, describe: Callable[[], dict]) -> None:
-    """GET and PUT for one opt-in network bind; the bind is made at server start, so a switch applies after a restart."""
-
-    @app.get(path)
-    async def option_get() -> dict:
-        """The option: its switch, whether this server is serving it, the URL, or why not."""
-        return describe()
-
-    @app.put(path)
-    async def option_put(body: dict) -> dict:
-        """Switch the option; it applies at the next server start."""
-        enabled = (body or {}).get("enabled")
-        if not isinstance(enabled, bool):
-            raise HTTPException(status_code=400, detail="enabled: must be true or false")
-        try:
-            config.save({config_key: enabled})
-        except config.ConfigError as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
-        _log.info("ℹ️ %s: %s in config, applies at the next server start", label, "on" if enabled else "off")
-        return describe()
+@app.get("/api/remote")
+async def api_remote_get() -> dict:
+    """Remote access: the saved switch, what this server serves, the address to open, or why it is on this PC only."""
+    return remote_access.describe()
 
 
-_network_option_routes("/api/tailnet", "tailnet_access", "tailnet access", tailnet.describe)
-_network_option_routes("/api/lan", "lan_access", "local network access", lan.describe)
+@app.put("/api/remote")
+async def api_remote_put(body: dict) -> dict:
+    """Switch remote access; the bind is made at server start, so it applies at the next one."""
+    enabled = (body or {}).get("enabled")
+    if not isinstance(enabled, bool):
+        raise HTTPException(status_code=400, detail="enabled: must be true or false")
+    try:
+        config.save({"remote_access": enabled})
+    except config.ConfigError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _log.info("ℹ️ remote access: %s in config, applies at the next server start", "on" if enabled else "off")
+    return remote_access.describe()
+
+
+@app.post("/api/login")
+async def api_login(request: Request, response: Response, body: dict) -> dict:
+    """Sign a device in with the app password; sets the session cookie and returns the same token."""
+    client = request.client.host if request.client else "?"
+    exempt = not remote_bind.requires_sign_in(client)
+    wait = 0.0 if exempt else remote_access.lockout.retry_after(client)
+    if wait > 0:
+        raise HTTPException(status_code=429, detail="too many attempts", headers=retry_after_header(wait))
+    if not password.is_configured():
+        raise HTTPException(status_code=503, detail="no app password is set")
+    presented = str((body or {}).get("password") or "")
+    ok = await asyncio.get_running_loop().run_in_executor(pools.AUTH, password.check_password, presented)
+    if not ok:
+        if not exempt:
+            remote_access.lockout.record_failure(client)
+        raise HTTPException(status_code=401, detail="bad password")
+    remote_access.lockout.reset(client)
+    token = remote_access.issue_session()
+    response.set_cookie(
+        remote_access.SESSION_COOKIE, token, max_age=remote_access.SESSION_SECS, path="/",
+        httponly=True, secure=request.url.scheme == "https", samesite="strict",
+    )
+    _log.info("✅ a device signed in")
+    return {"token": token}
 
 
 @app.get("/api/models")

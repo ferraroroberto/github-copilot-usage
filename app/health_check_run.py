@@ -189,7 +189,8 @@ def run(pristine: str, emit: Callable[[Dict[str, Any]], None]) -> None:
     refresh.store = refresh.SnapshotStore(build=_replay_build(pristine))
     from app.server import app
 
-    client = TestClient(app)
+    # In process, with no listener: the call is this PC's own, so it presents as loopback and is never asked to sign in.
+    client = TestClient(app, client=("127.0.0.1", 50000))
     runner = Runner(client, counter, emit)
     get = runner.get
 

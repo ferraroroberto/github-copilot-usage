@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="_vendored/settings-group/settings-group.css">
   <link rel="stylesheet" href="_vendored/select-native/select-native.css">
   <link rel="stylesheet" href="_vendored/modal/modal.css">
+  <link rel="stylesheet" href="_vendored/sign-in/sign-in.css">
   <link rel="stylesheet" href="_vendored/data-structure/data-structure.css">
   <link rel="stylesheet" href="_vendored/action-row/action-row.css">
   <link rel="stylesheet" href="_vendored/toast/toast.css">
@@ -831,15 +832,10 @@
       </span>
       <button data-track="feature-usage-log" data-feature="usage_log" class="toggle on" type="button" role="switch" aria-checked="true" aria-label="Usage log"><span class="knob"></span><span class="toggle-label">ON</span></button>
     </label>
-    <label class="settings-row" data-tailnet-row>
+    <label class="settings-row" data-remote-row>
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-globe"></use></svg>
-      <span class="settings-row-text"><span class="settings-row-label" title="Open from other devices on my Tailscale network">Tailscale access</span><span class="settings-row-hint" id="tailnet-hint">Off</span></span>
-      <button data-track="feature-tailnet" id="tailnet-switch" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Open from other devices on my Tailscale network"><span class="knob"></span><span class="toggle-label">OFF</span></button>
-    </label>
-    <label class="settings-row" data-lan-row>
-      <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-wifi"></use></svg>
-      <span class="settings-row-text"><span class="settings-row-label" title="Open from other devices on my local network">Local network access</span><span class="settings-row-hint" id="lan-hint">Off</span></span>
-      <button data-track="feature-lan" id="lan-switch" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Open from other devices on my local network"><span class="knob"></span><span class="toggle-label">OFF</span></button>
+      <span class="settings-row-text"><span class="settings-row-label" title="Open from my phone and other devices">Remote access</span><span class="settings-row-hint" id="remote-hint">On</span></span>
+      <button data-track="feature-remote" id="remote-switch" class="toggle on" type="button" role="switch" aria-checked="true" aria-label="Open from my phone and other devices"><span class="knob"></span><span class="toggle-label">ON</span></button>
     </label>
     <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
@@ -847,10 +843,9 @@
       <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update"><span class="knob"></span><span class="toggle-label">OFF</span></button>
     </label>
   </section>
-  <p class="settings-footnote">Each switch is for this machine only and applies at once, except the Tailscale and local network ones, which apply when the server restarts. Update automatically pulls a new version when the server starts and never restarts it. A block that is off hides its part of the page and stops its work.</p>
+  <p class="settings-footnote">Each switch is for this machine only and applies at once, except Remote access, which applies when the server restarts. Update automatically pulls a new version when the server starts and never restarts it. A block that is off hides its part of the page and stops its work.</p>
   <p class="settings-footnote" id="features-note" hidden></p>
-  <p class="settings-footnote" id="tailnet-note"></p>
-  <p class="settings-footnote" id="lan-note"></p>
+  <p class="settings-footnote" id="remote-note"></p>
   </div>
 </dialog>
 

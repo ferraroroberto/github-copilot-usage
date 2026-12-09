@@ -76,6 +76,11 @@ webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
 request_timing = { src = "src/request_timing.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "src/request_timing.py" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
+remote_bind = { src = "src/remote_bind.py", sha = "4998bbdfe29e2760ff7412c5bb2fb00e422e7046", dest = "src/remote_bind.py" }
+no_window = { src = "src/no_window.py", sha = "ade32f799c9102daf72535b4899ab2843f65910b", dest = "src/no_window.py" }
+password = { src = "src/password.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/password.py" }
+login_lockout = { src = "src/login_lockout.py", sha = "93208ab08bdc8591c678a08f55a0f46b3fc8a525", dest = "src/login_lockout.py" }
+sign-in = { src = "app/webapp/static/_vendored/sign-in", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/sign-in" }
 
 # [structure_ratchet] -- baseline-and-ratchet layout stage. scripts/verify-before-ship.ps1
 # runs scripts/structure_ratchet.py, which fails when a new file passes 1,000 lines, a
@@ -329,7 +334,7 @@ enabled  = true
 baseline = ".ratchets/request-budget.json"
 
 # Measured on the main page: two 30 s refresh polls of three reads each, the one-time boot reads that
-# can land in the window (config, version, billing, tailnet, health check, restart) and the usage
+# can land in the window (config, version, billing, remote access, health check, restart) and the usage
 # log's 10 s flush make 13 at most; a quieter minute reads 4.
 [request_budget]
 visible_requests_per_minute = 13
@@ -341,13 +346,6 @@ path       = "app/server.py"
 function   = "_pace_alert_loop"
 interval_s = 1800
 why        = "sends the owner a message when the cycle projection reaches the allowance, while no page is open"
-
-# The tailnet certificate check wakes once a day to renew it; the listener has no viewer to wait for.
-[[request_budget.loops]]
-path       = "app/listeners.py"
-function   = "Listeners._wait_for_renewal"
-interval_s = 86400
-why        = "renews the tailnet certificate before it expires, whether or not a page is open"
 
 # [install_standard_ratchet] -- scripts/verify-before-ship.ps1 runs
 # scripts/install_standard_ratchet.py, which fails when an installer module is missing, undeclared or
@@ -376,9 +374,9 @@ sample = ".env.example"
 target = ".env"
 
 # [install.endpoint] and [install.migrate] are what `setup.bat -Replace`, `-InPlace` and `-MigrateFrom` read. The
-# server is plain HTTP on loopback; the port is the top-level `port` unless this PC's config.json sets
+# server is plain HTTP on loopback until an app password is set, then HTTPS with a self-signed certificate; the port is the top-level `port` unless this PC's config.json sets
 # one. Only config.json and .env are this PC's own files inside the checkout. The runtime-data folder
-# (read model, usage log, pace-alert state, Tailscale certificate) is outside it and stays in place.
+# (read model, usage log, pace-alert state) is outside it and stays in place.
 [install.endpoint]
 scheme       = "http"
 version_path = "/api/version"
@@ -386,8 +384,8 @@ self_signed  = false
 port_config  = "config.json"
 
 [install.migrate]
-copy    = ["config.json", ".env"]
-secrets = [".env"]
+copy    = ["config.json", ".env", "config/app_password.json"]
+secrets = [".env", "config/app_password.json"]
 shared  = ["github-copilot-usage"]
 
 # No [install.startup]: the tray has no register command, so log-on start is a shortcut to tray.bat in shell:startup.
@@ -402,9 +400,16 @@ hint    = "use GitHub Copilot in VS Code or the Copilot CLI on this PC, or add a
 [[install.check]]
 name   = "Tailscale CLI"
 level  = "optional"
-blocks = "phone access"
+blocks = "a trusted certificate for phone access"
 which  = "tailscale"
-hint   = "only needed to open the dashboard from a phone: install Tailscale, then turn on Settings > Available features > Tailscale access"
+hint   = "optional: with Tailscale and HTTPS Certificates enabled the server issues the certificate itself; without it the phone taps Proceed once"
+
+[[install.check]]
+name    = "App password"
+level   = "optional"
+blocks  = "phone access"
+command = ["{python}", "-m", "src.password", "status"]
+hint    = "only needed to open the dashboard from a phone: run python -m src.password set, then restart"
 
 # [glossary_ratchet] -- scripts/glossary_ratchet.py fails when a tracked file gains a word the
 # fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond

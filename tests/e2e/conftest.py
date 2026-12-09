@@ -17,6 +17,6 @@ except ImportError:  # playwright is not installed: the browser modules skip the
 
 @pytest.fixture(autouse=True, scope="module")
 def _this_machine_stays_out(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
-    """Neither a test nor a captured screenshot reads this machine's config.json, .env, logs or tailnet."""
+    """Neither a test nor a captured screenshot reads this machine's config.json, .env, logs or app password."""
     with isolated_machine(tmp_path_factory.mktemp("machine")):
         yield

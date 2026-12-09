@@ -13,7 +13,7 @@ You need:
 - Windows 10 or 11 and `git`.
 - Python 3.11 or newer for `setup.bat` (the `py` launcher, or `python` on `PATH`): it reads `.fleet.toml`, which needs `tomllib`. The app itself runs on Python 3.9 or newer, and the local usage log needs 3.11. On an older interpreter skip `setup.bat` and use `scripts\start.bat`, which still creates `.venv` and starts the dashboard (macOS and Linux: `bash scripts/start.sh`).
 - GitHub Copilot used in VS Code (any variant) and/or the Copilot CLI on that PC: those session logs are the data the dashboard reads, and it only reads them.
-- Optional: the `tailscale` command, only to open the dashboard from a phone. Node is only needed to run the verification gate.
+- Node is only needed to run the verification gate.
 
 ```powershell
 git clone https://github.com/ferraroroberto/github-copilot-usage.git
@@ -34,8 +34,8 @@ Nothing is required beyond that: every config key has a default, and the dashboa
 Setup has succeeded when it ends with `Setup complete` and exits 0; an optional feature that is `off` never changes that. The optional features and the rest that may want you:
 
 - **Copilot session logs:** `off` when no editor folder or Copilot CLI folder is found here. Use Copilot on this PC, or add another PC's `workspaceStorage` folder under **Settings → Extra storage roots**.
-- **Tailscale CLI:** `off` is fine unless you want phone access.
-- **Local network access:** off unless you switch it on under **Settings → Available features**; then the server also answers on this PC's private network address and says why when it has none.
+- **App password:** unset until you run `.\.venv\Scripts\python.exe -m src.password set`; until then the server stays on this PC and **Settings → Available features → Remote access** says so. Once it is set and the server restarted, the server serves HTTPS on every interface and other devices sign in.
+- **Tailscale CLI:** optional. With it, and HTTPS Certificates enabled for the tailnet, the server issues a trusted certificate for phone access itself; without it, the phone taps Proceed once on the self-signed one.
 - **`.env` keys:** the file is created with every key empty. Fill `GITHUB_COPILOT_BILLING_PAT` for the official billing card, and `COPILOT_USAGE_TELEGRAM_BOT_TOKEN` and `COPILOT_USAGE_TELEGRAM_CHAT_ID` for the pace alert (or, instead of the chat id, `COPILOT_USAGE_TELEGRAM_CHAT_FILE`, with `COPILOT_USAGE_TELEGRAM_CHAT_FILE_KEY` to pick another entry). A block with its key empty reports itself unavailable, with the reason, under **Settings → Available features**; switch it off there and its part of the page disappears.
 - **Start at log on:** put a shortcut to `tray.bat` in `shell:startup`. `setup.bat -Startup` has nothing to register for this app and says so.
 
@@ -47,7 +47,7 @@ Open `/health` to confirm the build: it answers `ok` and carries `version` and `
 
 1. Turn off log-on start: delete the `tray.bat` shortcut from `shell:startup`.
 2. Quit the tray from its menu (or stop the foreground console).
-3. Delete the repo folder. The app registered nothing outside it except its data folder and, if `tailnet_access` was on, a certificate in that folder.
+3. Delete the repo folder. The app registered nothing outside it except its data folder.
 4. Delete the data folder (`C:\sqlite\github-copilot-usage\` unless you moved it) if you do not want its usage history. Copilot's own logs are never touched.
 
 Keep a copy of the files listed under [Migrate](#migrate) first if you may want them back.
@@ -100,30 +100,30 @@ Verify asks the port set in `config.json`, else 8377. A port set only through `C
 
 | What | Where | Moved by the installer? | Notes |
 |---|---|---|---|
-| `config.json` | repo root | yes | Holds `port`, `monthly_credits`, `cycle_reset_day`, `extra_roots`, `features`, `tailnet_access`, `lan_access`, `model_aliases`, `model_colors`, `telemetry_start_date` and `session_names`. Without it every default applies. A value that names the old folder is rewritten to the new one. |
+| `config.json` | repo root | yes | Holds `port`, `monthly_credits`, `cycle_reset_day`, `extra_roots`, `features`, `remote_access`, `model_aliases`, `model_colors`, `telemetry_start_date` and `session_names`. Without it every default applies. A value that names the old folder is rewritten to the new one. |
 | `.env` | repo root | yes | Secrets. Key names only: `GITHUB_COPILOT_BILLING_PAT` (billing card), `COPILOT_USAGE_TELEGRAM_BOT_TOKEN`, `COPILOT_USAGE_TELEGRAM_CHAT_ID`, `COPILOT_USAGE_TELEGRAM_CHAT_FILE` and `COPILOT_USAGE_TELEGRAM_CHAT_FILE_KEY` (pace alert; a chat file outside the repo is not moved), and, if you set them, `COPILOT_USAGE_PORT`, `GITHUB_COPILOT_USAGE_DATA_DIR` and `FLEET_DATA_ROOT`. |
 | `usage.sqlite3` | data folder | no, shared | The usage log (views and taps, never content). |
 | `pace-alert.json` | data folder | no, shared | Remembers which billing cycle already sent its Telegram message. |
 | `read_model.sqlite3` | data folder | no, shared and rebuildable | The parsed requests. |
 | `health_check.json` | data folder | no, shared and rebuildable | The last **Settings → Data sources → Health check** result. |
 | `restart/` | data folder | no, shared and rebuildable | The last restart from the page (`last.json`, its output in `last.log`) and the **Update automatically** setting (`settings.json`). Losing it turns that setting off. |
-| `tailnet.crt`, `tailnet.key` | data folder | no, shared and rebuilt | The Tailscale certificate and its private key, written by `tailscale cert` only while `tailnet_access` is on. |
+| `webapp/certificates/cert.pem`, `key.pem` | repo folder | no, git-ignored | The HTTPS pair remote access serves with. On a PC with the `tailscale` command the server issues the tailnet certificate there at start (`scripts/gen_tailscale_cert.py`) and renews it near expiry; otherwise it makes a self-signed one and renews that a month before it expires. A pair you put there yourself is used as it is. |
+| `config/app_password.json` | repo folder | yes | The app password as a salted hash, written by `python -m src.password set`; git-ignored. |
 | `.venv`, `__pycache__`, `.pytest_cache`, `.launcher-tmp/` | repo root | no | `.venv` is created by `setup.bat`; the rest are caches. |
 
 The data folder is, in order of precedence: `GITHUB_COPILOT_USAGE_DATA_DIR`, then `FLEET_DATA_ROOT/github-copilot-usage/`, then `C:\sqlite\github-copilot-usage\` on Windows. It lives outside the repo, so on the same PC the old and the new copy share it and there is nothing to copy. Copilot's own session logs are never migrated: each PC shows its own.
 
 ### Only you can do these
 
-- **Moving to another PC:** copy the old `config.json` and `.env` into a folder on the new one, over a channel you trust, and pass that folder to `-MigrateFrom` (no `-StopOld`: nothing runs from it). Optionally copy `usage.sqlite3` (the usage history) and `pace-alert.json` (to avoid a repeat message in the same cycle) into the new PC's data folder. Never copy `tailnet.crt` or `tailnet.key`: the next start fetches a certificate for that PC's own name.
+- **Moving to another PC:** copy the old `config.json` and `.env` into a folder on the new one, over a channel you trust, and pass that folder to `-MigrateFrom` (no `-StopOld`: nothing runs from it). Optionally copy `usage.sqlite3` (the usage history) and `pace-alert.json` (to avoid a repeat message in the same cycle) into the new PC's data folder. The app password (`config/app_password.json`) is copied with them; the certificate is not, because the new PC makes its own for its own name.
 - **On another PC, edit what was PC-specific** in `config.json`, then run `.\tray.bat --restart`:
   - `extra_roots`: paths on the old PC. Replace them with this PC's paths, or empty the list and let discovery find the editors.
   - `features`: review **Settings → Available features**. A block that was on there may be unavailable here, and one you want on a single PC only (the pace alert, so one chat is not messaged twice) belongs off everywhere else.
-  - `tailnet_access`: works only if this PC has the `tailscale` command, is connected and has HTTPS Certificates enabled for its tailnet; otherwise the server stays on loopback and Settings says why.
-  - `lan_access`: the address is read at start from this PC's own network; with no private address the server stays on loopback and Settings says why. It is plain HTTP with no sign-in, so switch it on only on a network you trust.
+  - `remote_access`: on by default. It needs an app password (`python -m src.password set`); without one the server stays on loopback and Settings says so. Another PC makes its own certificate on first start (the tailnet one when it has Tailscale, else a self-signed one, which each phone accepts once per PC).
   - `port`: change it if 8377 is taken here.
   - `monthly_credits`, `cycle_reset_day`: correct them if the account or plan differs.
   - `session_names`: names are keyed by session id, so they only match when the same sessions exist here.
 - **Repoint** whatever stores the old path after a `-MigrateFrom` into another folder, such as the `shell:startup` shortcut: the run lists what still points at it.
-- **Check the data** once verify passes: `GET /api/summary?period=all` and the **Data sources** card show this PC's own requests once Copilot has been used here, and with `tailnet_access` on `GET /api/tailnet` (or with `lan_access` on `GET /api/lan`) reports `live: true`, or `live: false` with the reason.
+- **Check the data** once verify passes: `GET /api/summary?period=all` and the **Data sources** card show this PC's own requests once Copilot has been used here, and `GET /api/remote` reports `live: true`, or `live: false` with the reason.
 - **Fall back** if verify fails (the report names the step): stop the new copy, rename the new folder away and the backup or old folder back to its name, and start it; it is untouched.
 - **Retire the backup** or the old folder once you are sure the new copy works, by deleting it yourself. An agent working through this playbook asks you before it deletes anything.

@@ -14,3 +14,7 @@ config.json.bak-*
 
 # Top-up backups of a settings file hold its values (src/installer.py)
 *.json.bak-*
+
+# Remote access: the HTTPS pair it serves with and the app password hash are this machine's own
+webapp/certificates/
+config/app_password.json

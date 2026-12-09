@@ -76,7 +76,7 @@ areas:
       | | **Billing token** | Configured / Not set | read-only status (billing card on) |
       | | **Clear cache** | none | rebuilds from the files |
       | Alerts | **Pace alert (Telegram)** | On / Off | status, with **Send test message** when on (pace alert on) |
-      | Available features | one switch per block | ON / OFF, or *Unavailable on this machine* | Copilot CLI sessions, Official billing card, Pace alert, Usage log, Tailscale access, Local network access |
+      | Available features | one switch per block | ON / OFF, or *Unavailable on this machine* | Copilot CLI sessions, Official billing card, Pace alert, Usage log, Remote access |
 
 surfaces:
   # ---- chrome ----
@@ -243,6 +243,21 @@ surfaces:
       - a refused or failed pull is said as such, with no button
       - nothing shows when the checkout is current, the check has not finished or the server offers no restart
     why: the shared page-foot startup check, so a build that sat behind says so without a tap and never restarts without one
+
+  - id: shared.login
+    area: chrome
+    title: Sign-in sheet
+    root: data-surface
+    reach:
+      - the first request a device other than this PC makes with no session
+    holds:
+      - the app password field and one Sign in button
+    does:
+      - a correct password opens the dashboard and keeps the device signed in; a wrong one says so, and repeated wrong ones make the device wait
+    states:
+      - it cannot be dismissed, so a signed-out device sees nothing but the sheet
+      - this PC never meets it
+    why: remote access is on by default, so every other device proves it knows the app password before it sees any figure
 
   - id: chrome.toast
     area: chrome
@@ -995,17 +1010,16 @@ surfaces:
       - Settings
     holds:
       - a switch each for Copilot CLI sessions, Official billing card, Pace alert and Usage log
-      - Tailscale access
-      - Local network access
+      - Remote access, with the line that says what this server serves and the address to open
       - Update automatically
       - footnotes
     does:
       - a switch applies at once, hides or shows its part of the page and stops or starts its work
-      - Tailscale access and Local network access apply when the server restarts
+      - Remote access applies when the server restarts
       - Update automatically is off by default; when on, the server pulls a new version at its start and the startup prompt offers the restart
     states:
       - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group
-      - the Tailscale and Local network hints read Off, On, On after restart, Off after restart or Unavailable here
+      - the Remote access hint reads On, Off, This PC only or Applies after restart; its footnote says why the server is on this PC only, for example that no app password is set yet
       - the Update automatically row stays hidden when the server offers no restart, and its hint says when a save was refused
     why: each switch is for this machine only, so a block that cannot run never looks broken
 

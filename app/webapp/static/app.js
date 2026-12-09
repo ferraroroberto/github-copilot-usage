@@ -30,8 +30,8 @@ import { initBilling } from './billing.js';
 import { initFeatures } from './features.js';
 import { initHealthCheck } from './health-check.js';
 import { initDataStructureSettings } from './data-structure.js';
-import { initLan } from './lan.js';
-import { initTailnet } from './tailnet.js';
+import { initRemote } from './remote.js';
+import { installSignInGate } from './sign-in-gate.js';
 import { createModelColors, initModelSettings, summarizeModelSettings } from './models.js';
 import { createCharts } from './charts.js';
 import { initSections } from './sections.js';
@@ -39,6 +39,9 @@ import { DEFAULT_PERIOD, DEFAULT_SORT, initFilters } from './filters.js';
 import { initSessionName } from './session-name.js';
 import { fetchTrend, initTimeline, render as renderTimeline } from './timeline.js';
 import { cacheLine, fmtNum, fmtTok, tokBreakdown, unknownTokensNote } from './tokens.js';
+
+// Before the first request: a device that is not this PC meets the sign-in sheet on its first 401.
+installSignInGate();
 
 // Local-only usage log (views, taps, device class); same-origin, no content recorded. It runs only
 // while its feature block is on, and switching the block starts or stops it with no reload.
@@ -761,8 +764,7 @@ const billing = initBilling({
 });
 features.onChange(syncUsageLog);
 await features.load();
-initTailnet({ jsonApi, showToast: toast }).load();
-initLan({ jsonApi, showToast: toast }).load();
+initRemote({ jsonApi, showToast: toast }).load();
 initHealthCheck({ $, jsonApi, showToast: toast }).load();
 
 fetch('/api/version').then((r) => r.json()).then((v) => {

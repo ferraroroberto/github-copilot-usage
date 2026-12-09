@@ -1,7 +1,7 @@
 """Optional Windows/macOS system-tray launcher (pystray).
 
 Runs the uvicorn server in a background thread and puts a small icon in the
-system tray with Open dashboard / Open on private network (only while Tailscale
+system tray with Open dashboard / Open from other devices (only while remote
 access is live) / Restart server / Quit. Entirely optional:
 the dashboard works identically via ``python -m app``; this only exists so
 the tool can live quietly in the tray all day.
@@ -69,31 +69,22 @@ def main() -> None:
 
     def start_listeners() -> Listeners:
         listeners = Listeners(port)
-        listeners.on_access_change = redraw_menu
         listeners.start()
         return listeners
 
     server = start_listeners()
-    url = server.loopback_url
+    url = server.local_url
 
     def on_open(icon, item) -> None:  # noqa: ANN001 - pystray callback shape
-        webbrowser.open(url)
+        webbrowser.open(server.local_url)
 
-    def tailnet_live(item) -> bool:  # noqa: ANN001
-        return server.tailnet_url is not None
+    def remote_live(item) -> bool:  # noqa: ANN001
+        return server.remote_url is not None
 
-    def on_open_tailnet(icon, item) -> None:  # noqa: ANN001
-        tailnet_url = server.tailnet_url
-        if tailnet_url is not None:
-            webbrowser.open(tailnet_url)
-
-    def lan_live(item) -> bool:  # noqa: ANN001
-        return server.lan_url is not None
-
-    def on_open_lan(icon, item) -> None:  # noqa: ANN001
-        lan_url = server.lan_url
-        if lan_url is not None:
-            webbrowser.open(lan_url)
+    def on_open_remote(icon, item) -> None:  # noqa: ANN001
+        remote_url = server.remote_url
+        if remote_url is not None:
+            webbrowser.open(remote_url)
 
     def on_restart(icon, item) -> None:  # noqa: ANN001
         nonlocal server
@@ -111,8 +102,7 @@ def main() -> None:
         "Copilot Usage — " + url,
         menu=pystray.Menu(
             pystray.MenuItem("Open dashboard", on_open, default=True),
-            pystray.MenuItem("Open on private network", on_open_tailnet, visible=tailnet_live),
-            pystray.MenuItem("Open on local network", on_open_lan, visible=lan_live),
+            pystray.MenuItem("Open from other devices", on_open_remote, visible=remote_live),
             pystray.MenuItem("Restart server", on_restart),
             pystray.MenuItem("Quit", on_quit),
         ),

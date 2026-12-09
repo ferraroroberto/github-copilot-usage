@@ -5,7 +5,7 @@ the real app in this process on a free loopback port over invented records, prin
 server has started, waits until stdin closes, then stops it and removes its temp folder.
 
 ``isolated_machine`` keeps this machine out of it: no Copilot log, config.json, .env, token, runtime data or
-tailnet name is read or written. The browser tests run under it too, so their captures are as clean. This
+app password is read or written. The browser tests run under it too, so their captures are as clean. This
 script also blocks outbound connections and refuses every restart POST, which would restart the real tray.
 """
 
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src import aggregate, billing, config, discovery, pace_alert, tailnet  # noqa: E402
+from src import aggregate, billing, config, discovery, pace_alert, password  # noqa: E402
 from src.vscode_parser import RequestRecord  # noqa: E402
 
 logger = logging.getLogger("design_review_synthetic")
@@ -45,14 +45,17 @@ MACHINE_ENV = (
 @contextlib.contextmanager
 def isolated_machine(workdir: Path) -> Iterator[None]:
     """Point everything the app would read or write on this machine at ``workdir``, and restore it after."""
-    with mock.patch.dict(os.environ, {"GITHUB_COPILOT_USAGE_DATA_DIR": str(workdir / "data")}):
+    with mock.patch.dict(os.environ, {
+        "GITHUB_COPILOT_USAGE_DATA_DIR": str(workdir / "data"),
+        password.ENV_VAR: str(workdir / "app_password.json"),
+    }):
         for name in MACHINE_ENV:
             os.environ.pop(name, None)
         with mock.patch.multiple(
             config, CONFIG_PATH=workdir / "config.json", ENV_PATH=workdir / ".env", _loaded=False, _cache={}
-        ), mock.patch.object(tailnet, "find_cli", return_value=None), mock.patch.object(
-            discovery, "discover_roots", return_value=[]
-        ), mock.patch.object(discovery, "copilot_cli_dir", return_value=None):
+        ), mock.patch.object(discovery, "discover_roots", return_value=[]), mock.patch.object(
+            discovery, "copilot_cli_dir", return_value=None
+        ):
             yield
 
 

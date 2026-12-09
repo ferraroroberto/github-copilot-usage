@@ -17,7 +17,7 @@ Standalone, public, local-only dashboard for GitHub Copilot usage: a FastAPI JSO
 - **Parsers are read-only, zero subprocesses, mtime-cached** — never write to or lock Copilot's own files; re-parse only when mtime/size changes (the SPA polls every 30 s).
 - **Period bucketing uses local dates deliberately** ("today" = today at your desk); the optional billing API card is the UTC-exact counterpart. Don't "fix" one to match the other.
 - **Credits are the primary unit** (1 credit = 1 premium-request unit = $0.01 under GitHub's AI-credits model); USD is always derived, never stored.
-- Server binds to `127.0.0.1` only.
+- **Where the server listens is the vendored `src/remote_bind.py`'s call, never the app's:** loopback over HTTP until remote access is on and an app password is set, then every interface over HTTPS, and every caller that is not this PC signs in (`src/remote_access.py`, `POST /api/login`). Never bind `0.0.0.0` any other way, and never open an `/api` route to a non-loopback caller without the session check.
 - **Static assets are served through `CachingStaticFiles`** (`src/static_versioning.py`), never a bare `StaticFiles`: one content hash is stamped as `?v=` onto the shell's asset URLs and the ES-module imports, `.js`/`.css` are immutable, and `index.html` always revalidates, so an installed phone PWA picks up a new build on a normal reload. No service worker.
 
 ## Run / restart

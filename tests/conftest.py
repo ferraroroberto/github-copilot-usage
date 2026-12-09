@@ -20,7 +20,7 @@ import httpx
 import pytest
 import uvicorn
 
-from src import config
+from src import config, remote_access
 from src.vscode_parser import RequestRecord
 
 # Noon local time: a day-bucketed period test cannot straddle midnight.
@@ -47,6 +47,12 @@ _port_pool_failures: List[str] = []
 def port_pool_failure(report_text: str) -> Optional[str]:
     """The distinct message when a failure's text names the drained port pool, else None."""
     return PORT_POOL_MESSAGE if PORT_POOL_ERROR in report_text else None
+
+
+@pytest.fixture(autouse=True)
+def _loopback_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Most tests call the app in process as a client that is not loopback; the sign-in gate is tested on its own."""
+    monkeypatch.setattr(remote_access, "gate_on", False)
 
 
 @pytest.hookimpl(hookwrapper=True)

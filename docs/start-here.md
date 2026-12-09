@@ -98,15 +98,15 @@ notepad .env
 
 ## 9. Optional: open it from your phone (human)
 
-Needs the `tailscale` command on this PC, a connected tailnet with MagicDNS and HTTPS Certificates enabled, and the phone on the same tailnet.
+Needs only a password. Remote access is on by default and stays on this PC until one is set.
 
 ```powershell
-Invoke-RestMethod -Method Put http://127.0.0.1:8377/api/tailnet -ContentType application/json -Body '{"enabled": true}'
+.\.venv\Scripts\python.exe -m src.password set
 .\tray.bat --restart
 ```
 
-- **Check:** `Invoke-RestMethod http://127.0.0.1:8377/api/tailnet` shows `live` as true and a `url`; open that URL on the phone.
-- **If it fails:** the `reason` field says what is missing. For plain HTTP on a network you trust instead, see [open from your local network](../README.md#open-from-your-local-network).
+- **Check:** `Invoke-RestMethod -SkipCertificateCheck https://127.0.0.1:8377/api/remote` shows `live` as true and a `url`; open that URL on the phone and sign in. With Tailscale on this PC the certificate is the trusted tailnet one and `state` is `tailnet`; without it `state` is `self-signed` and the phone's browser asks you to tap **Proceed** once.
+- **If it fails:** the `hint` field says what is missing (no password yet, or the certificate could not be made). `remote_access: false` in the settings file keeps the server on this PC only.
 
 ## Next
 

@@ -4,7 +4,7 @@ A local, self-contained dashboard that shows you **exactly where your GitHub Cop
 
 If you have a limited Copilot plan and only ever see the counter go *up* with no idea why, this answers: which sessions burned the credits, which models cost what, how many tokens each request sent and received, and even **what your prompt tokens are actually made of** (spoiler: often ~50% system instructions and ~45% tool definitions — your own words can be as little as 3%).
 
-Everything runs locally and read-only: your prompts, sessions and usage stay on your machine. The only connections out are the ones listed under [Privacy](#privacy): a `git fetch` of the checkout's own remote at every start, and the optional billing, Telegram and Tailscale options you switch on yourself.
+Everything runs locally and read-only: your prompts, sessions and usage stay on your machine. The only connections out are the ones listed under [Privacy](#privacy): a `git fetch` of the checkout's own remote at every start, and the optional billing and Telegram options you switch on yourself.
 
 ## Quick start
 
@@ -81,9 +81,8 @@ Credits stay the billing measure. Cache tokens are kept in their own buckets, an
 
 | Key | Default | Meaning |
 |---|---|---|
-| `port` | `8377` | dashboard port (loopback, plus the Tailscale address when `tailnet_access` is on and the private network address when `lan_access` is on), also `COPILOT_USAGE_PORT` env |
-| `tailnet_access` | `false` | also serve the dashboard over HTTPS on this machine's Tailscale address, read at server start; see [Open from your phone](#open-from-your-phone-tailscale) |
-| `lan_access` | `false` | also serve the dashboard over plain HTTP on this machine's private network address, read at server start; see [Open from your local network](#open-from-your-local-network) |
+| `port` | `8377` | dashboard port (loopback, or every interface over HTTPS while `remote_access` is live), also `COPILOT_USAGE_PORT` env |
+| `remote_access` | `true` | open the dashboard from other devices by this PC's address over HTTPS; they sign in with the app password, and until one is set the server stays on loopback; read at server start, see [Open from your phone](#open-from-your-phone) |
 | `monthly_credits` | `300` | your monthly credit allowance (the "/ Y" total in VS Code's Copilot menu) |
 | `cycle_reset_day` | `1` | day of month your billing cycle resets |
 | `extra_roots` | `[]` | additional editor storage paths to scan |
@@ -115,7 +114,7 @@ Set `COPILOT_USAGE_TELEGRAM_BOT_TOKEN` (from [@BotFather](https://t.me/BotFather
 
 ## Optional: system tray (Windows)
 
-`tray.bat` runs the server under a tray icon (Open dashboard / Open on private network / Open on local network / Restart / Quit; each of those two items appears only while its access option is live) instead of a console window — handy for keeping it always on. It works directly on a fresh clone (it creates the venv and installs everything itself, including two small tray extras: pystray, pillow), so it is a full alternative to `start.bat`. Re-running it is a no-op while the tray lives; `tray.bat --restart` restarts it. Detection is scoped to this repo's `.venv` (matched under either path spelling when the folder is reachable through a junction, e.g. `C:` and `E:`), so no other Python process is ever touched. Put a shortcut in `shell:startup` to launch on login.
+`tray.bat` runs the server under a tray icon (Open dashboard / Open from other devices / Restart / Quit; the second item appears only while remote access is live) instead of a console window — handy for keeping it always on. It works directly on a fresh clone (it creates the venv and installs everything itself, including two small tray extras: pystray, pillow), so it is a full alternative to `start.bat`. Re-running it is a no-op while the tray lives; `tray.bat --restart` restarts it. Detection is scoped to this repo's `.venv` (matched under either path spelling when the folder is reachable through a junction, e.g. `C:` and `E:`), so no other Python process is ever touched. Put a shortcut in `shell:startup` to launch on login.
 
 ## API
 
@@ -143,10 +142,9 @@ GET /api/models          every model in the local history with its spellings, pr
 GET /api/config          POST /api/config
 GET /api/features        the feature blocks: switch, whether this machine can run each, and why not
 PUT /api/features/{block_id}   {"enabled": true|false} switches one block, effective at once
-GET /api/tailnet         the Tailscale option: saved switch, whether this server serves it, its URL, or why not
-PUT /api/tailnet         {"enabled": true|false} saves the switch; the bind changes at the next server start
-GET /api/lan             the local network option: saved switch, whether this server serves it, its URL, or why not
-PUT /api/lan             {"enabled": true|false} saves the switch; the bind changes at the next server start
+GET /api/remote          remote access: saved switch, what this server serves, the address to open, or why it is on this PC only
+PUT /api/remote          {"enabled": true|false} saves the switch; the bind changes at the next server start
+POST /api/login          {"password": "..."} signs a device in (sets a session cookie); every other /api route needs it from any device but this PC
 POST /api/refresh?force=false|true   rebuild the data now (force drops every parsed record and the read model first); joins a rebuild already running; `read_model` says whether records were kept on disk; every other read serves a snapshot built under 3 s ago as is, so data can lag the logs by up to that long
 POST /api/cache/clear   drop the snapshot, the cached summaries and every parsed record; the next read rebuilds
 GET /api/health-check    whether a read-model health check is running, and its last result
@@ -174,24 +172,26 @@ Layout: `app/` (FastAPI server, optional tray, the vanilla-JS dashboard in `app/
 
 [UX surface map](docs/ux-surface-map.md): every tab, card, sheet, dialog, menu, state and gesture in one checklist with a diagram per area, generated from `docs/ux-surfaces.yaml`.
 
-## Open from your phone (Tailscale)
+## Open from your phone
 
-Off by default: the server answers on `127.0.0.1` only. Turn on **Settings → Available features → Tailscale access** (or set `"tailnet_access": true`) and restart (`tray.bat --restart`); the server then also serves HTTPS on this machine's Tailscale address, on the same port, with the certificate from `tailscale cert`, and Settings shows the URL to open (the tray menu has an Open on private network item for the same address). It needs the `tailscale` command, a connected tailnet with MagicDNS and HTTPS Certificates enabled. If any of that is missing the server stays on loopback and Settings and the log say which. It never binds `0.0.0.0`, and anyone who can reach that address on your tailnet can use the dashboard and its settings. Details: [docs/install.md](docs/install.md).
+Remote access is on by default, and the server never opens to other devices without a password: until you set one it answers on `127.0.0.1` only, and **Settings → Available features → Remote access** says so. Set the password once, then restart (`tray.bat --restart`):
 
-## Open from your local network
+```powershell
+.\.venv\Scripts\python.exe -m src.password set
+```
 
-Off by default: the server answers on `127.0.0.1` only. Turn on **Settings → Available features → Local network access** (or set `"lan_access": true`) and restart (`tray.bat --restart`); the server then also answers on this machine's private network address (`10.x`, `172.16–31.x` or `192.168.x`), on the same port, and Settings shows the URL to open from another device on the same network (the tray menu has an Open on local network item for the same address). Loopback keeps working, so the tray and `http://127.0.0.1` open as before. The address is read at start, from the interface on the default route; if the machine has no private address (not connected to a network) the server stays on loopback and Settings and the log say why, and it never binds `0.0.0.0`. This is plain HTTP with no sign-in: anyone who can reach that address on your network can use the dashboard and its settings, so turn it on only on a network you trust. If the network address changes (another network, a new lease), restart the server.
+The server then serves HTTPS on every interface, on the same port, and Settings shows the address to open from a phone on the same network (the tray menu has an Open from other devices item for it). On a PC with the `tailscale` command and HTTPS Certificates enabled for its tailnet, the server issues the tailnet certificate itself at every start (`scripts/gen_tailscale_cert.py`, which also renews it near expiry), and Settings shows the tailnet name to open: a phone on the tailnet trusts it with no warning. Otherwise, or when that step fails (the log says why), the server makes a self-signed certificate once in `webapp/certificates/` (`cert.pem` and `key.pem`), and the phone's browser warns about it the first time: tap **Proceed**. A pair you put there yourself is used as it is. Only the self-signed page cannot be installed as an app. Any device but this PC signs in with the password before it sees a figure, and several wrong passwords in a row make that device wait; this PC itself is never asked. Sessions live in memory, so a server restart signs the phone out. The password is stored only as a salted hash in `config/app_password.json`. Turn the switch off (or set `"remote_access": false`) to keep the server on this PC only. Details: [docs/install.md](docs/install.md).
 
 ## Privacy
 
-Read-only over Copilot's own local log files; no telemetry; binds to `127.0.0.1` only, plus your own Tailscale address or private network address when you turn those options on (never `0.0.0.0`). The server starts short-lived child processes for these things only, each bounded by a timeout and with no console window:
+Read-only over Copilot's own local log files; no telemetry; binds to `127.0.0.1` only until you set an app password, then to every interface over HTTPS, where every device but this PC must sign in (switch it off with `remote_access`). The server starts short-lived child processes for these things only, each bounded by a timeout and with no console window:
 
 - `git`, to read the checkout's own commit (`git rev-parse`) and, **once at every server start**, to check whether the checkout is behind its remote (`git fetch` of the default branch from `origin`, then local `git` comparisons). The fetch is the one outbound connection that needs no setup: it goes to whatever `origin` the clone has, and a checkout with no `origin` or no `git` reports the check as unknown and runs on. **Check for update** in the page foot's restart sheet repeats it. With **Update automatically** on, a checkout that is clean and only behind is fast-forwarded with `git merge --ff-only`; nothing restarts without your tap.
 - `tray.bat --restart`, only when you confirm a restart from the build readout in the page foot. It runs this checkout's own script, detached so it outlives the server it replaces; its record and output are kept in the `restart/` folder of the app's data folder.
-- the `tailscale` command, only while the Tailscale option above is on.
+- the `tailscale` command, through `scripts/gen_tailscale_cert.py`, only while remote access is on, an app password is set and the command exists on this PC: once at every server start, to issue or renew the tailnet certificate.
 - the **Settings → Data sources → Health check** run (`src/health_check.py`), which starts the same Python interpreter over a temporary, disposable copy of the read model, only while a check is running, with every outbound connection blocked.
 
-Outbound connections: the `git fetch` above; `api.github.com` when *you* configure a billing PAT; `api.telegram.org` when the Telegram pace alert is on and you configured a bot token and chat, for one message per billing cycle plus the test message you ask for in Settings; and, with the Tailscale option on, the certificate that your local Tailscale client fetches (the app itself talks only to that client). Nothing else is sent, and no prompt, session or usage content is in any of them. Your prompts stay on your machine — the dashboard shows the first ~200 characters of each VS Code request message (VS Code itself truncates it in its log) and the whole prompt of a Copilot CLI request, cut visually in lists, and the CSV export contains the same text.
+Outbound connections: the `git fetch` above; `api.github.com` when *you* configure a billing PAT; `api.telegram.org` when the Telegram pace alert is on and you configured a bot token and chat, for one message per billing cycle plus the test message you ask for in Settings; and, on a PC with the `tailscale` command, the tailnet certificate that your local Tailscale client fetches (the app itself talks only to that client). Nothing else is sent, and no prompt, session or usage content is in any of them. Your prompts stay on your machine — the dashboard shows the first ~200 characters of each VS Code request message (VS Code itself truncates it in its log) and the whole prompt of a Copilot CLI request, cut visually in lists, and the CSV export contains the same text.
 
 **Usage log.** Besides reading Copilot's files, the dashboard records its own use — which view or control was used, a random per-visit id, the device class and timestamps, never prompts, names, URLs or addresses — into `usage.sqlite3`, one SQLite file on the machine serving it, in `C:\sqlite\github-copilot-usage\` on Windows and `~/.local/share/sqlite/github-copilot-usage/` elsewhere (created on first write). Set `GITHUB_COPILOT_USAGE_DATA_DIR` to use another directory, or `FLEET_DATA_ROOT` to use `<root>/github-copilot-usage/`; either may live in `.env`. Rows older than a year, or beyond 200,000, are pruned; nothing leaves the machine, and deleting the file resets it.
 

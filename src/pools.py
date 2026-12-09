@@ -16,8 +16,6 @@ HEAVY_READ = TimedExecutor("heavy-read", 2)
 # opening Settings never waits on one.
 SCHEMA = TimedExecutor("schema", 1)
 
-# Tailscale address and certificate probes: a subprocess each, one at a time, off the serving loop.
-TAILNET = TimedExecutor("tailnet", 1)
-
-# The private-address lookup retried while the local network is down: a name lookup that may wait on DNS.
-LAN = TimedExecutor("lan", 1)
+# The app password check: a salted hash at 200k iterations, a third of a second of CPU per sign-in, kept
+# off the serving loop and one at a time so a guessing run cannot occupy every worker.
+AUTH = TimedExecutor("auth", 1)

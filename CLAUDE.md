@@ -13,7 +13,7 @@ Standalone, public, local-only dashboard for GitHub Copilot usage: a FastAPI JSO
 ## Constraints worth knowing
 
 - **Python 3.9+ compatibility** (old corporate interpreters): `from __future__ import annotations` everywhere, `Optional[T]`/`List[T]` typing, no `match` statements.
-- **Runtime deps stay at three** (fastapi, uvicorn, httpx). Tray extras (pystray, pillow) live only in `requirements-tray.txt`; dev tooling in `requirements-dev.txt`. A new runtime dependency needs a strong reason (every wheel is proxy pain).
+- **Runtime deps stay at four** (fastapi, uvicorn, httpx, cryptography; the last only makes and reads the self-signed HTTPS certificate in `src/remote_bind.py`). Tray extras (pystray, pillow) live only in `requirements-tray.txt`; dev tooling in `requirements-dev.txt`. A new runtime dependency needs a strong reason (every wheel is proxy pain).
 - **Parsers are read-only, zero subprocesses, mtime-cached** — never write to or lock Copilot's own files; re-parse only when mtime/size changes (the SPA polls every 30 s).
 - **Period bucketing uses local dates deliberately** ("today" = today at your desk); the optional billing API card is the UTC-exact counterpart. Don't "fix" one to match the other.
 - **Credits are the primary unit** (1 credit = 1 premium-request unit = $0.01 under GitHub's AI-credits model); USD is always derived, never stored.

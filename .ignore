@@ -20,6 +20,7 @@
 /app/webapp/static/_vendored/segmented
 /app/webapp/static/_vendored/select-native
 /app/webapp/static/_vendored/settings-group
+/app/webapp/static/_vendored/sign-in
 /app/webapp/static/_vendored/switch
 /app/webapp/static/_vendored/toast
 /app/webapp/static/_vendored/usage-log
@@ -27,6 +28,7 @@
 /scripts/box_lock_gate.ps1
 /scripts/classify_e2e.py
 /scripts/comment_ratchet.py
+/scripts/conventions_hub.py
 /scripts/conventions_ratchet.py
 /scripts/conventions_readers.py
 /scripts/conventions_state.py
@@ -61,8 +63,12 @@
 /src/installer_declaration.py
 /src/installer_inplace.py
 /src/installer_migrate.py
+/src/login_lockout.py
+/src/no_window.py
+/src/password.py
 /src/ports_scan.py
 /src/ps_script.py
+/src/remote_bind.py
 /src/request_timing.py
 /src/restart_check.py
 /src/runtime_data.py

@@ -75,6 +75,7 @@ github-copilot-usage/
 │   ├── runtime_write_ratchet.py, runtime_write_resolve.py   # vendored byte-for-byte; fails on a write target resolving under a code folder instead of the runtime-data root
 │   ├── usage_track_ratchet.py, usage_track_scan.py          # vendored byte-for-byte; fails on a web control with no tracking id or an unwired usage log
 │   ├── ux_surface_ratchet.py, ux_surface_map.py             # vendored byte-for-byte; fails a surface with no `data-surface` id and regenerates docs/ux-surface-map.md
+│   ├── design_lint_ratchet.py                               # vendored byte-for-byte; fails a new design contract finding or an in-app vendored edit
 │   ├── request_budget_ratchet.py, request_budget_scan.py    # vendored byte-for-byte; fails on new fixed-rate polls, short sleeps, undeclared server loops, default-pool use and a missing timing middleware
 │   ├── install_standard_ratchet.py                          # vendored byte-for-byte; fails on a stale installer module, a migration table that does not parse or a playbook section gone
 │   ├── personal_data_ratchet.py                             # vendored byte-for-byte; fails on a local path, email, handle or listed personal word in a tracked file

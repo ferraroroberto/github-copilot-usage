@@ -45,6 +45,7 @@ That runs `compileall -q app src tests`, `pytest -q` (the unit suite, then the b
 - `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`.
 - `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
 - `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`.
+- `[design_lint_ratchet]`: `docs/design-lint-ratchet.md`.
 - `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. Local: blocking work goes on a named pool in `src/pools.py` and browser polls on the vendored `startPoll`.
 - `[install_standard_ratchet]`: `docs/install-standard-ratchet.md`.
 - `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`.

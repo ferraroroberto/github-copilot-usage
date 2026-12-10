@@ -200,6 +200,8 @@ Invoke-Stage "conventions ratchet" { & $py "scripts/conventions_ratchet.py" }
 Invoke-Stage "runtime write ratchet" { & $py "scripts/runtime_write_ratchet.py" }
 Invoke-Stage "usage track ratchet" { & $py "scripts/usage_track_ratchet.py" }
 Invoke-Stage "ux surface ratchet" { & $py "scripts/ux_surface_ratchet.py" }
+# Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
+Invoke-Stage "design lint ratchet" { & $py "scripts/design_lint_ratchet.py" }
 Invoke-Stage "request budget ratchet" { & $py "scripts/request_budget_ratchet.py" }
 Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }

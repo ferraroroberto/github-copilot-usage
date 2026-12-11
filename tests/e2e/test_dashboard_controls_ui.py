@@ -17,6 +17,11 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="playwright is not 
 
 from src import aggregate, config, refresh  # noqa: E402
 from src.vscode_parser import RequestRecord  # noqa: E402
+from tests.e2e._geometry import (  # noqa: E402
+    assert_min_target,
+    assert_no_horizontal_overflow,
+    assert_no_overlap,
+)
 from tests.e2e._surface import surface  # noqa: E402
 
 NOW = datetime.now(tz=timezone.utc)
@@ -240,6 +245,19 @@ def test_each_tab_shows_its_own_pane_under_one_page_header(page):
         _open_tab(page, name)
         assert page.eval_on_selector_all(".pane", "ps => ps.filter(p => !p.hidden).map(p => p.id)") == ["pane-" + name]
         assert _no_horizontal_scroll(page)
+
+
+def test_every_tab_meets_the_rendered_geometry_contract_at_phone_and_desktop_widths(page):
+    # The tab bar, the header buttons and the period control are what a thumb reaches on every tab.
+    controls = ".tabs .tab, #theme-toggle, #settings-btn, #menu-btn, #period-seg button"
+    for viewport in (None, DESKTOP):
+        if viewport:
+            page.set_viewport_size(viewport)
+        for name in ("overview", "trends", "breakdown", "sessions"):
+            _open_tab(page, name)
+            assert_no_horizontal_overflow(page)
+            assert_min_target(page.locator(controls))
+            assert_no_overlap(page.locator(controls))
 
 
 def test_the_refresh_menu_reports_through_a_toast_that_paints_above_an_open_sheet(page):

@@ -206,6 +206,7 @@ Invoke-Stage "request budget ratchet" { & $py "scripts/request_budget_ratchet.py
 Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 Invoke-Stage "personal data ratchet" { & $py "scripts/personal_data_ratchet.py" }
+Invoke-Stage "security ratchet" { & $py "scripts/security_ratchet.py" }
 
 Write-Host ""
 Write-Host "[PASS] all checks green - safe to ship." -ForegroundColor Green

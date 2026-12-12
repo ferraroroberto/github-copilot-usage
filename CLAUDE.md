@@ -50,6 +50,7 @@ That runs `compileall -q app src tests`, `pytest -q` (the unit suite, then the b
 - `[install_standard_ratchet]`: `docs/install-standard-ratchet.md`.
 - `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/glossary-ratchet.md`.
+- `[security_ratchet]`: `docs/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
 
 There is no CI — the gate is local. For changes with a runtime surface, additionally hit `/api/summary?period=all` on a running instance and load `/` in a browser (both themes) before calling it done.
 

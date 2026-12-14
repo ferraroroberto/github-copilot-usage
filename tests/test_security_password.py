@@ -50,7 +50,7 @@ def test_a_password_set_in_settings_signs_a_phone_in_and_a_change_applies_at_onc
     caplog.set_level(logging.DEBUG)
     pc = _client(THIS_PC)
     assert pc.get(PATH).json() == {"configured": False}
-    assert pc.post(PATH, json={"password": FIRST}).json() == {"restart_needed": False}
+    assert pc.post(PATH, json={"password": FIRST}).json() == {"restart_needed": False, "access_token_created": False}
     assert pc.get(PATH).json() == {"configured": True}
     assert _sign_in(FIRST) == 200
 
@@ -77,7 +77,7 @@ def test_only_a_server_held_on_this_pc_for_want_of_a_password_needs_a_restart(
     state: str, needed: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(remote_access, "_serving", remote_bind.Bind(remote_bind.LOOPBACK, 8377, state))
-    assert _client(THIS_PC).post(PATH, json={"password": FIRST}).json() == {"restart_needed": needed}
+    assert _client(THIS_PC).post(PATH, json={"password": FIRST}).json() == {"restart_needed": needed, "access_token_created": False}
 
 
 def test_a_signed_out_device_can_neither_read_nor_set_it(gated_app: Path) -> None:

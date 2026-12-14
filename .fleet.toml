@@ -88,7 +88,7 @@ password = { src = "src/password.py", sha = "1dfb7afd31a2e7e536c91729c559438037b
 login_lockout = { src = "src/login_lockout.py", sha = "93208ab08bdc8591c678a08f55a0f46b3fc8a525", dest = "src/login_lockout.py" }
 sign-in = { src = "app/webapp/static/_vendored/sign-in", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/sign-in" }
 security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "df9cce398c7fbabbe6751495f1e467583a438c8c", dest = "app/webapp/static/_vendored/security-settings" }
-security_routes = { src = "src/security_routes.py", sha = "df9cce398c7fbabbe6751495f1e467583a438c8c", dest = "src/security_routes.py" }
+security_routes = { src = "src/security_routes.py", sha = "967ce5ce527fc47f7cf4c6a732db1b0314560c13", dest = "src/security_routes.py" }
 
 # [structure_ratchet] -- baseline-and-ratchet layout stage. scripts/verify-before-ship.ps1
 # runs scripts/structure_ratchet.py, which fails when a new file passes 1,000 lines, a

@@ -55,7 +55,7 @@ runtime_write_ratchet = { src = "scripts/ratchets/runtime_write_ratchet.py", sha
 runtime_write_resolve = { src = "scripts/runtime_write_resolve.py", sha = "ce64203b017ba636c82737ee7f768c9ef6f422cd", dest = "scripts/runtime_write_resolve.py" }
 instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_frontmatter.py" }
 instruction_repeats = { src = "scripts/ratchets/instruction_repeats.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/instruction_repeats.py" }
-page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "df9cce398c7fbabbe6751495f1e467583a438c8c", dest = "app/webapp/static/_vendored/page-foot" }
 auto-update = { src = "app/webapp/static/_vendored/auto-update", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/auto-update" }
 build-watch = { src = "app/webapp/static/_vendored/build-watch", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "app/webapp/static/_vendored/build-watch" }
 settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "3af2ddd093e691c69e931df6c9414ca5471161cc", dest = "app/webapp/static/_vendored/settings-group" }
@@ -87,6 +87,8 @@ no_window = { src = "src/no_window.py", sha = "ade32f799c9102daf72535b4899ab2843
 password = { src = "src/password.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/password.py" }
 login_lockout = { src = "src/login_lockout.py", sha = "93208ab08bdc8591c678a08f55a0f46b3fc8a525", dest = "src/login_lockout.py" }
 sign-in = { src = "app/webapp/static/_vendored/sign-in", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/sign-in" }
+security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "df9cce398c7fbabbe6751495f1e467583a438c8c", dest = "app/webapp/static/_vendored/security-settings" }
+security_routes = { src = "src/security_routes.py", sha = "df9cce398c7fbabbe6751495f1e467583a438c8c", dest = "src/security_routes.py" }
 
 # [structure_ratchet] -- baseline-and-ratchet layout stage. scripts/verify-before-ship.ps1
 # runs scripts/structure_ratchet.py, which fails when a new file passes 1,000 lines, a
@@ -356,10 +358,10 @@ enabled  = true
 baseline = ".ratchets/request-budget.json"
 
 # Measured on the main page: two 30 s refresh polls of three reads each, the one-time boot reads that
-# can land in the window (config, version, billing, remote access, health check, restart) and the usage
-# log's 10 s flush make 13 at most; a quieter minute reads 4.
+# can land in the window (config, version, billing, remote access, password status, health check,
+# restart) and the usage log's 10 s flush make 14 at most; a quieter minute reads 4.
 [request_budget]
-visible_requests_per_minute = 13
+visible_requests_per_minute = 14
 
 # The pace alert is the one loop that must run while no page is open: it messages the owner when the
 # cycle projection reaches the allowance, which only matters when nobody is looking at the dashboard.
@@ -431,7 +433,7 @@ name    = "App password"
 level   = "optional"
 blocks  = "phone access"
 command = ["{python}", "-m", "src.password", "status"]
-hint    = "only needed to open the dashboard from a phone: run python -m src.password set, then restart"
+hint    = "only needed to open the dashboard from a phone: set it in Settings, Security, or run python -m src.password set, then restart"
 
 # [glossary_ratchet] -- scripts/glossary_ratchet.py fails when a tracked file gains a word the
 # fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond

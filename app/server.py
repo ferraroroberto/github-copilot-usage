@@ -4,7 +4,7 @@ This is a personal tool: app/listeners.py serves it on 127.0.0.1, and over HTTPS
 while remote access is on and an app password is set (src/remote_bind.py decides). Every caller that is not
 this PC signs in through POST /api/login before it reaches any /api route. All endpoints are read-only over
 Copilot's own log files except POST /api/config, PUT /api/sessions/{id}/name, PUT /api/features/{id} and
-PUT /api/remote (all write config.json); the
+PUT /api/remote (all write config.json), and POST /api/security/password, which writes the password hash; the
 refresh and cache-clear endpoints only change this process's parsed state and its read model in the
 runtime-data folder.
 POST /api/health-check works on a temporary copy of the read model and writes only its own result file there.
@@ -17,6 +17,7 @@ import logging
 import re
 from pathlib import Path
 from typing import List, Optional
+from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
@@ -48,6 +49,7 @@ from src import (
 from src.health_routes import health_router
 from src.login_lockout import retry_after_header
 from src.request_timing import RequestTimingMiddleware
+from src.security_routes import security_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.shell_etag import shell_response
 from src.static_versioning import CachingStaticFiles, StaticVersion
@@ -117,6 +119,19 @@ app.include_router(restart_router(
     guard=lambda: None,
     startup_target="app",
 ))
+
+
+def _own_page_write(request: Request) -> None:
+    """Refuse a password write another site sent: the vendored route reads a body of any content type."""
+    origin = request.headers.get("origin")
+    if request.method == "POST" and origin:
+        if urlsplit(origin).netloc.lower() != request.headers.get("host", "").lower():
+            raise HTTPException(status_code=403, detail="origin does not match this app")
+
+
+# Settings, Security. The sign-in gate above keeps out every caller but this PC and a signed-in device; a
+# browser on this PC needs no session, so the guard also holds the write to the app's own page.
+app.include_router(security_router(guard=_own_page_write, restart_needed=remote_access.password_awaits_restart))
 
 
 async def _pace_alert_loop() -> None:

@@ -98,7 +98,7 @@ notepad .env
 
 ## 9. Optional: open it from your phone (human)
 
-Needs only a password. Remote access is on by default and stays on this PC until one is set.
+Needs only a password. Remote access is on by default and stays on this PC until one is set. Set it in **Settings → Security → Password** and take **Restart now**, or from a terminal:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.password set

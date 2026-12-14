@@ -1,4 +1,4 @@
-/* Settings -> Available features: a switch whose state the server owns (GET and PUT on the row's endpoint).
+/* A Settings switch row whose state the server owns (GET and PUT on the row's endpoint).
  * The bind is made when the server starts, so a switch flipped here says it applies after a restart instead
  * of pretending to be live. `status(state)` turns the server's answer into the row's hint and footnote.
  */

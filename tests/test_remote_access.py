@@ -82,6 +82,7 @@ def _resolve_into(cert_dir: Path, real):
 
 def test_serving_a_remote_bind_shuts_the_gate_and_a_loopback_one_opens_it(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(remote_access, "gate_on", False)
+    monkeypatch.setattr(remote_access, "_serving", None)  # restored after, so no later test sees this bind
     remote_access.set_serving(remote_bind.Bind(remote_bind.EVERY_INTERFACE, 8377, remote_bind.STATE_SELF_SIGNED))
     assert remote_access.gate_on is True
     remote_access.set_serving(remote_bind.Bind(remote_bind.LOOPBACK, 8377, remote_bind.STATE_NO_PASSWORD))

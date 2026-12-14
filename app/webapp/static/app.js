@@ -30,7 +30,7 @@ import { initBilling } from './billing.js';
 import { initFeatures } from './features.js';
 import { initHealthCheck } from './health-check.js';
 import { initDataStructureSettings } from './data-structure.js';
-import { initRemote } from './remote.js';
+import { initSecuritySettings } from './security.js';
 import { installSignInGate } from './sign-in-gate.js';
 import { createModelColors, initModelSettings, summarizeModelSettings } from './models.js';
 import { createCharts } from './charts.js';
@@ -172,8 +172,8 @@ async function jsonApi(url, opts) {
   return resp.json();
 }
 
-// The restart sheet reads the POST's status itself (a refusal is an answer, not an error).
-async function postRestart(url, body) {
+// The restart and password sheets read a POST's status themselves (a refusal is an answer, not an error).
+async function postAnswer(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }
@@ -763,15 +763,15 @@ const billing = initBilling({
   $, jsonApi, setNote, fmtTime, fmtCredits, fmtUsd, isOn: () => features.isOn('billing_card'),
 });
 features.onChange(syncUsageLog);
+initSecuritySettings({ page: document.querySelector('#settings-dialog .settings-page-body'), jsonApi, postAnswer, showToast: toast });
 await features.load();
-initRemote({ jsonApi, showToast: toast }).load();
 initHealthCheck({ $, jsonApi, showToast: toast }).load();
 
 fetch('/api/version').then((r) => r.json()).then((v) => {
   $('buildReadout').textContent = buildReadoutText(v.git_sha || 'unknown', v.built_at || '');
 }).catch(() => {});
-initRestartSheet({ fetchJson: jsonApi, postJson: postRestart });
-initStartupUpdate({ fetchJson: jsonApi, postJson: postRestart });
+initRestartSheet({ fetchJson: jsonApi, postJson: postAnswer });
+initStartupUpdate({ fetchJson: jsonApi, postJson: postAnswer });
 bindAutoUpdate($('autoUpdateRow'));
 
 const sessionList = initSessions({

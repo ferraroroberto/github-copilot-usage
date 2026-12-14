@@ -66,5 +66,5 @@ The tray menu's **Restart server** reopens the listeners inside the running proc
 - [install.md](install.md): update, migrate, uninstall.
 - [layout.md](layout.md): the folders and where new code goes.
 - [billing-state.md](billing-state.md): the official billing card's states.
-- [ux-surface-map.md](ux-surface-map.md): every tab, sheet, dialog and state of the page.
+- [ux-surfaces.yaml](ux-surfaces.yaml): every tab, sheet, dialog and state of the page (the README says how to render it as a checklist).
 - [README](../README.md): features, data sources and limits, token definitions, configuration keys, API and privacy.

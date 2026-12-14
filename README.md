@@ -170,7 +170,7 @@ The gate's WebKit request-budget stage prints `[NOT RUN]` here, and the gate sti
 
 Layout: `app/` (FastAPI server, optional tray, the vanilla-JS dashboard in `app/webapp/static/`) · `src/` (discovery, the jsonl replay parser, aggregation, optional billing client) · `tests/` — see [docs/layout.md](docs/layout.md).
 
-[UX surface map](docs/ux-surface-map.md): every tab, card, sheet, dialog, menu, state and gesture in one checklist with a diagram per area, generated from `docs/ux-surfaces.yaml`.
+UX surface map: [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml) lists every tab, card, sheet, dialog, menu, state and gesture. `.venv\Scripts\python.exe scripts\ux_surface_map.py` renders it as a checklist with a diagram per area in `docs/ux-surface-map.md`, a local file git ignores.
 
 ## Open from your phone
 

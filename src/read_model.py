@@ -389,6 +389,7 @@ class ReadModel:
             with conn:
                 conn.executescript(_SCHEMA)
                 conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('layout', ?)", (_LAYOUT,))
+                # security-exempt: PRAGMA takes no bound parameter; the value is this module's integer constant
                 conn.execute("PRAGMA user_version = %d" % SCHEMA_VERSION)
         return None
 

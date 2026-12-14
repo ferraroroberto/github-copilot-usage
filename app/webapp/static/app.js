@@ -10,8 +10,7 @@
  */
 
 import { buildReadoutText } from './_vendored/page-foot/page-foot.js';
-import { initRestartSheet, openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
-import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
+import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
 import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
 import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
@@ -31,7 +30,7 @@ import { initBilling } from './billing.js';
 import { initFeatures } from './features.js';
 import { initHealthCheck } from './health-check.js';
 import { initDataStructureSettings } from './data-structure.js';
-import { initRemote } from './remote.js';
+import { initSecuritySettings } from './security.js';
 import { installSignInGate } from './sign-in-gate.js';
 import { createModelColors, initModelSettings, summarizeModelSettings } from './models.js';
 import { createCharts } from './charts.js';
@@ -764,19 +763,8 @@ const billing = initBilling({
   $, jsonApi, setNote, fmtTime, fmtCredits, fmtUsd, isOn: () => features.isOn('billing_card'),
 });
 features.onChange(syncUsageLog);
+initSecuritySettings({ page: document.querySelector('#settings-dialog .settings-page-body'), jsonApi, postAnswer, showToast: toast });
 await features.load();
-const remote = initRemote({ jsonApi, showToast: toast });
-remote.load();
-bindSecuritySettings($('securityPasswordRow'), {
-  fetchJson: jsonApi,
-  // A first password changes what the Remote access row under it says, so that row is read again.
-  postJson: async (url, body) => {
-    const answer = await postAnswer(url, body);
-    if (answer.status === 200) remote.load();
-    return answer;
-  },
-  restart: openRestartSheet,
-});
 initHealthCheck({ $, jsonApi, showToast: toast }).load();
 
 fetch('/api/version').then((r) => r.json()).then((v) => {

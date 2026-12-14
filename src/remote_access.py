@@ -111,6 +111,11 @@ def set_serving(bind: remote_bind.Bind) -> None:
     _log.info("ℹ️ remote access: %s on %s:%d (%s)", bind.state, bind.host, bind.port, remote_bind.hint(bind.state))
 
 
+def password_awaits_restart() -> bool:
+    """Whether the server stayed on loopback for want of a password, which only a restart changes."""
+    return _serving is not None and _serving.state == remote_bind.STATE_NO_PASSWORD
+
+
 def _reachable_address() -> str:
     """The address a phone should open: this PC's first private IPv4 address, else its name."""
     names = remote_bind.machine_names()

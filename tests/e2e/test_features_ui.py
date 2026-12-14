@@ -180,3 +180,15 @@ def test_the_settings_rows_fit_the_screen_in_both_themes(page):
             row = switch.locator("xpath=ancestor::label").bounding_box()
             assert box["x"] + box["width"] <= row["x"] + row["width"] + 1, theme
             assert row["height"] >= 44, theme
+
+    # Security: the Password row opens the sheet, and a save shows on the row with no restart to take.
+    state = page.locator("#securityPasswordRow .settings-row-value")
+    assert state.inner_text() == "Not set"
+    page.click("#securityPasswordRow")
+    page.fill(".security-password-new", "correct horse")
+    page.fill(".security-password-confirm", "correct horse")
+    page.click(".security-password-save")
+    page.wait_for_selector(".security-password-done", state="visible")
+    assert page.locator(".security-password-restart").is_hidden()
+    page.click(".security-password-done")
+    assert state.inner_text() == "Set"

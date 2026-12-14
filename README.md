@@ -144,6 +144,7 @@ GET /api/features        the feature blocks: switch, whether this machine can ru
 PUT /api/features/{block_id}   {"enabled": true|false} switches one block, effective at once
 GET /api/remote          remote access: saved switch, what this server serves, the address to open, or why it is on this PC only
 PUT /api/remote          {"enabled": true|false} saves the switch; the bind changes at the next server start
+GET /api/security/password  {configured}: whether an app password is stored; POST {password} stores it, returns {restart_needed}
 POST /api/login          {"password": "..."} signs a device in (sets a session cookie); every other /api route needs it from any device but this PC
 POST /api/refresh?force=false|true   rebuild the data now (force drops every parsed record and the read model first); joins a rebuild already running; `read_model` says whether records were kept on disk; every other read serves a snapshot built under 3 s ago as is, so data can lag the logs by up to that long
 POST /api/cache/clear   drop the snapshot, the cached summaries and every parsed record; the next read rebuilds
@@ -174,7 +175,7 @@ UX surface map: [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml) lists every tab, 
 
 ## Open from your phone
 
-Remote access is on by default, and the server never opens to other devices without a password: until you set one it answers on `127.0.0.1` only, and **Settings → Available features → Remote access** says so. Set the password once, then restart (`tray.bat --restart`):
+Remote access is on by default, and the server never opens to other devices without a password: until you set one it answers on `127.0.0.1` only, and **Settings → Security → Remote access** says so. Set the password in **Settings → Security → Password**, then take **Restart now**, which the sheet offers for the first password. A later change applies at once, with no restart. From a terminal, set it with the command below, and restart (`tray.bat --restart`) after the first one:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.password set

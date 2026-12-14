@@ -10,7 +10,8 @@
  */
 
 import { buildReadoutText } from './_vendored/page-foot/page-foot.js';
-import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { initRestartSheet, openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
 import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
 import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
@@ -172,8 +173,8 @@ async function jsonApi(url, opts) {
   return resp.json();
 }
 
-// The restart sheet reads the POST's status itself (a refusal is an answer, not an error).
-async function postRestart(url, body) {
+// The restart and password sheets read a POST's status themselves (a refusal is an answer, not an error).
+async function postAnswer(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }
@@ -764,14 +765,25 @@ const billing = initBilling({
 });
 features.onChange(syncUsageLog);
 await features.load();
-initRemote({ jsonApi, showToast: toast }).load();
+const remote = initRemote({ jsonApi, showToast: toast });
+remote.load();
+bindSecuritySettings($('securityPasswordRow'), {
+  fetchJson: jsonApi,
+  // A first password changes what the Remote access row under it says, so that row is read again.
+  postJson: async (url, body) => {
+    const answer = await postAnswer(url, body);
+    if (answer.status === 200) remote.load();
+    return answer;
+  },
+  restart: openRestartSheet,
+});
 initHealthCheck({ $, jsonApi, showToast: toast }).load();
 
 fetch('/api/version').then((r) => r.json()).then((v) => {
   $('buildReadout').textContent = buildReadoutText(v.git_sha || 'unknown', v.built_at || '');
 }).catch(() => {});
-initRestartSheet({ fetchJson: jsonApi, postJson: postRestart });
-initStartupUpdate({ fetchJson: jsonApi, postJson: postRestart });
+initRestartSheet({ fetchJson: jsonApi, postJson: postAnswer });
+initStartupUpdate({ fetchJson: jsonApi, postJson: postAnswer });
 bindAutoUpdate($('autoUpdateRow'));
 
 const sessionList = initSessions({

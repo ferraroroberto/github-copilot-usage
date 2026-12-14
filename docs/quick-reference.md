@@ -54,6 +54,7 @@ The server writes no log file: run it in a terminal to read its messages. What m
 | `config.json` or `.env` by hand | the same: both are read once |
 | a setting in the page, including a feature switch | nothing |
 | Remote access or the app password (first one) | the same restart: the bind is made at server start |
+| a later app password | nothing: every sign-in reads the stored hash |
 | `requirements.txt` | `.\setup.bat`, then `.\tray.bat --restart` |
 | `requirements-tray.txt` | `.\.venv\Scripts\python.exe -m pip install -r requirements-tray.txt`, then `.\tray.bat --restart` |
 | Copilot wrote new logs | nothing: the page picks them up |

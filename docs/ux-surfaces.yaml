@@ -856,7 +856,7 @@ surfaces:
     reach:
       - the header gear
     holds:
-      - Display, Billing cycle, Models, Data sources, Data structure, Alerts and Available features
+      - Display, Billing cycle, Models, Data sources, Data structure, Alerts, Available features and Security
       - a close button
     does:
       - every setting saves as it changes and a toast confirms; there is no Save button
@@ -873,6 +873,7 @@ surfaces:
       - to: settings.data-structure
       - to: settings.alerts
       - to: settings.features
+      - to: shared.security
 
   - id: settings.display
     area: settings
@@ -966,7 +967,6 @@ surfaces:
       - Start date
       - Count every record
       - Extra storage roots with its count
-      - Billing token with its status
       - Clear cache
       - Health check with its last result, and a sentence under the group with the slowest check
     does:
@@ -977,7 +977,6 @@ surfaces:
       - Health check times the real API over a temporary copy of the read model and reports against a budget, never changing the live data
     states:
       - Count every record exists only while a start date is set
-      - Billing token and its note exist only while the billing card is on; the note names the environment variable to set
       - an unreadable date is refused and the field returns to its last value
       - Health check reads Not run, Running (the row is disabled while it polls), Passed, Over budget, Failed, Incomplete or Unavailable with the reason; a second tap while one runs toasts that one is running
     links:
@@ -1010,18 +1009,54 @@ surfaces:
       - Settings
     holds:
       - a switch each for Copilot CLI sessions, Official billing card, Pace alert and Usage log
-      - Remote access, with the line that says what this server serves and the address to open
       - Update automatically
       - footnotes
     does:
       - a switch applies at once, hides or shows its part of the page and stops or starts its work
-      - Remote access applies when the server restarts
       - Update automatically is off by default; when on, the server pulls a new version at its start and the startup prompt offers the restart
     states:
       - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group
-      - the Remote access hint reads On, Off, This PC only or Applies after restart; its footnote says why the server is on this PC only, for example that no app password is set yet
       - the Update automatically row stays hidden when the server offers no restart, and its hint says when a save was refused
     why: each switch is for this machine only, so a block that cannot run never looks broken
+
+  - id: shared.security
+    area: settings
+    title: Security
+    root: data-surface
+    reach:
+      - Settings
+    holds:
+      - Password, reading Set, Not set or Unknown
+      - Remote access, with the line that says what this server serves and the address to open
+      - Billing token with its status
+      - footnotes
+    does:
+      - Password opens the Set password sheet
+      - Remote access applies when the server restarts
+    states:
+      - the Remote access hint reads On, Off, This PC only or Applies after restart; its footnote says why the server is on this PC only, for example that no app password is set yet
+      - Billing token and its note exist only while the billing card is on; the note names the environment variable to set
+    links:
+      - to: shared.set-password
+        via: Password
+
+  - id: shared.set-password
+    area: settings
+    title: Set password sheet
+    root: data-surface
+    reach:
+      - Settings, Security, Password
+    holds:
+      - New password and Confirm, and Save
+    does:
+      - Save stores the password; sign-ins use it from then on
+      - after a save, Restart now opens the restart sheet and Later closes; both exist only when the server stayed on this PC for want of a password, otherwise the one button is Done
+      - closing the sheet clears both fields
+    states:
+      - two entries that differ are refused before anything is sent
+      - Saving… while the request is out, when the sheet cannot be closed
+      - a refused save says why in one line under the fields
+    why: changing the password needs no terminal; python -m src.password set stays as the fallback
 
   - id: settings.roots
     area: settings

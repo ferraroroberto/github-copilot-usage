@@ -55,9 +55,9 @@
                              an unwired usage log against the baseline; exit 3 is a failure
      13. ux surface ratchet  - scripts/ux_surface_ratchet.py: a surface root with no
                              data-surface id, an id with no entry in docs/ux-surfaces.yaml, an
-                             entry no element carries, a duplicate id, a dangling link or a
-                             docs/ux-surface-map.md page not generated from the map against the
-                             baseline; exit 3 is a failure
+                             entry no element carries, a duplicate id or a dangling link against
+                             the baseline; also a map that does not render, and a change that
+                             commits the generated page; exit 3 is a failure
      14. request budget ratchet - scripts/request_budget_ratchet.py: a fixed-rate browser poll,
                              a poll under 2 s, an undeclared fast or subprocess-spawning
                              server loop, a use of the default thread pool or a web app without

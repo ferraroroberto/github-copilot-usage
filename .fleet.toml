@@ -20,8 +20,8 @@ design_lint_ratchet_doc = { src = "docs/design-lint-ratchet.md", sha = "9a69719c
 geometry = { src = "tests/e2e/_geometry.py", sha = "3af2ddd093e691c69e931df6c9414ca5471161cc", dest = "tests/e2e/_geometry.py" }
 schema_routes = { src = "src/schema_routes.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "src/schema_routes.py" }
 data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/static/_vendored/data-structure" }
-ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/ux_surface_ratchet.py" }
-ux_surface_map = { src = "scripts/ratchets/ux_surface_map.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/ux_surface_map.py" }
+ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_ratchet.py" }
+ux_surface_map = { src = "scripts/ratchets/ux_surface_map.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_map.py" }
 usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
 usage_log = { src = "src/usage_log.py", sha = "78635aa74a92b9622326cb53992e0634fbaf6246", dest = "src/usage_log.py" }
 runtime_data = { src = "src/runtime_data.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/runtime_data.py" }
@@ -119,7 +119,7 @@ runtime_write_ratchet_doc = { src = "docs/runtime-write-ratchet.md", sha = "9a69
 static_ratchet_doc = { src = "docs/static-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/static-ratchet.md" }
 structure_ratchet_doc = { src = "docs/structure-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/structure-ratchet.md" }
 usage_track_ratchet_doc = { src = "docs/usage-track-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/usage-track-ratchet.md" }
-ux_surface_ratchet_doc = { src = "docs/ux-surface-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/ux-surface-ratchet.md" }
+ux_surface_ratchet_doc = { src = "docs/ux-surface-ratchet.md", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "docs/ux-surface-ratchet.md" }
 
 [vendored_forks]
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", reason = "a smaller self-contained helper that tray.bat drives with its own detect/stop/start/verify actions and a port read from src/config.py; it needs no fleet-config install, so the scaffold's argument-driven launch helper would replace a working design rather than fix drift" }
@@ -252,9 +252,9 @@ rules    = ["untracked-control", "untracked-sheet", "dynamic-id", "usage-log-wir
 # [ux_surface_ratchet] -- scripts/ux_surface_ratchet.py fails when the web app's HTML or JS gains a
 # surface root (a <dialog>, a dialog/menu/tabpanel role, a popover) with no constant
 # `data-surface` id, an id with no entry in docs/ux-surfaces.yaml, a map entry no element
-# carries, one id on two surfaces, a link to an id with no entry, or a docs/ux-surface-map.md page
-# not regenerated from the map, beyond .ux-surface-ratchet-baseline.json. Exit 3 is
-# "not confirmed", never clean. Mechanism: project-scaffolding docs/ux-surface-ratchet.md.
+# carries, one id on two surfaces or a link to an id with no entry, beyond the baseline below; also
+# on a map that does not render and on a change that commits the generated page. Exit 3 is
+# "not confirmed", never clean. Mechanism: docs/ux-surface-ratchet.md.
 [ux_surface_ratchet]
 enabled  = true
 baseline = ".ratchets/ux-surface.json"

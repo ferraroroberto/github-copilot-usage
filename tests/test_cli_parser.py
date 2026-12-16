@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from src import cli_parser
+from src import cli_parser, cli_session_store
 
 _USAGE_DDL = """
 CREATE TABLE assistant_usage_events (
@@ -403,6 +403,15 @@ def test_store_row_with_null_tokens_is_unknown_not_zero(tmp_path):
 
     assert r.prompt_tokens is None and r.completion_tokens is None
     assert r.usage_source == "unavailable"
+
+
+def test_store_column_lookup_refuses_a_table_outside_the_fixed_set():
+    conn = sqlite3.connect(":memory:")
+    try:
+        with pytest.raises(ValueError):
+            cli_session_store._columns(conn, "sqlite_master")
+    finally:
+        conn.close()
 
 
 def _reply(ts: str, message_id: str, out: int) -> dict:

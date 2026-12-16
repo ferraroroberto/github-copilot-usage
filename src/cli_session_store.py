@@ -35,6 +35,8 @@ _USAGE_COLUMNS = (
 )
 _TURN_COLUMNS = ("session_id", "turn_index", "timestamp", "user_message")
 _SESSION_COLUMNS = ("id", "cwd")
+# The only tables ``_columns`` reads: PRAGMA takes no bound parameter, so the name is held to this set.
+_TABLES = frozenset({_USAGE_TABLE, "turns", "sessions"})
 
 # A busy CLI holds the write lock only briefly; waiting longer would stall the
 # dashboard refresh, and a miss just means this poll uses the fallback.
@@ -90,6 +92,9 @@ def signature(db_path: Path) -> Optional[tuple]:
 
 
 def _columns(conn: sqlite3.Connection, table: str) -> Set[str]:
+    if table not in _TABLES:
+        raise ValueError(f"not a table this reader looks at: {table!r}")
+    # security-exempt: the table name is held to _TABLES above
     return {str(row[1]) for row in conn.execute(f'PRAGMA table_info("{table}")')}
 
 

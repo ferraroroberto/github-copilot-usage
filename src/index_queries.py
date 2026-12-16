@@ -109,6 +109,7 @@ class _View:
 
     def labels(self, conn: sqlite3.Connection) -> Tuple[ModelLabels, Counter]:
         """The model groups of every visible record, as ``aggregate.labels_for`` builds them."""
+        # security-exempt: the WHERE text is this module's own literal conditions; every value is bound
         counts = _cached(("models",) + self.key, lambda: Counter(dict(conn.execute(
             "SELECT model, count(*) FROM records WHERE %s GROUP BY model" % self.visible.sql(),
             self.visible.params,
@@ -314,6 +315,7 @@ def _session_rows(conn: sqlite3.Connection, view: _View, where: _Where) -> List[
     models, _raw = view.labels(conn)
     totals = {
         (row[0], row[1]): row[2:]
+        # security-exempt: the WHERE text is this module's own literal conditions; every value is bound
         for row in conn.execute(_SESSION_TOTALS % where.sql(), where.params)
     }
     values: Dict[Tuple[str, str], Dict[str, List[Tuple[int, str]]]] = {}

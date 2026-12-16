@@ -317,6 +317,10 @@ extensions = ["py"]
 tier       = "none"
 extensions = ["md"]
 
+[[e2e.rule]]              # gate baselines: the ratchets read them, the app never does
+tier   = "none"
+prefix = ".ratchets/"
+
 # [design.review] -- how fleet-config's /design-review reads this app. The theme is stamped on
 # html[data-theme] from this localStorage key, so a capture sets it to get a true dark shot.
 [design.review]

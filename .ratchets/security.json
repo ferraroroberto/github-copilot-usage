@@ -1,8 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "semgrep:sql-built-from-values:src/cli_session_store.py:8433e3bafd80", "file": "src/cli_session_store.py"},
-    {"key": "semgrep:sql-built-from-values:src/index_queries.py:1a35358ca75d", "file": "src/index_queries.py"},
-    {"key": "semgrep:sql-built-from-values:src/index_queries.py:8e54f3b77317", "file": "src/index_queries.py"}
-  ]
+  "entries": []
 }

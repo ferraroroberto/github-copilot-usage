@@ -23,7 +23,7 @@ data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2
 ux_surface_ratchet = { src = "scripts/ratchets/ux_surface_ratchet.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_ratchet.py" }
 ux_surface_map = { src = "scripts/ratchets/ux_surface_map.py", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "scripts/ux_surface_map.py" }
 usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
-usage_log = { src = "src/usage_log.py", sha = "78635aa74a92b9622326cb53992e0634fbaf6246", dest = "src/usage_log.py" }
+usage_log = { src = "src/usage_log.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/usage_log.py" }
 runtime_data = { src = "src/runtime_data.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/runtime_data.py" }
 shell_etag = { src = "src/shell_etag.py", sha = "a94dbf39864c4dd19bcd07a516a04466010a9b8c", dest = "src/shell_etag.py" }
 usage_track_ratchet = { src = "scripts/ratchets/usage_track_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/usage_track_ratchet.py" }
@@ -96,7 +96,8 @@ security_routes = { src = "src/security_routes.py", sha = "652795c20771a9d2eb91c
 # past its size in .structure-ratchet-baseline.json, when src/ imports app/, and when the
 # root folders do not match `shape` plus `extra_roots`. Offenders are baselined at today's
 # size, never excluded. Exit 3 (git unusable, an unparseable file) fails the gate.
-self_restart = { src = "src/self_restart.py", sha = "dcfcefa36c39a0359e33561f8cd55c18f2dfa734", dest = "src/self_restart.py" }
+self_restart = { src = "src/self_restart.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/self_restart.py" }
+self_update = { src = "src/self_update.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/self_update.py" }
 build_info = { src = "src/build_info.py", sha = "1c1007fcd0b65b54342779250cb66975d57482e8", dest = "src/build_info.py" }
 health_routes = { src = "src/health_routes.py", sha = "732c304a4735d4e654f5acb3b6f53b7db67d47ef", dest = "src/health_routes.py" }
 restart_check = { src = "src/restart_check.py", sha = "f8c2f66eae7a69f3c834386579702ed5b747d7af", dest = "src/restart_check.py" }

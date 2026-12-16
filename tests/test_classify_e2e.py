@@ -22,6 +22,7 @@ PER_RULE = [
     ("tests/test_aggregate.py", "skip"),
     ("src/aggregate.py", "skip"),
     ("docs/install.md", "skip"),
+    (".ratchets/security.json", "skip"),
 ]
 
 # No rule names these, so the fail-safe runs the whole suite.

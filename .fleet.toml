@@ -84,11 +84,11 @@ request_timing = { src = "src/request_timing.py", sha = "2e2a4cca9d3180980db6f8c
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
 remote_bind = { src = "src/remote_bind.py", sha = "4998bbdfe29e2760ff7412c5bb2fb00e422e7046", dest = "src/remote_bind.py" }
 no_window = { src = "src/no_window.py", sha = "ade32f799c9102daf72535b4899ab2843f65910b", dest = "src/no_window.py" }
-password = { src = "src/password.py", sha = "1dfb7afd31a2e7e536c91729c559438037b99ef0", dest = "src/password.py" }
+password = { src = "src/password.py", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "src/password.py" }
 login_lockout = { src = "src/login_lockout.py", sha = "849acbe6f263a59799079863d6d5d6d1f4b78ba1", dest = "src/login_lockout.py" }
 sign-in = { src = "app/webapp/static/_vendored/sign-in", sha = "849acbe6f263a59799079863d6d5d6d1f4b78ba1", dest = "app/webapp/static/_vendored/sign-in" }
-security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "app/webapp/static/_vendored/security-settings" }
-security_routes = { src = "src/security_routes.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/security_routes.py" }
+security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "app/webapp/static/_vendored/security-settings" }
+security_routes = { src = "src/security_routes.py", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "src/security_routes.py" }
 
 # [structure_ratchet] -- baseline-and-ratchet layout stage. scripts/verify-before-ship.ps1
 # runs scripts/structure_ratchet.py, which fails when a new file passes 1,000 lines, a

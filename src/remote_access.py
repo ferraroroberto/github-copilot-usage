@@ -16,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -191,9 +192,12 @@ def _valid(token: str) -> bool:
     return expires is not None and expires > time.time()
 
 
-def allowed(client_host: Optional[str], cookie: Optional[str], authorization: Optional[str]) -> bool:
-    """Whether a request may reach the data: this PC always, any other caller with a live session."""
-    if not gate_on or not remote_bind.requires_sign_in(client_host):
+def allowed(client_host: Optional[str], headers: Mapping[str, str], cookie: Optional[str], authorization: Optional[str]) -> bool:
+    """Whether a request may reach the data: this PC always, any other caller with a live session.
+
+    A request a local proxy or tunnel forwards connects from loopback too, so ``headers`` decide: it signs in.
+    """
+    if not gate_on or not remote_bind.requires_sign_in(client_host, headers):
         return True
     token = cookie or ""
     if not token and authorization and authorization.lower().startswith("bearer "):

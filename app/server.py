@@ -82,6 +82,7 @@ async def _sign_in_gate(request: Request, call_next):  # noqa: ANN001, ANN202 - 
     guarded = (path.startswith("/api/") or path in _GUARDED_EXACT) and path not in _OPEN_PATHS
     if guarded and not remote_access.allowed(
         request.client.host if request.client else None,
+        request.headers,
         request.cookies.get(remote_access.SESSION_COOKIE),
         request.headers.get("authorization"),
     ):
@@ -430,7 +431,7 @@ async def api_remote_put(body: dict) -> dict:
 async def api_login(request: Request, response: Response, body: dict) -> dict:
     """Sign a device in with the app password; sets the session cookie and returns the same token."""
     client = request.client.host if request.client else "?"
-    exempt = not remote_bind.requires_sign_in(client)
+    exempt = not remote_bind.requires_sign_in(client, request.headers)
     wait = 0.0 if exempt else remote_access.lockout.retry_after(client)
     if wait > 0:
         raise HTTPException(status_code=429, detail="too many attempts", headers=retry_after_header(wait))

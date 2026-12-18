@@ -10,7 +10,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from src import config, password, remote_access, remote_bind
-from src.login_lockout import LoginLockout
+from src.login_lockout import FREE_ATTEMPTS, LoginLockout
 
 PHONE = ("203.0.113.7", 50000)
 THIS_PC = ("127.0.0.1", 50000)
@@ -129,6 +129,23 @@ def test_this_pc_is_never_asked_to_sign_in(gated: None) -> None:
     pc = _client(THIS_PC)
     assert pc.get("/api/remote").status_code == 200
     assert pc.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize("header", ["x-forwarded-for", "forwarded", "x-real-ip", "tailscale-funnel-request"])
+def test_a_proxied_request_from_loopback_is_not_this_pc(gated: None, header: str) -> None:
+    # A local proxy or tunnel connects from loopback too, so only the forwarding header tells its callers from this PC.
+    proxied = _client(THIS_PC)
+    for path in ("/api/summary", "/api/remote", "/health"):
+        assert proxied.get(path, headers={header: "203.0.113.7"}).status_code == 401, path
+
+
+def test_a_proxied_request_from_loopback_is_locked_out_like_any_remote_caller(gated: None, password_file: Path) -> None:
+    password.set_password(SECRET, password_file)
+    proxied = _client(THIS_PC)
+    headers = {"x-forwarded-for": "203.0.113.7"}
+    for _ in range(FREE_ATTEMPTS + 1):  # the first one past the free ones is answered, then the wait starts
+        assert proxied.post("/api/login", json={"password": "wrong"}, headers=headers).status_code == 401
+    assert proxied.post("/api/login", json={"password": "wrong"}, headers=headers).status_code == 429
 
 
 def test_login_is_refused_while_no_password_is_set(gated: None, password_file: Path) -> None:

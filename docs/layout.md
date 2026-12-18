@@ -22,6 +22,7 @@ github-copilot-usage/
 │   ├── installer_inplace.py   # vendored byte-for-byte; `setup.bat -Replace` (run from a fresh clone beside the install) and `-InPlace` (from the install): rename the install to a dated backup, put the fresh clone at its path, migrate from the backup
 │   ├── ports_scan.py          # vendored: who listens on a TCP port; a failed or partial scan is unknown, never free
 │   ├── remote_access.py       # this app's half of the remote-access rule: what the server resolved for Settings, the signed-in device sessions and the sign-in gate's decision
+│   ├── local_caller.py        # vendored: whether a request really comes from this PC, a loopback peer with no proxy or tunnel forwarding header
 │   ├── remote_bind.py         # vendored: where the app listens and over which certificate, from remote_access, the app password and the pair in webapp/certificates/
 │   ├── password.py            # vendored: the app password's salted hash, its check and its setter
 │   ├── security_routes.py     # vendored: GET/POST /api/security/password, the server half of Settings → Security

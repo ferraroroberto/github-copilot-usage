@@ -27,6 +27,8 @@ github-copilot-usage/
 │   ├── password.py            # vendored: the app password's salted hash, its check and its setter
 │   ├── security_routes.py     # vendored: GET/POST /api/security/password, the server half of Settings → Security
 │   ├── login_lockout.py       # vendored: the wait a device gets after repeated wrong passwords
+│   ├── safe_outbound.py       # vendored byte-for-byte; SSRF-safe fetch: public addresses only, every redirect hop re-checked, the address pinned
+│   ├── webhook_replay.py      # vendored byte-for-byte; ReplayGuard: refuses a webhook delivery id seen inside the freshness window or a stale signed timestamp
 │   ├── no_window.py           # vendored: the subprocess flag that keeps a Windows console window from opening
 │   ├── discovery.py           # finds Copilot's session-log folders per editor variant and OS
 │   ├── vscode_parser.py       # read-only, mtime-cached parser for VS Code chat session logs

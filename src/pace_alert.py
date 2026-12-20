@@ -200,6 +200,8 @@ async def send_telegram(text: str, transport: Optional[Any] = None) -> int:
     url = "https://api.telegram.org/bot" + _env(TOKEN_ENV) + "/sendMessage"
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_SECS, transport=transport) as client:
+            # security-exempt: the host is the literal api.telegram.org above; only the owner's bot token and chat id
+            # vary, no URL comes from a request or a page, and httpx does not follow redirects by default
             resp = await client.post(url, json={"chat_id": chat.chat_id, "text": text})
     except httpx.HTTPError as exc:
         # The exception text can carry the URL, and the URL carries the token.

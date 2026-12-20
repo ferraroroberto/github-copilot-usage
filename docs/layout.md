@@ -54,6 +54,7 @@ github-copilot-usage/
 │   ├── self_restart.py        # vendored byte-for-byte; the build readout's restart: `/api/restart` router and the detached runner of this repo's `tray.bat --restart`
 │   ├── self_update.py         # vendored byte-for-byte; the update half (inspect, pull) `self_restart.py` calls
 │   ├── shell_etag.py          # vendored byte-for-byte; the shell's weak ETag and the 200-or-304 answer for a conditional GET
+│   ├── security_headers.py    # response headers refusing framing, sniffing and the Referer, on every HTTP response
 │   ├── request_timing.py      # vendored byte-for-byte; the request-timing middleware the request-budget ratchet requires
 │   ├── pools.py               # the named thread pools by class of blocking work (snapshot rebuilds, schema reads, the app password check), each timed by the request-timing middleware
 │   ├── billing.py             # optional GitHub billing API client (needs a token; absent → visible reason)

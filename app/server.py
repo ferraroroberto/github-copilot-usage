@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from starlette.middleware import Middleware
 
 from app import build_info
 from app.version import VERSION
@@ -49,6 +50,7 @@ from src import (
 from src.health_routes import health_router
 from src.login_lockout import retry_after_header
 from src.request_timing import RequestTimingMiddleware
+from src.security_headers import SecurityHeadersMiddleware
 from src.security_routes import security_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.shell_etag import shell_response
@@ -63,7 +65,10 @@ STATIC_DIR = Path(__file__).resolve().parent / "webapp" / "static"
 # Hashed once at import: the app restarts on every code edit, so the stamp never goes stale.
 STATIC_VERSION = StaticVersion(STATIC_DIR)
 
-app = FastAPI(title="github-copilot-usage", version=VERSION, docs_url="/api/docs")
+app = FastAPI(
+    title="github-copilot-usage", version=VERSION, docs_url="/api/docs",
+    middleware=[Middleware(SecurityHeadersMiddleware)],
+)
 # A phone on a slow link pays for every byte of the shell, the module graph and the JSON.
 app.add_middleware(GZipMiddleware, minimum_size=500)
 # Added last so it is outermost: Server-Timing then covers the compression too.

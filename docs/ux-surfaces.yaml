@@ -137,6 +137,7 @@ surfaces:
       - on the Sessions tab only, the Filters & sort button beside it, with a count of the values that differ from the defaults
     does:
       - each button re-reads every figure, table and chart for that period
+      - a switch whose load outlasts half a second raises the toast "Loading data…" with the seconds elapsed, until the load lands or fails
       - the Filters & sort button opens the Sessions filters sheet
     states:
       - a focused date range (from a tapped bar) lights no button
@@ -265,12 +266,14 @@ surfaces:
     root: data-surface
     reach:
       - every save, refresh, cache clear and failed write
+      - a period switch still loading after half a second
     holds:
       - one line, in a neutral or error tone
     does:
-      - dismisses itself
+      - dismisses itself, except the loading toast, which counts the seconds and goes when the load lands or fails
     states:
       - drawn in the top layer, so it shows above an open dialog
+      - a newer period switch reuses the loading toast and restarts its count; a background poll never raises it
     why: each setting saves as it changes, so a toast is the only confirmation
 
   # ---- overview ----

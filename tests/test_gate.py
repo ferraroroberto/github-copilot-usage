@@ -34,7 +34,7 @@ def test_gate_runs_every_enabled_ratchet():
     names = _enabled_ratchets()
     assert "static_ratchet" in names
     for name in names:
-        stage = re.compile(r'^Invoke-Stage\s+"[^"]+"\s+\{\s*&\s*\$py\s+"scripts/%s\.py"\s*\}\s*$' % name, re.M)
+        stage = re.compile(r'^Invoke-Stage\s+"[^"]+"\s+\{\s*&\s*\$py\s+(?:-P\s+)?-m\s+fleet_ratchets\.%s\s*\}\s*$' % name, re.M)
         assert stage.search(gate), "%s has no gate stage" % name
 
 

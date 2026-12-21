@@ -11,7 +11,7 @@
 const DELAY_MS = 500;
 const TICK_MS = 1000;
 
-export function createLoadToast({ show, hide, delayMs = DELAY_MS, tickMs = TICK_MS, now = Date.now }) {
+export function createLoadToast({ show, hide, delayMs = DELAY_MS, tickMs = TICK_MS }) {
   let owner = 0;        // the load number whose landing or failure ends the toast; 0 when none runs
   let startedAt = 0;
   let delayTimer = 0;
@@ -34,7 +34,7 @@ export function createLoadToast({ show, hide, delayMs = DELAY_MS, tickMs = TICK_
       label = null;
       return;
     }
-    const elapsed = Math.floor((now() - startedAt) / 1000);
+    const elapsed = Math.floor((Date.now() - startedAt) / 1000);
     seconds.textContent = elapsed >= 1 ? ' ' + elapsed + ' s' : '';
   }
 
@@ -61,7 +61,7 @@ export function createLoadToast({ show, hide, delayMs = DELAY_MS, tickMs = TICK_
     // A load the user asked for has started.
     begin(seq) {
       owner = seq;
-      startedAt = now();
+      startedAt = Date.now();
       if (ours()) {
         paint();
         return;

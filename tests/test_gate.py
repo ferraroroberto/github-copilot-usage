@@ -10,7 +10,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import fleet_ratchets
 import pytest
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -84,7 +87,7 @@ def test_static_ratchet_without_npx_is_not_confirmed():
     env["PATH"] = ""
     env["PYTHONUTF8"] = "1"
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "static_ratchet.py")],
+        [sys.executable, str(_RATCHETS / "static_ratchet.py")],
         cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=60,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )

@@ -9,7 +9,7 @@ config.json.bak-*
 *.log
 # Launcher scratch (ephemeral images/logs written by the tray launcher)
 .launcher-tmp/
-# Generated from docs/ux-surfaces.yaml by scripts/ux_surface_map.py (never committed)
+# Generated from docs/ux-surfaces.yaml by fleet_ratchets.ux_surface_map (never committed)
 docs/ux-surface-map.md
 # UI proof pages (local only, never committed)
 .proof/

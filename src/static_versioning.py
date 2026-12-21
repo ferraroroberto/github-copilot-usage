@@ -162,6 +162,7 @@ class StaticVersion:
         return self.stamp_html((self._static_dir / "index.html").read_text(encoding="utf-8"))
 
 
+# static-mount-exempt: this repo's own static mount; moving it to static_mount.py is its own change
 class CachingStaticFiles(StaticFiles):
     """``StaticFiles`` with a per-suffix ``Cache-Control`` and stamped ES-module imports.
 

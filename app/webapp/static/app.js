@@ -17,7 +17,7 @@ import { initUsageLog } from './_vendored/usage-log/usage-log.js';
 import { bindFullscreen } from './_vendored/fullscreen/fullscreen.js';
 import { initNavTabs } from './_vendored/nav/nav-tabs.js';
 import { renderHeadStatus } from './_vendored/home-head/home-head.js';
-import { showToast as showFleetToast } from './_vendored/toast/toast.js';
+import { showToast as showFleetToast, hideToast as hideFleetToast } from './_vendored/toast/toast.js';
 import { createRowMenu } from './_vendored/row-menu/row-menu.js';
 import { startPoll } from './_vendored/poll/poll.js';
 import { esc } from './rows.js';
@@ -36,6 +36,7 @@ import { createModelColors, initModelSettings, summarizeModelSettings } from './
 import { createCharts } from './charts.js';
 import { initSections } from './sections.js';
 import { DEFAULT_PERIOD, DEFAULT_SORT, initFilters } from './filters.js';
+import { createLoadToast } from './load-toast.js';
 import { initSessionName } from './session-name.js';
 import { fetchTrend, initTimeline, render as renderTimeline } from './timeline.js';
 import { cacheLine, fmtNum, fmtTok, tokBreakdown, unknownTokensNote } from './tokens.js';
@@ -212,11 +213,13 @@ let drawnSeq = 0;
 let loadsInFlight = 0;
 let lastLoadedAt = 0;   // when a load last succeeded; 0 until the first one lands
 
-async function refresh() {
+// Only a period the user switched to announces itself; a poll or a refresh-menu load stays quiet.
+async function refresh({ announce = false } = {}) {
   const period = encodeURIComponent(state.period);
   const offset = state.trendOffset;
   const seq = ++loadSeq;
   loadsInFlight += 1;
+  if (announce) loadToast.begin(seq);
   try {
     const [summary, sessions, trend] = await Promise.all([
       jsonApi('/api/summary?period=' + period),
@@ -233,9 +236,11 @@ async function refresh() {
       lastLoadedAt = Date.now();
       paintFreshness(new Date());
       paintHeadStatus(false);
+      loadToast.drawn(seq);
     }
   } catch (exc) {
     if (seq > drawnSeq) paintHeadStatus(true);   // a failure of a superseded load says nothing new
+    loadToast.failed(seq);
     console.error(exc);
   } finally {
     loadsInFlight -= 1;
@@ -525,7 +530,7 @@ function setPeriod(period, { fromHistory = false } = {}) {
   state.trend = null;
   paintPeriod(period);
   if (!fromHistory) commitUrl(composeUrl(period, null, state.sessionModel), 'push');
-  refresh();
+  refresh({ announce: true });
 }
 
 ['period-seg', 'filters-period'].forEach((id) => $(id).addEventListener('click', (e) => {
@@ -547,13 +552,16 @@ document.querySelectorAll('[data-show-all]').forEach((btn) => btn.addEventListen
 // The toast element is a manual popover, so it paints in the top layer above an open modal
 // dialog. Each call re-stacks it on top: a popover shown before a dialog opened sits under it.
 // Where popovers are missing the vendored toast still shows by its own `hidden` state.
-function toast(message, kind) {
-  const el = showFleetToast(message, kind);
+function toast(message, kind, opts) {
+  const el = showFleetToast(message, kind, opts);
   try {
     if (el.matches(':popover-open')) el.hidePopover();
     el.showPopover();
   } catch { /* shown without the top layer */ }
+  return el;
 }
+
+const loadToast = createLoadToast({ show: toast, hide: () => hideFleetToast() });
 
 // Persist one setting. Resolves to the server's config, or null (and an error
 // toast) when the write failed, so the caller can put the control back.

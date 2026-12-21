@@ -11,7 +11,7 @@
                              .fleet.toml `[e2e]` (a backend, unit-test or prose
                              diff skips it; no verdict runs all of it), bracketed
                              by the runtime write probe
-                             (scripts/runtime_write_ratchet.py --snapshot before,
+                             (fleet_ratchets.runtime_write_ratchet --snapshot before,
                              --probe after): any untracked or ignored file the tests
                              left under a code folder fails. After a browser run,
                              the request budget on webkit
@@ -21,56 +21,56 @@
                              (exit 6), never a pass; exit 3 is a failure. A full
                              browser run writes per-test seconds to the JUnit XML
                              that .fleet.toml `[e2e] junit_xml` names
-      3. structure ratchet - scripts/structure_ratchet.py: file size, function
+      3. structure ratchet - fleet_ratchets.structure_ratchet: file size, function
                              length, flat directories, the src -> app layer
                              contract and the root layout against the baseline;
                              exit 3 ("not confirmed") is a failure, never a pass
                              (docs/layout.md)
-      4. instruction ratchet - scripts/instruction_ratchet.py: the prompt-audit lint
+      4. instruction ratchet - fleet_ratchets.instruction_ratchet: the prompt-audit lint
                              rules and size caps over CLAUDE.md / AGENTS.md /
                              skills against the baseline; exit 3 is a failure
-      5. doc refs ratchet    - scripts/doc_refs_ratchet.py: README.md / CLAUDE.md / docs
+      5. doc refs ratchet    - fleet_ratchets.doc_refs_ratchet: README.md / CLAUDE.md / docs
                              naming a path, module, link or port that does not exist,
                              against the baseline; exit 3 is a failure
-      6. dead code ratchet   - scripts/dead_code_ratchet.py: Python functions, classes and
+      6. dead code ratchet   - fleet_ratchets.dead_code_ratchet: Python functions, classes and
                              methods nothing refers to, against the baseline;
                              exit 3 is a failure
-      7. static ratchet      - scripts/static_ratchet.py: duplicated blocks (jscpd, needs
+      7. static ratchet      - fleet_ratchets.static_ratchet: duplicated blocks (jscpd, needs
                              Node), unused imports/variables and likely-bug/security
                              patterns (ruff) against the baseline; exit 3 is a failure
-      8. docs ratchet        - scripts/docs_ratchet.py: README.md size and the history
+      8. docs ratchet        - fleet_ratchets.docs_ratchet: README.md size and the history
                              markers (issue references, dated and changelog headings) in
                              README.md / docs against the baseline; exit 3 is a failure
-      9. comment ratchet     - scripts/comment_ratchet.py: issue references in product-code
+      9. comment ratchet     - fleet_ratchets.comment_ratchet: issue references in product-code
                              comments (Python, JS, CSS, PowerShell) against the baseline;
                              exit 3 is a failure
-     10. conventions ratchet - scripts/conventions_ratchet.py: the no-window,
+     10. conventions ratchet - fleet_ratchets.conventions_ratchet: the no-window,
                              logging-not-print and no-drive-path rules over the
                              tracked .py files against the baseline; exit 3 is a failure
-     11. runtime write ratchet - scripts/runtime_write_ratchet.py: a write target resolving
+     11. runtime write ratchet - fleet_ratchets.runtime_write_ratchet: a write target resolving
                              under a code folder against the baseline; a new unresolvable
                              target is exit 3, a failure
-     12. usage track ratchet - scripts/usage_track_ratchet.py: a web control with no constant
+     12. usage track ratchet - fleet_ratchets.usage_track_ratchet: a web control with no constant
                              tracking id, a <dialog> with no data-track-view, a built id or
                              an unwired usage log against the baseline; exit 3 is a failure
-     13. ux surface ratchet  - scripts/ux_surface_ratchet.py: a surface root with no
+     13. ux surface ratchet  - fleet_ratchets.ux_surface_ratchet: a surface root with no
                              data-surface id, an id with no entry in docs/ux-surfaces.yaml, an
                              entry no element carries, a duplicate id or a dangling link against
                              the baseline; also a map that does not render, and a change that
                              commits the generated page; exit 3 is a failure
-     14. request budget ratchet - scripts/request_budget_ratchet.py: a fixed-rate browser poll,
+     14. request budget ratchet - fleet_ratchets.request_budget_ratchet: a fixed-rate browser poll,
                              a poll under 2 s, an undeclared fast or subprocess-spawning
                              server loop, a use of the default thread pool or a web app without
                              the request-timing middleware against the baseline; exit 3 is a
                              failure
-     15. install standard ratchet - scripts/install_standard_ratchet.py: an installer module
+     15. install standard ratchet - fleet_ratchets.install_standard_ratchet: an installer module
                              missing, undeclared or behind the scaffold's, an
                              [install.migrate] that does not parse, or docs/install.md
                              without its Install, Update or Migrate section, against the
                              baseline; exit 3 is a failure
-     16. glossary ratchet      - scripts/glossary_ratchet.py: a word the glossaries list
+     16. glossary ratchet      - fleet_ratchets.glossary_ratchet: a word the glossaries list
                              under _Avoid_ against the baseline; exit 3 is a failure
-     17. personal data ratchet - scripts/personal_data_ratchet.py: a local user path, an
+     17. personal data ratchet - fleet_ratchets.personal_data_ratchet: a local user path, an
                              email address, the owner's handle or a word from the
                              machine-local term list in a tracked file, against the
                              baseline; no term list to read is exit 3, a failure
@@ -141,7 +141,7 @@ Invoke-Stage "byte-compile"      { & $py -m compileall -q app src tests }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
-Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
+Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
 Invoke-Stage "pytest (unit)"     { & $py -m pytest -q --ignore=tests/e2e }
 
 # e2e-routing:begin
@@ -188,25 +188,25 @@ if ($tier -eq "skip") {
     }
 }
 # e2e-routing:end
-Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
-Invoke-Stage "structure ratchet" { & $py "scripts/structure_ratchet.py" }
-Invoke-Stage "instruction ratchet" { & $py "scripts/instruction_ratchet.py" }
-Invoke-Stage "doc refs ratchet" { & $py "scripts/doc_refs_ratchet.py" }
-Invoke-Stage "dead code ratchet" { & $py "scripts/dead_code_ratchet.py" }
-Invoke-Stage "static ratchet" { & $py "scripts/static_ratchet.py" }
-Invoke-Stage "docs ratchet" { & $py "scripts/docs_ratchet.py" }
-Invoke-Stage "comment ratchet" { & $py "scripts/comment_ratchet.py" }
-Invoke-Stage "conventions ratchet" { & $py "scripts/conventions_ratchet.py" }
-Invoke-Stage "runtime write ratchet" { & $py "scripts/runtime_write_ratchet.py" }
-Invoke-Stage "usage track ratchet" { & $py "scripts/usage_track_ratchet.py" }
-Invoke-Stage "ux surface ratchet" { & $py "scripts/ux_surface_ratchet.py" }
+Invoke-Stage "runtime write probe" { & $py -m fleet_ratchets.runtime_write_ratchet --probe $runtimeSnapshot }
+Invoke-Stage "structure ratchet" { & $py -m fleet_ratchets.structure_ratchet }
+Invoke-Stage "instruction ratchet" { & $py -m fleet_ratchets.instruction_ratchet }
+Invoke-Stage "doc refs ratchet" { & $py -m fleet_ratchets.doc_refs_ratchet }
+Invoke-Stage "dead code ratchet" { & $py -m fleet_ratchets.dead_code_ratchet }
+Invoke-Stage "static ratchet" { & $py -m fleet_ratchets.static_ratchet }
+Invoke-Stage "docs ratchet" { & $py -m fleet_ratchets.docs_ratchet }
+Invoke-Stage "comment ratchet" { & $py -m fleet_ratchets.comment_ratchet }
+Invoke-Stage "conventions ratchet" { & $py -m fleet_ratchets.conventions_ratchet }
+Invoke-Stage "runtime write ratchet" { & $py -m fleet_ratchets.runtime_write_ratchet }
+Invoke-Stage "usage track ratchet" { & $py -m fleet_ratchets.usage_track_ratchet }
+Invoke-Stage "ux surface ratchet" { & $py -m fleet_ratchets.ux_surface_ratchet }
 # Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
-Invoke-Stage "design lint ratchet" { & $py "scripts/design_lint_ratchet.py" }
-Invoke-Stage "request budget ratchet" { & $py "scripts/request_budget_ratchet.py" }
-Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
-Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
-Invoke-Stage "personal data ratchet" { & $py "scripts/personal_data_ratchet.py" }
-Invoke-Stage "security ratchet" { & $py "scripts/security_ratchet.py" }
+Invoke-Stage "design lint ratchet" { & $py -m fleet_ratchets.design_lint_ratchet }
+Invoke-Stage "request budget ratchet" { & $py -m fleet_ratchets.request_budget_ratchet }
+Invoke-Stage "install standard ratchet" { & $py -m fleet_ratchets.install_standard_ratchet }
+Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
+Invoke-Stage "personal data ratchet" { & $py -m fleet_ratchets.personal_data_ratchet }
+Invoke-Stage "security ratchet" { & $py -m fleet_ratchets.security_ratchet }
 
 Write-Host ""
 Write-Host "[PASS] all checks green - safe to ship." -ForegroundColor Green

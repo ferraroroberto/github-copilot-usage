@@ -72,19 +72,11 @@ github-copilot-usage/
 │   ├── verify-before-ship.ps1 # the local gate; stage list and order are CLAUDE.md's "Verification gate" section, kept in sync with this script's own header comment
 │   ├── structure_ratchet.py, structure_layout.py, structure_band.py        # vendored byte-for-byte; see "Structure ratchet" below
 │   ├── instruction_ratchet.py, instruction_frontmatter.py, instruction_repeats.py # vendored byte-for-byte; holds the instruction files to the prompt-audit rules
-│   ├── doc_refs_ratchet.py    # vendored byte-for-byte; fails on dangling doc references
-│   ├── dead_code_ratchet.py   # vendored byte-for-byte; fails on new unreferenced definitions
-│   ├── static_ratchet.py      # vendored byte-for-byte; fails on new duplicates, unused names and bug patterns
-│   ├── docs_ratchet.py        # vendored byte-for-byte; fails on a growing README or new history markers in the docs
-│   ├── comment_ratchet.py     # vendored byte-for-byte; fails on new issue references in code comments
 │   ├── conventions_ratchet.py, conventions_readers.py, conventions_state.py # vendored byte-for-byte; fails on new spawns without creationflags, library prints, drive paths and a bare StaticFiles
 │   ├── runtime_write_ratchet.py, runtime_write_resolve.py   # vendored byte-for-byte; fails on a write target resolving under a code folder instead of the runtime-data root
 │   ├── usage_track_ratchet.py, usage_track_scan.py          # vendored byte-for-byte; fails on a web control with no tracking id or an unwired usage log
 │   ├── ux_surface_ratchet.py, ux_surface_map.py             # vendored byte-for-byte; fails a surface with no `data-surface` id and renders the map
-│   ├── design_lint_ratchet.py                               # vendored byte-for-byte; fails a new design contract finding or an in-app vendored edit
 │   ├── request_budget_ratchet.py, request_budget_scan.py    # vendored byte-for-byte; fails on new fixed-rate polls, short sleeps, undeclared server loops, default-pool use and a missing timing middleware
-│   ├── install_standard_ratchet.py                          # vendored byte-for-byte; fails on a stale installer module, a migration table that does not parse or a playbook section gone
-│   ├── personal_data_ratchet.py                             # vendored byte-for-byte; fails on a local path, email, handle or listed personal word in a tracked file
 │   ├── box_lock_gate.ps1      # vendored byte-for-byte; the shared load lock the gate enters before running any stage
 │   ├── classify_e2e.py        # vendored byte-for-byte; maps a diff to an e2e tier from `.fleet.toml` `[e2e]` rules
 │   ├── gen_icons.py           # regenerates the PWA icon family under app/webapp/static/
@@ -106,7 +98,7 @@ Root files: `setup.bat` (runs the vendored `src/installer.py`: venv, requirement
 
 ## Structure ratchet
 
-`scripts/structure_ratchet.py` fails the gate when a file passes 1,000 lines, a function 100 lines, a directory 40 modules, when `src/` imports `app/`, or when a root folder falls outside the declared shape. It needs Python 3.11+ (`tomllib`); the app itself still runs on 3.9+. Existing offenders are recorded in `.structure-ratchet-baseline.json` at their size and may not grow; the baseline is currently empty. Exit 3 means "not confirmed" and fails the gate like exit 1.
+`fleet_ratchets.structure_ratchet` fails the gate when a file passes 1,000 lines, a function 100 lines, a directory 40 modules, when `src/` imports `app/`, or when a root folder falls outside the declared shape. It needs Python 3.11+ (`tomllib`); the app itself still runs on 3.9+. Existing offenders are recorded in `.structure-ratchet-baseline.json` at their size and may not grow; the baseline is currently empty. Exit 3 means "not confirmed" and fails the gate like exit 1.
 
 ## Declared exceptions
 

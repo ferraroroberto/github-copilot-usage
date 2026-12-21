@@ -10,7 +10,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import fleet_ratchets
 import pytest
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,7 +34,7 @@ def test_gate_runs_every_enabled_ratchet():
     names = _enabled_ratchets()
     assert "static_ratchet" in names
     for name in names:
-        stage = re.compile(r'^Invoke-Stage\s+"[^"]+"\s+\{\s*&\s*\$py\s+"scripts/%s\.py"\s*\}\s*$' % name, re.M)
+        stage = re.compile(r'^Invoke-Stage\s+"[^"]+"\s+\{\s*&\s*\$py\s+(?:-P\s+)?-m\s+fleet_ratchets\.%s\s*\}\s*$' % name, re.M)
         assert stage.search(gate), "%s has no gate stage" % name
 
 
@@ -84,7 +87,7 @@ def test_static_ratchet_without_npx_is_not_confirmed():
     env["PATH"] = ""
     env["PYTHONUTF8"] = "1"
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "static_ratchet.py")],
+        [sys.executable, str(_RATCHETS / "static_ratchet.py")],
         cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=60,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )

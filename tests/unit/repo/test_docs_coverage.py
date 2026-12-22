@@ -9,7 +9,7 @@ from pathlib import Path
 
 from src.usage_log import usage_router
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_every_src_module_is_in_the_layout_tree() -> None:

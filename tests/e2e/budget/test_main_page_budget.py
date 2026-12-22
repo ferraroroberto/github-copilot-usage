@@ -22,7 +22,7 @@ from tests.e2e.budget._request_budget import (  # noqa: E402
     measure_request_budget,
     visible_budget,
 )
-from tests.e2e.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the shared synthetic-records server fixture)
+from tests.e2e.dashboard.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the shared synthetic-records server fixture)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

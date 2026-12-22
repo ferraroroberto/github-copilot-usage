@@ -11,7 +11,7 @@ from starlette.testclient import TestClient
 from app.server import app
 from src.self_restart import TRAY_RESTART
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_the_app_declares_the_tray_recipe_as_its_only_target():

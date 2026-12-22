@@ -27,7 +27,7 @@ from src import (
     vscode_parser,
 )
 from src.discovery import StorageRoot
-from tests.test_cli_parser import (
+from tests.unit.sources.test_cli_parser import (
     _ROWS,
     _TURNS,
     SID,
@@ -38,7 +38,7 @@ from tests.test_cli_parser import (
     _shutdown,
     _write_events,
 )
-from tests.test_copied_log import _log
+from tests.unit.sources.test_copied_log import _log
 
 
 def _restart(monkeypatch: pytest.MonkeyPatch) -> read_model.ReadModel:

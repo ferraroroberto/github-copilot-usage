@@ -17,7 +17,7 @@ pytest.importorskip("playwright.sync_api", reason="playwright is not installed")
 from playwright.sync_api import expect  # noqa: E402
 
 from tests.e2e._surface import surface  # noqa: E402
-from tests.e2e.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the server fixture, synthetic records)
+from tests.e2e.dashboard.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the server fixture, synthetic records)
 
 # The copy event says what the browser took: nothing at all when the selection could not be focused.
 _NO_CLIPBOARD_API = """() => {

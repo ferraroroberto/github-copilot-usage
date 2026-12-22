@@ -9,7 +9,7 @@ from typing import List, Optional
 
 from src import aggregate, cli_parser, config, discovery, vscode_parser
 from src.discovery import StorageRoot
-from tests.test_aggregate import _rec
+from tests.unit.analysis.test_aggregate import _rec
 
 TS_MS = 1_783_793_828_699
 

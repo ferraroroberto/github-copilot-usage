@@ -37,4 +37,4 @@ A new reader calls `derive` (through `get_daily_credits`) and does not look at t
 
 ## Tests
 
-`tests/test_billing_state.py` is the table (one row per reachable observation) plus the proofs that an impossible observation and an illegal status are refused. `tests/test_billing.py` runs `get_daily_credits` over stubbed calls with an injected clock: all-403, all-network-error, mixed success and failure, the 404 hold and the midnight rollover.
+`tests/unit/billing/test_billing_state.py` is the table (one row per reachable observation) plus the proofs that an impossible observation and an illegal status are refused. `tests/unit/billing/test_billing.py` runs `get_daily_credits` over stubbed calls with an injected clock: all-403, all-network-error, mixed success and failure, the 404 hold and the midnight rollover.

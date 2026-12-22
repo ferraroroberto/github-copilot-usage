@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("playwright.sync_api", reason="playwright is not installed")
 
-from tests.e2e.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the shared synthetic-records server fixture)
+from tests.e2e.dashboard.test_dashboard_controls_ui import base_url  # noqa: E402,F401  (the shared synthetic-records server fixture)
 
 SHOW = "document.dispatchEvent(new Event('visibilitychange'))"
 SKEW_JS = """

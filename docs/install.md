@@ -2,7 +2,7 @@
 
 github-copilot-usage installs, updates and migrates the way any app in the toolbox does: clone it and run one `setup.bat`. An update is a pull plus a restart. A migration, onto a fresh clone on the same PC or on another one, is one `setup.bat` call. None of them ever resets or overwrites what a PC has configured.
 
-The code is identical on every machine; only machine-local state differs: `config.json`, `.env`, a small data folder outside the repo, and the switches under **Settings → Available features**. Everything the app reads, writes or connects to is listed here, and `tests/test_setup_doc.py` fails when a config key, an `.env.example` key or a data file named in the code is missing from this page.
+The code is identical on every machine; only machine-local state differs: `config.json`, `.env`, a small data folder outside the repo, and the switches under **Settings → Available features**. Everything the app reads, writes or connects to is listed here, and `tests/unit/repo/test_setup_doc.py` fails when a config key, an `.env.example` key or a data file named in the code is missing from this page.
 
 ## Install
 

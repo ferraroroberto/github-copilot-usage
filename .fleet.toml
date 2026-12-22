@@ -256,6 +256,16 @@ path = "src/static_versioning.py"
 tier = "full"
 path = "src/shell_etag.py"
 
+[[e2e.rule]]
+tier       = "none"
+prefix     = "tests/unit/"
+extensions = ["py"]
+
+[[e2e.rule]]
+tier       = "none"
+prefix     = "tests/api/"
+extensions = ["py"]
+
 [[e2e.rule]]              # unit test modules; conftest.py and e2e/ stay unmatched, so they run the suite
 tier       = "none"
 prefix     = "tests/test_"

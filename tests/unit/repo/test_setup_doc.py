@@ -13,7 +13,7 @@ from pathlib import Path
 
 from src import config
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 DOC = (ROOT / "docs" / "install.md").read_text(encoding="utf-8")
 
 

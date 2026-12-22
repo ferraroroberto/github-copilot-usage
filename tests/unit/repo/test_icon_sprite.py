@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-INDEX = Path(__file__).resolve().parents[1] / "app" / "webapp" / "static" / "index.html"
+INDEX = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "index.html"
 
 
 def test_every_icon_the_page_references_has_a_symbol() -> None:

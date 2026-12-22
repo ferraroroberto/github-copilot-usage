@@ -19,7 +19,7 @@ from typing import Dict, List, Optional
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 GATE = ROOT / "scripts" / "verify-before-ship.ps1"
 BOX_LOCK = ROOT / "scripts" / "box_lock_gate.ps1"
 POWERSHELL = shutil.which("powershell")

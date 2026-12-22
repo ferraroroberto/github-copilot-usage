@@ -12,17 +12,11 @@ extra_roots = []
 # [vendored] -- components copied byte-for-byte from project-scaffolding, with the
 # scaffold commit each came from. Re-vendor from there, never edit the copy.
 [vendored]
-webhook_replay = { src = "src/webhook_replay.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "src/webhook_replay.py" }
-safe_outbound = { src = "src/safe_outbound.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "src/safe_outbound.py" }
 security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "docs/security-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/design-lint-ratchet.md", sha = "0dc5decb43d52217b60e229af04dba65bb521e6b", dest = "docs/design-lint-ratchet.md" }
 geometry = { src = "tests/e2e/_geometry.py", sha = "3af2ddd093e691c69e931df6c9414ca5471161cc", dest = "tests/e2e/_geometry.py" }
-schema_routes = { src = "src/schema_routes.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "src/schema_routes.py" }
 data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/static/_vendored/data-structure" }
 usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "6c8ae06472edc4c7448a767656060cd2b79cefe9", dest = "app/webapp/static/_vendored/usage-log" }
-usage_log = { src = "src/usage_log.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/usage_log.py" }
-runtime_data = { src = "src/runtime_data.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/runtime_data.py" }
-shell_etag = { src = "src/shell_etag.py", sha = "a94dbf39864c4dd19bcd07a516a04466010a9b8c", dest = "src/shell_etag.py" }
 installer = { src = "src/installer.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/installer.py" }
 installer_migrate = { src = "src/installer_migrate.py", sha = "5657233088ce6edb07ba4f2e13440f7b40092a03", dest = "src/installer_migrate.py" }
 installer_declaration = { src = "src/installer_declaration.py", sha = "48169b83d116d89d467338b6a70e048f0fe01ea9", dest = "src/installer_declaration.py" }
@@ -55,16 +49,9 @@ row-menu = { src = "app/webapp/static/_vendored/row-menu", sha = "a592025570c170
 fullscreen = { src = "app/webapp/static/_vendored/fullscreen", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/fullscreen" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
-request_timing = { src = "src/request_timing.py", sha = "2e2a4cca9d3180980db6f8cd7f03a6f12737b7db", dest = "src/request_timing.py" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
-remote_bind = { src = "src/remote_bind.py", sha = "96727f46aa6fa96f9aa40d8789be2436ee211286", dest = "src/remote_bind.py" }
-local_caller = { src = "src/local_caller.py", sha = "96727f46aa6fa96f9aa40d8789be2436ee211286", dest = "src/local_caller.py" }
-no_window = { src = "src/no_window.py", sha = "ade32f799c9102daf72535b4899ab2843f65910b", dest = "src/no_window.py" }
-password = { src = "src/password.py", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "src/password.py" }
-login_lockout = { src = "src/login_lockout.py", sha = "849acbe6f263a59799079863d6d5d6d1f4b78ba1", dest = "src/login_lockout.py" }
 sign-in = { src = "app/webapp/static/_vendored/sign-in", sha = "849acbe6f263a59799079863d6d5d6d1f4b78ba1", dest = "app/webapp/static/_vendored/sign-in" }
 security-settings = { src = "app/webapp/static/_vendored/security-settings", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "app/webapp/static/_vendored/security-settings" }
-security_routes = { src = "src/security_routes.py", sha = "954dd62088a59fb13ba2ac758daea68bd8b05fe6", dest = "src/security_routes.py" }
 
 # [structure_ratchet] -- baseline-and-ratchet layout stage. scripts/verify-before-ship.ps1
 # runs fleet_ratchets.structure_ratchet, which fails when a new file passes 1,000 lines, a
@@ -72,12 +59,6 @@ security_routes = { src = "src/security_routes.py", sha = "954dd62088a59fb13ba2a
 # past its size in .structure-ratchet-baseline.json, when src/ imports app/, and when the
 # root folders do not match `shape` plus `extra_roots`. Offenders are baselined at today's
 # size, never excluded. Exit 3 (git unusable, an unparseable file) fails the gate.
-self_restart = { src = "src/self_restart.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/self_restart.py" }
-self_update = { src = "src/self_update.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/self_update.py" }
-build_info = { src = "src/build_info.py", sha = "1c1007fcd0b65b54342779250cb66975d57482e8", dest = "src/build_info.py" }
-health_routes = { src = "src/health_routes.py", sha = "96727f46aa6fa96f9aa40d8789be2436ee211286", dest = "src/health_routes.py" }
-restart_check = { src = "src/restart_check.py", sha = "f8c2f66eae7a69f3c834386579702ed5b747d7af", dest = "src/restart_check.py" }
-ps_script = { src = "src/ps_script.py", sha = "2d786d295c9b8d545aaf35703889638096f251ad", dest = "src/ps_script.py" }
 surface_capture = { src = "tests/e2e/_surface.py", sha = "c52594aa8229d12e99c71e7553bb392eae65ec15", dest = "tests/e2e/_surface.py" }
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 comment_ratchet_doc = { src = "docs/comment-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/comment-ratchet.md" }
@@ -461,3 +442,12 @@ remote     = "origin"
 base       = "main"
 requirements = "requirements-dev.txt"
 gate       = ["{python}", "-m", "fleet_ratchets.run_ratchets"]
+
+# Bumps the fleet-helpers pin; project-scaffolding's docs/helpers-package.md.
+[helpers_update]
+enabled    = true
+auto_merge = false
+forge      = "github"
+remote     = "origin"
+base       = "main"
+gate       = ["{python}", "-m", "pytest", "-q", "tests", "--ignore=tests/e2e"]

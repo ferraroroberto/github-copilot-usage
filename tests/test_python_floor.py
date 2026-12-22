@@ -91,8 +91,8 @@ def test_scan_flags_what_it_claims(tmp_path: Path) -> None:
     assert {message.split(" ")[0] for _, message in _problems(bad)} == {"datetime.UTC", "zip(strict=)", "X"}
 
 
-def test_vendored_usage_log_is_the_only_exempt_module() -> None:
-    assert _vendored_python() >= {"src/usage_log.py"}
+def test_the_vendored_installer_is_exempt() -> None:
+    assert _vendored_python() >= {"src/installer.py"}
 
 
 def test_server_starts_without_the_usage_log(monkeypatch: pytest.MonkeyPatch) -> None:

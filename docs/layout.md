@@ -8,7 +8,6 @@ github-copilot-usage/
 │   ├── listeners.py           # the one socket served: the bind src/remote_bind.py resolves (HTTPS on every interface once remote access is on and a password is set, else loopback over HTTP), on one event loop
 │   ├── tray.py                # optional Windows tray icon (pystray) that owns the listeners
 │   ├── health_check_run.py    # the health check's child process: the real API in process over the copy, discovery replaced by a replay, billing off, outbound sockets blocked
-│   ├── build_info.py          # short commit + process start time for the footer
 │   ├── version.py             # single source of the version reported by /health
 │   └── webapp/
 │       └── static/            # the vanilla-JS SPA: index.html (the four tab panes under one page header), app.js, rows.js (the one list-row renderer: sessions, insights, requests and the drill-down all draw the vendored action-row through it), requests.js (the request explorer view), request-list.js (the session sheet's request rows and their inline detail), sessions.js (the Sessions list: its rows, empty state and model filter), filters.js (the Sessions "Filters & sort" sheet), load-toast.js (the "Loading data" toast with its elapsed seconds that a period switch raises while its load runs), url-state.js (the page's address as the record of what is on show, so Back/Forward move between views), insights.js (the insights card, session diagnostics and the context drill-down), features.js (Settings → Available features: the switches and what hides while a block is off), access-row.js (the shared switch row: switch, hint and footnote from one endpoint), security.js (Settings → Security: the group's markup, the vendored Password row bound to it and the Remote access row), remote.js (the Remote access row in that group), sign-in-gate.js (opens the vendored sign-in sheet on a 401 and repeats the call), data-structure.js (Settings → Data structure: the group's markup, the vendored viewer bound to it and its copy fallback), billing.js (the official billing card and its 60 s re-ask interval), health-check.js (Settings → Data sources: the read-model health check row and its result sentence), models.js (model colours by provider family and the Settings sheet that merges models and overrides a colour), charts.js (the four trend charts: credits per model, tokens in/out, tokens per credit, cache read/write), timeline.js (trend windows, the focused date range and the coverage note), tokens.js (token figures as printed: a count the source did not record is a dash, never 0), sections.js (collapsible cards), session-name.js (the rename row of the session sheet), styles.css, PWA manifest + icons, vendored Chart.js
@@ -22,14 +21,6 @@ github-copilot-usage/
 │   ├── installer_inplace.py   # vendored byte-for-byte; `setup.bat -Replace` (run from a fresh clone beside the install) and `-InPlace` (from the install): rename the install to a dated backup, put the fresh clone at its path, migrate from the backup
 │   ├── ports_scan.py          # vendored: who listens on a TCP port; a failed or partial scan is unknown, never free
 │   ├── remote_access.py       # this app's half of the remote-access rule: what the server resolved for Settings, the signed-in device sessions and the sign-in gate's decision
-│   ├── local_caller.py        # vendored: whether a request really comes from this PC, a loopback peer with no proxy or tunnel forwarding header
-│   ├── remote_bind.py         # vendored: where the app listens and over which certificate, from remote_access, the app password and the pair in webapp/certificates/
-│   ├── password.py            # vendored: the app password's salted hash, its check and its setter
-│   ├── security_routes.py     # vendored: GET/POST /api/security/password, the server half of Settings → Security
-│   ├── login_lockout.py       # vendored: the wait a device gets after repeated wrong passwords
-│   ├── safe_outbound.py       # vendored byte-for-byte; SSRF-safe fetch: public addresses only, every redirect hop re-checked, the address pinned
-│   ├── webhook_replay.py      # vendored byte-for-byte; ReplayGuard: refuses a webhook delivery id seen inside the freshness window or a stale signed timestamp
-│   ├── no_window.py           # vendored: the subprocess flag that keeps a Windows console window from opening
 │   ├── discovery.py           # finds Copilot's session-log folders per editor variant and OS
 │   ├── vscode_parser.py       # read-only, mtime-cached parser for VS Code chat session logs
 │   ├── cli_parser.py          # read-only, mtime-cached parser for Copilot CLI session logs
@@ -47,23 +38,12 @@ github-copilot-usage/
 │   ├── session_diagnostics.py # per-session heuristic flags: large prompt, growing prompt, high non-user share
 │   ├── insights.py            # deterministic local insights with a stable type, severity and linkable evidence
 │   ├── static_versioning.py   # content-hash cache busting: the ?v= stamp, CachingStaticFiles and the stamped index.html
-│   ├── build_info.py          # vendored byte-for-byte; the git sha of the checkout, which restart_check reads
-│   ├── health_routes.py       # vendored byte-for-byte; `GET /healthz` and `GET /api/version` as one router, identity passed from app/build_info.py
-│   ├── ps_script.py           # vendored byte-for-byte; starts a PowerShell script under any execution policy without overriding it; `tray.bat` starts the tray helper through it
-│   ├── restart_check.py       # vendored byte-for-byte; `python -m src.restart_check restart --port <port>`: runs this repo's `tray.bat --restart` by absolute path and exits non-zero unless a different process serves `HEAD`
-│   ├── self_restart.py        # vendored byte-for-byte; the build readout's restart: `/api/restart` router and the detached runner of this repo's `tray.bat --restart`
-│   ├── self_update.py         # vendored byte-for-byte; the update half (inspect, pull) `self_restart.py` calls
-│   ├── shell_etag.py          # vendored byte-for-byte; the shell's weak ETag and the 200-or-304 answer for a conditional GET
 │   ├── security_headers.py    # response headers refusing framing, sniffing and the Referer, on every HTTP response
-│   ├── request_timing.py      # vendored byte-for-byte; the request-timing middleware the request-budget ratchet requires
 │   ├── pools.py               # the named thread pools by class of blocking work (snapshot rebuilds, schema reads, the app password check), each timed by the request-timing middleware
 │   ├── billing.py             # optional GitHub billing API client (needs a token; absent → visible reason)
 │   ├── billing_state.py       # the billing card's declared state and its one derive function (docs/billing-state.md)
 │   ├── pace_alert.py          # optional Telegram message once per cycle when the projection reaches the allowance
 │   ├── data_structure.py      # which of the app's own databases Settings → Data structure shows, each path resolved as its writer resolves it
-│   ├── schema_routes.py       # vendored byte-for-byte; reads a SQLite file's tables and links read-only, creating nothing beside it and sending no row
-│   ├── usage_log.py           # vendored byte-for-byte; the local view/tap log: `/api/usage/*` router, SQLite store and foreground-time rollup
-│   ├── runtime_data.py        # vendored byte-for-byte; the runtime-data root and its `FLEET_DATA_ROOT` / `<APP>_DATA_DIR` overrides
 │   └── usage_store.py         # the usage database path, resolved through `runtime_data`; creates nothing
 │
 ├── tests/                     # pytest suite, fixtures only — no real logs or credentials; test_python_floor.py holds the 3.9 promise; e2e/ drives the dashboard in a phone-sized browser when Playwright is installed, through one shared Chromium context and a keep-alive test server so a run leaves few TIME_WAIT sockets, and names a drained port pool as its own failure (conftest.py); e2e/budget/ runs the vendored runtime request check on the main page, a visible and a hidden minute on a fake clock against `[request_budget] visible_requests_per_minute` in `.fleet.toml`; e2e/conftest.py keeps this machine's config, .env, logs and remote-access setting out of every browser module; e2e/_geometry.py is vendored byte-for-byte and measures hit targets, overlap and page overflow where test_dashboard_controls_ui.py calls it on every tab; e2e/_surface.py is vendored byte-for-byte and captures a sheet, menu or toast for the design review where a test calls `surface(page, "<surface id>")`

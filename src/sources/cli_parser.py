@@ -39,9 +39,9 @@ from datetime import datetime, timezone, tzinfo
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-from src import cli_session_store
-from src.cli_session_store import StoreSnapshot
-from src.vscode_parser import RequestRecord, _MtimeCache, optional_int
+from src.sources import cli_session_store
+from src.sources.cli_session_store import StoreSnapshot
+from src.sources.vscode_parser import RequestRecord, _MtimeCache, optional_int
 
 _log = logging.getLogger(__name__)
 

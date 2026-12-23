@@ -21,7 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-from src import model_labels
+from src.analysis import model_labels
 
 _log = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ DEFAULTS: Dict[str, Any] = {
     # src/features.py names the blocks.
     "features": {},
     # Models to merge: {"<normalised name>": "<normalised name it merges into>"}. Exact names
-    # only; src/model_labels.py says what normalising removes.
+    # only; src/analysis/model_labels.py says what normalising removes.
     "model_aliases": {},
     # Chart colour per model: {"<normalised name>": {"family": "openai", "opacity": 0.6}}.
     # Either field may be left out: the family defaults to the model's provider, the opacity to

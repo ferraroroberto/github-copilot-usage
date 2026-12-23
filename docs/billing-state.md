@@ -1,6 +1,6 @@
 # Billing card state
 
-The optional "Official GitHub billing" card has five modes. They used to be inferred from an env var, a module-level cache and an empty list, which let a failed probe read as "no spend". The modes are now declared in `src/billing_state.py` (entry `billing` in `.fleet.toml` `[[state_machines]]`) and everything reads them from there.
+The optional "Official GitHub billing" card has five modes. They used to be inferred from an env var, a module-level cache and an empty list, which let a failed probe read as "no spend". The modes are now declared in `src/billing/billing_state.py` (entry `billing` in `.fleet.toml` `[[state_machines]]`) and everything reads them from there.
 
 ## States
 

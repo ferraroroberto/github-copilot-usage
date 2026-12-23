@@ -14,8 +14,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Dict, List
 
-from src import aggregate, context_drilldown, prompt_composition
-from src.vscode_parser import RequestRecord
+from src.analysis import aggregate, context_drilldown, prompt_composition
+from src.sources.vscode_parser import RequestRecord
 
 TYPES = (
     "top_contributor", "period_change", "budget_risk", "prompt_composition",

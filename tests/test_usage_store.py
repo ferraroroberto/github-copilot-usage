@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from src import runtime_data, usage_store
+from src import runtime_data
+from src.store import usage_store
 
 
 @pytest.fixture(autouse=True)

@@ -22,17 +22,12 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from src import (
-    cli_parser,
-    config,
-    discovery,
-    prompt_composition,
-    read_model,
-    session_diagnostics,
-    vscode_parser,
-)
-from src.model_labels import ModelLabels
-from src.vscode_parser import RequestRecord
+from src import config
+from src.analysis import prompt_composition, session_diagnostics
+from src.analysis.model_labels import ModelLabels
+from src.sources import cli_parser, discovery, vscode_parser
+from src.sources.vscode_parser import RequestRecord
+from src.store import read_model
 
 _log = logging.getLogger(__name__)
 

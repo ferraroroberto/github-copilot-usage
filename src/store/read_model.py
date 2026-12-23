@@ -39,8 +39,8 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple, Ty
 
 from src import config
 from src.runtime_data import runtime_db_path
-from src.usage_store import APP
-from src.vscode_parser import RequestRecord
+from src.sources.vscode_parser import RequestRecord
+from src.store.usage_store import APP
 
 _log = logging.getLogger(__name__)
 

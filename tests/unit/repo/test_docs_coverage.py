@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_every_src_module_is_in_the_layout_tree() -> None:
     layout = (ROOT / "docs" / "layout.md").read_text(encoding="utf-8")
-    missing = [p.name for p in sorted((ROOT / "src").glob("*.py")) if p.name != "__init__.py" and p.name not in layout]
+    missing = [p.name for p in sorted((ROOT / "src").rglob("*.py")) if p.name != "__init__.py" and p.name not in layout]
     assert not missing, "src modules missing from docs/layout.md: %s" % missing
 
 

@@ -12,8 +12,8 @@ import statistics
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
-from src import prompt_composition
-from src.vscode_parser import RequestRecord
+from src.analysis import prompt_composition
+from src.sources.vscode_parser import RequestRecord
 
 # A prompt is "large" at the larger of an absolute floor (a small prompt is never large
 # however much it grew) and a multiple of the session's own median prompt, so a session that

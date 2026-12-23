@@ -36,7 +36,7 @@ _PRIVATE_RANGES = tuple(ipaddress.ip_network(net) for net in ("10.0.0.0/8", "172
 
 # A wedged tailscaled must not hold the start back for long; a healthy issue or renewal finishes in seconds.
 _CERT_SCRIPT_TIMEOUT_S = 90
-_CERT_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "gen_tailscale_cert.py"
+_CERT_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "gen_tailscale_cert.py"
 
 lockout = LoginLockout()
 

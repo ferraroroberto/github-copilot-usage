@@ -158,7 +158,7 @@ baseline = ".ratchets/comment.json"
 # .conventions-ratchet-baseline.json. Rules on: `no-window` (the tray spawns child processes on
 # Windows), `logging-not-print` (app/ and src/ log through `logging`) and `no-drive-path` (no
 # hardcoded drive paths), `subprocess-timeout` (every subprocess call passes a `timeout=` or carries a `# subprocess-timeout-exempt: <reason>` marker), plus `must-use` for the entry below (a `StaticFiles` mount outside
-# `src/static_versioning.py` fails). Rules off: `secret-compare` and `git-wrapper`, because this
+# `src/web/static_versioning.py` fails). Rules off: `secret-compare` and `git-wrapper`, because this
 # repo has neither helper. Needs Python 3.11+ (tomllib). Exit 3 (git unusable, a file that does not
 # parse) fails the gate.
 docstrings = true
@@ -171,7 +171,7 @@ rules    = ["no-window", "logging-not-print", "no-drive-path", "must-use", "stat
 # Static files go through the cache-busting mount, never a bare StaticFiles.
 [[conventions_ratchet.must_use]]
 call   = ["fastapi.staticfiles.StaticFiles", "starlette.staticfiles.StaticFiles"]
-helper = ["src/static_versioning.py"]
+helper = ["src/web/static_versioning.py"]
 why    = "CLAUDE.md: static assets go through CachingStaticFiles"
 
 # Each SQLite database has one connection home: the usage log for its own store,
@@ -180,7 +180,7 @@ why    = "CLAUDE.md: static assets go through CachingStaticFiles"
 # to list its structure. Any other sqlite3.connect fails.
 [[conventions_ratchet.must_use]]
 call   = ["sqlite3.connect"]
-helper = ["src/usage_log.py", "src/cli_session_store.py", "src/read_model.py", "src/schema_routes.py"]
+helper = ["src/usage_log.py", "src/sources/cli_session_store.py", "src/store/read_model.py", "src/schema_routes.py"]
 why    = "one connection helper per database: the usage log's store, the read-only CLI session store and the read model"
 
 # [runtime_write_ratchet] -- fleet_ratchets.runtime_write_ratchet fails when a tracked
@@ -222,7 +222,7 @@ exclude  = ["app/webapp/static/vendor/**"]
 # project-scaffolding docs/implicit-state-machines.md. See docs/billing-state.md.
 [[state_machines]]
 name   = "billing"
-module = "src/billing_state.py"
+module = "src/billing/billing_state.py"
 type   = "BillingState"
 derive = "derive"
 
@@ -250,7 +250,7 @@ prefix = "app/"
 
 [[e2e.rule]]              # stamps ?v= into the shell and the ES-module imports the browser loads
 tier = "full"
-path = "src/static_versioning.py"
+path = "src/web/static_versioning.py"
 
 [[e2e.rule]]              # answers the shell's conditional GET, so it decides what a reload shows
 tier = "full"

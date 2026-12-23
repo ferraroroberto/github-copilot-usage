@@ -1,6 +1,6 @@
 """The checks of the read-model health check, run in a child process over a disposable copy.
 
-``src.health_check`` starts this module with the runtime-data folder and the config file already
+``src.store.health_check`` starts this module with the runtime-data folder and the config file already
 pointed at a temporary folder, so every write lands in the copy. It then drives the real API in
 process: no socket is opened, discovery is replaced by a replay of the copy's own sources, the billing
 and alert blocks are off, and any outbound connection raises. One JSON line per finished check goes to
@@ -22,8 +22,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-from src import read_model
-from src.health_check import BUDGET_MS, SAMPLES
+from src.store import read_model
+from src.store.health_check import BUDGET_MS, SAMPLES
 
 Parsed = Tuple[list, Dict[str, Any]]
 
@@ -184,7 +184,8 @@ def run(pristine: str, emit: Callable[[Dict[str, Any]], None]) -> None:
 
     from starlette.testclient import TestClient
 
-    from src import config, refresh
+    from src import config
+    from src.store import refresh
 
     refresh.store = refresh.SnapshotStore(build=_replay_build(pristine))
     from app.server import app

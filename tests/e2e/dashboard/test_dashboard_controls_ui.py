@@ -15,8 +15,10 @@ import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="playwright is not installed")
 
-from src import aggregate, config, refresh  # noqa: E402
-from src.vscode_parser import RequestRecord  # noqa: E402
+from src import config  # noqa: E402
+from src.analysis import aggregate  # noqa: E402
+from src.sources.vscode_parser import RequestRecord  # noqa: E402
+from src.store import refresh  # noqa: E402
 from tests.e2e._geometry import (  # noqa: E402
     assert_min_target,
     assert_no_horizontal_overflow,

@@ -20,8 +20,9 @@ import httpx
 import pytest
 import uvicorn
 
-from src import config, remote_access
-from src.vscode_parser import RequestRecord
+from src import config
+from src.sources.vscode_parser import RequestRecord
+from src.web import remote_access
 
 # Noon local time: a day-bucketed period test cannot straddle midnight.
 TODAY_NOON = datetime.combine(date.today(), clock(12, 0)).astimezone()
@@ -84,7 +85,7 @@ def _no_snapshot_reuse(monkeypatch: pytest.MonkeyPatch) -> None:
 
     The reuse window has its own tests, which pass ``fresh_seconds`` to the store explicitly.
     """
-    from src import refresh
+    from src.store import refresh
 
     monkeypatch.setattr(refresh, "FRESH_SECONDS", 0.0)
 

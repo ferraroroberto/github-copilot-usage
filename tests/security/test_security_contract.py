@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from starlette.routing import Mount, WebSocketRoute
 
-# security-contract-exempt: redirect: the app fetches no URL a request, a payload or a stored setting names; its only outbound calls go to constant hosts (api.github.com in src/billing.py, api.telegram.org in src/pace_alert.py) over httpx, which does not follow redirects by default
+# security-contract-exempt: redirect: the app fetches no URL a request, a payload or a stored setting names; its only outbound calls go to constant hosts (api.github.com in src/billing/billing.py, api.telegram.org in src/billing/pace_alert.py) over httpx, which does not follow redirects by default
 # security-contract-exempt: replay: the app serves no webhook route and receives no signed delivery; src/webhook_replay.py is vendored for the contract but nothing mounts it
 # security-contract-exempt: ticket: the app serves no WebSocket route, so there is no socket ticket to mint or redeem; the page reads over plain HTTP polls
 

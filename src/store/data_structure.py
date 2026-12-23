@@ -10,8 +10,8 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List
 
-from src import read_model, usage_store
 from src.schema_routes import NEEDS_RECOVERY, SchemaDatabase, database_payload
+from src.store import read_model, usage_store
 
 # While its writer opens or closes it, a WAL database has for an instant a -wal without its -shm, which
 # reads as needs-recovery. The read model is opened and closed on every rescan, so that one answer is asked

@@ -17,16 +17,11 @@ from typing import List
 
 import pytest
 
-from src import (
-    aggregate,
-    cli_parser,
-    config,
-    discovery,
-    read_model,
-    refresh,
-    vscode_parser,
-)
-from src.discovery import StorageRoot
+from src import config
+from src.analysis import aggregate
+from src.sources import cli_parser, discovery, vscode_parser
+from src.sources.discovery import StorageRoot
+from src.store import read_model, refresh
 from tests.unit.sources.test_cli_parser import (
     _ROWS,
     _TURNS,
@@ -88,7 +83,7 @@ def test_a_restart_with_unchanged_logs_parses_nothing_and_serves_the_same_summar
 
     model = _restart(monkeypatch)
     parsed = _parsed_paths(monkeypatch)
-    with caplog.at_level(logging.INFO, logger="src.read_model"):
+    with caplog.at_level(logging.INFO, logger="src.store.read_model"):
         second, _ = aggregate.gather_records()
 
     assert parsed == []
@@ -138,7 +133,7 @@ def test_a_truncated_file_is_moved_aside_and_rebuilt(logs, monkeypatch, caplog):
     path.write_bytes(data[: len(data) // 2])
 
     model = _restart(monkeypatch)
-    with caplog.at_level(logging.INFO, logger="src.read_model"):
+    with caplog.at_level(logging.INFO, logger="src.store.read_model"):
         second, _ = aggregate.gather_records()
 
     assert second == first

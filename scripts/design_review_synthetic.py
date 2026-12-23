@@ -28,8 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src import aggregate, billing, config, discovery, pace_alert, password  # noqa: E402
-from src.vscode_parser import RequestRecord  # noqa: E402
+from src import config, password  # noqa: E402
+from src.analysis import aggregate  # noqa: E402
+from src.billing import billing, pace_alert  # noqa: E402
+from src.sources import discovery  # noqa: E402
+from src.sources.vscode_parser import RequestRecord  # noqa: E402
 
 logger = logging.getLogger("design_review_synthetic")
 

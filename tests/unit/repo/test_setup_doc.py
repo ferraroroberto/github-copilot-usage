@@ -20,7 +20,7 @@ DOC = (ROOT / "docs" / "install.md").read_text(encoding="utf-8")
 def _data_filenames() -> dict:
     """Every ``NAME_FILENAME = "literal"`` module-level constant declared under ``src/``."""
     found: dict = {}
-    for path in sorted((ROOT / "src").glob("*.py")):
+    for path in sorted((ROOT / "src").rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Assign) or len(node.targets) != 1:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from starlette.testclient import TestClient
 
-from src import aggregate, context_drilldown
+from src.analysis import aggregate, context_drilldown
 
 
 def _details(tools_pct: int) -> list:

@@ -12,8 +12,9 @@ from typing import Callable, List
 import pytest
 from starlette.testclient import TestClient
 
-from src import config, health_check, read_model
-from src.vscode_parser import RequestRecord
+from src import config
+from src.sources.vscode_parser import RequestRecord
+from src.store import health_check, read_model
 
 SECRET = "TOPSECRETPROMPT"
 EXPECTED = {

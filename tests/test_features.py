@@ -11,16 +11,11 @@ from typing import List
 import pytest
 from starlette.testclient import TestClient
 
-from src import (
-    aggregate,
-    billing,
-    cli_parser,
-    config,
-    discovery,
-    features,
-    pace_alert,
-    refresh,
-)
+from src import config, features
+from src.analysis import aggregate
+from src.billing import billing, pace_alert
+from src.sources import cli_parser, discovery
+from src.store import refresh
 
 ROOT = Path(__file__).resolve().parent.parent
 # The real gather, captured before any fixture stubs it.

@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 import httpx
 import pytest
 
-from src import billing
+from src.billing import billing
 
 
 def _http_error(status: int) -> httpx.HTTPStatusError:

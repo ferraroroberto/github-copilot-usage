@@ -7,7 +7,7 @@ shared generator** — this repo ships publicly to locked-down corporate
 machines, so it may not reference any other local repo or private infra
 (see CLAUDE.md "Standalone by design").
 
-The brand master is this app's own ``app/webapp/static/favicon.svg``: the
+The brand master is this app's own ``app/webapp/static/icons/favicon.svg``: the
 Lucide ``chart-column`` glyph drawn as a light stroke on a near-black tile, the
 look every fleet app shares. Its geometry is reproduced here with Pillow
 primitives (no SVG renderer needed; Pillow is already a repo dependency via
@@ -87,7 +87,7 @@ def _render_tile(size: int, pad_ratio: float) -> Image.Image:
     return img.resize((size, size), Image.Resampling.LANCZOS)
 
 
-def render_set(out_dir: Path = STATIC_DIR) -> None:
+def render_set(out_dir: Path = STATIC_DIR / "icons") -> None:
     """Emit the canonical app-icon family into ``out_dir``.
 
     Writes: ``icon-512.png``, ``icon-512-maskable.png``, ``icon-192.png``,
@@ -112,4 +112,4 @@ def render_set(out_dir: Path = STATIC_DIR) -> None:
 
 if __name__ == "__main__":
     render_set()
-    print(f"wrote app-icon family to {STATIC_DIR}")
+    print(f"wrote app-icon family to {STATIC_DIR / 'icons'}")

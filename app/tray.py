@@ -41,7 +41,7 @@ from src import config
 logger = logging.getLogger(__name__)
 
 
-_ICON_PATH = Path(__file__).resolve().parent / "webapp" / "static" / "icon-512.png"
+_ICON_PATH = Path(__file__).resolve().parent / "webapp" / "static" / "icons" / "icon-512.png"
 
 
 def _make_icon_image() -> "Image.Image":

@@ -9,7 +9,7 @@
  * a text box) or only reads (`none`, when the address already says it, as after Back).
  */
 
-import { DEFAULT_PERIOD } from './filters.js';
+import { DEFAULT_PERIOD } from '../sessions/filters.js';
 
 const DASH_PERIODS = ['today', 'week', 'month', 'cycle', 'all'];
 const RANGE = /^range:\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/;

@@ -5,8 +5,8 @@
  * server sends the figures; this module only lays them out.
  */
 
-import { actionRowHtml, esc, splitMeta } from './rows.js';
-import { fmtNum, fmtTok } from './tokens.js';
+import { actionRowHtml, esc, splitMeta } from '../shared/rows.js';
+import { fmtNum, fmtTok } from '../shared/tokens.js';
 
 // VS Code's chat log keeps only the start of each prompt (src/vscode_parser.py, _message_text).
 const VSCODE_PROMPT_LIMIT = 200;

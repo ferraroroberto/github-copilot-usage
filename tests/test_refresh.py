@@ -10,8 +10,9 @@ from typing import Callable, List
 import pytest
 from fastapi.testclient import TestClient
 
-from src import aggregate, refresh
-from src.refresh import SnapshotStore
+from src.analysis import aggregate
+from src.store import refresh
+from src.store.refresh import SnapshotStore
 
 
 class GatedBuild:

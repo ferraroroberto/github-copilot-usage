@@ -7,7 +7,7 @@ import json
 import httpx
 import pytest
 
-from src import pace_alert
+from src.billing import pace_alert
 
 
 def _budget(**over):

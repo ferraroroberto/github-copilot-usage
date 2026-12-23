@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from src.billing_state import (
+from src.billing.billing_state import (
     BillingState,
     BillingStatus,
     DayOutcome,

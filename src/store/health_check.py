@@ -29,9 +29,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from src import config, read_model
+from src import config
 from src.runtime_data import app_dir_env_var, runtime_db_path
-from src.usage_store import APP
+from src.store import read_model
+from src.store.usage_store import APP
 
 _log = logging.getLogger(__name__)
 
@@ -199,7 +200,7 @@ def run() -> Dict[str, Any]:
             os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1", COPILOT_USAGE_CONFIG=str(work / "config.json"),
             **{app_dir_env_var(APP): str(data)},
         )
-        root = Path(__file__).resolve().parent.parent
+        root = Path(__file__).resolve().parents[2]
         try:
             proc = subprocess.run(
                 [sys.executable, "-m", "app.health_check_run", str(pristine)],

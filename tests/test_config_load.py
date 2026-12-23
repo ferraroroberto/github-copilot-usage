@@ -8,7 +8,8 @@ from datetime import date
 
 import pytest
 
-from src import aggregate, config
+from src import config
+from src.analysis import aggregate
 
 
 def _load_with(settings_file, raw):

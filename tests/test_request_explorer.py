@@ -9,9 +9,10 @@ from typing import List
 import pytest
 from starlette.testclient import TestClient
 
-from src import aggregate, request_explorer
+from src import request_explorer
+from src.analysis import aggregate
 from src.request_explorer import Query, explore
-from src.vscode_parser import RequestRecord
+from src.sources.vscode_parser import RequestRecord
 
 NOW = datetime.now(tz=timezone.utc)
 

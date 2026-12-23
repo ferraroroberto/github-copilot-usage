@@ -20,31 +20,36 @@ github-copilot-usage/
 │   ├── installer_declaration.py # vendored byte-for-byte; parses `.fleet.toml` `[install.migrate]` and `[install.endpoint]`, and resolves the port this machine serves
 │   ├── installer_inplace.py   # vendored byte-for-byte; `setup.bat -Replace` (run from a fresh clone beside the install) and `-InPlace` (from the install): rename the install to a dated backup, put the fresh clone at its path, migrate from the backup
 │   ├── ports_scan.py          # vendored: who listens on a TCP port; a failed or partial scan is unknown, never free
-│   ├── remote_access.py       # this app's half of the remote-access rule: what the server resolved for Settings, the signed-in device sessions and the sign-in gate's decision
-│   ├── discovery.py           # finds Copilot's session-log folders per editor variant and OS
-│   ├── vscode_parser.py       # read-only, mtime-cached parser for VS Code chat session logs
-│   ├── cli_parser.py          # read-only, mtime-cached parser for Copilot CLI session logs
-│   ├── cli_session_store.py   # read-only reader for the Copilot CLI's session-store.db per-call usage
-│   ├── read_model.py          # the persisted read model: parsed records in an indexed SQLite file in the runtime-data folder, re-parsing only new or changed sources
-│   ├── health_check.py        # the Settings health check: an online backup of the read model into a temporary folder, a child process over it, one bounded result file
-│   ├── refresh.py             # the shared snapshot of parsed records: one joined rebuild, reused for a few seconds, survives a cancelled request, never overwritten by an older build, plus the summary cached on a content fingerprint
-│   ├── aggregate.py           # period bucketing, per-model and per-session rollups, CSV export
-│   ├── model_labels.py        # conservative model-label grouping, exact aliases, provider families and the validation of the model settings
 │   ├── request_explorer.py    # the request explorer query: filters, sorting, paging and facet counts over the parsed requests (the path used when the read model cannot answer)
 │   ├── session_explorer.py    # the session list's model filter: which sessions used a model, its share of each and the model options
 │   ├── index_queries.py       # the request explorer and the session list as SQL over the read model, read from the scan the snapshot came from
-│   ├── prompt_composition.py  # one reading of a request's logged composition: label, category and estimated tokens
-│   ├── context_drilldown.py   # who carries the prompt tokens: top projects, models, sessions and requests, with coverage
-│   ├── session_diagnostics.py # per-session heuristic flags: large prompt, growing prompt, high non-user share
-│   ├── insights.py            # deterministic local insights with a stable type, severity and linkable evidence
-│   ├── static_versioning.py   # content-hash cache busting: the ?v= stamp, CachingStaticFiles and the stamped index.html
-│   ├── security_headers.py    # response headers refusing framing, sniffing and the Referer, on every HTTP response
-│   ├── pools.py               # the named thread pools by class of blocking work (snapshot rebuilds, schema reads, the app password check), each timed by the request-timing middleware
-│   ├── billing.py             # optional GitHub billing API client (needs a token; absent → visible reason)
-│   ├── billing_state.py       # the billing card's declared state and its one derive function (docs/billing-state.md)
-│   ├── pace_alert.py          # optional Telegram message once per cycle when the projection reaches the allowance
-│   ├── data_structure.py      # which of the app's own databases Settings → Data structure shows, each path resolved as its writer resolves it
-│   └── usage_store.py         # the usage database path, resolved through `runtime_data`; creates nothing
+│   ├── analysis/
+│   │   ├── aggregate.py           # period bucketing, per-model and per-session rollups, CSV export
+│   │   ├── model_labels.py        # conservative model-label grouping, exact aliases, provider families and the validation of the model settings
+│   │   ├── prompt_composition.py  # one reading of a request's logged composition: label, category and estimated tokens
+│   │   ├── context_drilldown.py   # who carries the prompt tokens: top projects, models, sessions and requests, with coverage
+│   │   ├── session_diagnostics.py # per-session heuristic flags: large prompt, growing prompt, high non-user share
+│   │   ├── insights.py            # deterministic local insights with a stable type, severity and linkable evidence
+│   ├── store/
+│   │   ├── read_model.py          # the persisted read model: parsed records in an indexed SQLite file in the runtime-data folder, re-parsing only new or changed sources
+│   │   ├── health_check.py        # the Settings health check: an online backup of the read model into a temporary folder, a child process over it, one bounded result file
+│   │   ├── refresh.py             # the shared snapshot of parsed records: one joined rebuild, reused for a few seconds, survives a cancelled request, never overwritten by an older build, plus the summary cached on a content fingerprint
+│   │   ├── data_structure.py      # which of the app's own databases Settings → Data structure shows, each path resolved as its writer resolves it
+│   │   ├── usage_store.py         # the usage database path, resolved through `runtime_data`; creates nothing
+│   ├── sources/
+│   │   ├── discovery.py           # finds Copilot's session-log folders per editor variant and OS
+│   │   ├── vscode_parser.py       # read-only, mtime-cached parser for VS Code chat session logs
+│   │   ├── cli_parser.py          # read-only, mtime-cached parser for Copilot CLI session logs
+│   │   ├── cli_session_store.py   # read-only reader for the Copilot CLI's session-store.db per-call usage
+│   ├── web/
+│   │   ├── remote_access.py       # this app's half of the remote-access rule: what the server resolved for Settings, the signed-in device sessions and the sign-in gate's decision
+│   │   ├── static_versioning.py   # content-hash cache busting: the ?v= stamp, CachingStaticFiles and the stamped index.html
+│   │   ├── security_headers.py    # response headers refusing framing, sniffing and the Referer, on every HTTP response
+│   │   ├── pools.py               # the named thread pools by class of blocking work (snapshot rebuilds, schema reads, the app password check), each timed by the request-timing middleware
+│   ├── billing/
+│   │   ├── billing.py             # optional GitHub billing API client (needs a token; absent → visible reason)
+│   │   ├── billing_state.py       # the billing card's declared state and its one derive function (docs/billing-state.md)
+│   │   ├── pace_alert.py          # optional Telegram message once per cycle when the projection reaches the allowance
 │
 ├── tests/                     # pytest suite, fixtures only — no real logs or credentials; test_python_floor.py holds the 3.9 promise; e2e/ drives the dashboard in a phone-sized browser when Playwright is installed, through one shared Chromium context and a keep-alive test server so a run leaves few TIME_WAIT sockets, and names a drained port pool as its own failure (conftest.py); e2e/budget/ runs the vendored runtime request check on the main page, a visible and a hidden minute on a fake clock against `[request_budget] visible_requests_per_minute` in `.fleet.toml`; e2e/conftest.py keeps this machine's config, .env, logs and remote-access setting out of every browser module; e2e/_geometry.py is vendored byte-for-byte and measures hit targets, overlap and page overflow where test_dashboard_controls_ui.py calls it on every tab; e2e/_surface.py is vendored byte-for-byte and captures a sheet, menu or toast for the design review where a test calls `surface(page, "<surface id>")`
 ├── scripts/

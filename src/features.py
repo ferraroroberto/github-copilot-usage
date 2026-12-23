@@ -17,7 +17,9 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
-from src import billing, config, discovery, pace_alert
+from src import config
+from src.billing import billing, pace_alert
+from src.sources import discovery
 
 _log = logging.getLogger(__name__)
 

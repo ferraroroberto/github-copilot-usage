@@ -8,7 +8,9 @@ from datetime import date, timedelta
 import pytest
 from starlette.testclient import TestClient
 
-from src import aggregate, config, refresh
+from src import config
+from src.analysis import aggregate
+from src.store import refresh
 
 TODAY = date.today()
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from src import cli_parser, cli_session_store
+from src.sources import cli_parser, cli_session_store
 
 _USAGE_DDL = """
 CREATE TABLE assistant_usage_events (
@@ -236,7 +236,7 @@ def test_cli_prompt_is_kept_whole_in_both_sources_while_vscode_stays_capped(tmp_
     assert events_only[0].message == long_text.strip()
     assert len(events_only[0].message) == 999
 
-    from src import vscode_parser
+    from src.sources import vscode_parser
     assert len(vscode_parser._message_text({"message": {"text": long_text}})) == 200
 
     store_state = _copilot_home(tmp_path / "store")

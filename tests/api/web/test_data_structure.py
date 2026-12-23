@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.server import app
-from src import data_structure, read_model, usage_store
+from src.store import data_structure, read_model, usage_store
 
 
 def _closed_wal_database(path: Path) -> None:

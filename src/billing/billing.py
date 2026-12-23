@@ -8,7 +8,7 @@ own "official" card next to the local breakdown.
 
 Auth: a fine-grained GitHub PAT with the **"Plan" read-only** user permission
 in ``GITHUB_COPILOT_BILLING_PAT`` (via ``.env`` or the environment). This
-module only *gathers* what happened (``Observation``); ``src/billing_state.py``
+module only *gathers* what happened (``Observation``); ``src/billing/billing_state.py``
 decides what it means (not configured / unavailable / ready / partial /
 unknown). The dashboard renders fine with zero billing configured.
 
@@ -29,8 +29,8 @@ try:
 except ImportError:  # pragma: no cover - httpx is in requirements.txt
     httpx = None  # type: ignore[assignment]
 
-from src.aggregate import USD_PER_CREDIT
-from src.billing_state import (
+from src.analysis.aggregate import USD_PER_CREDIT
+from src.billing.billing_state import (
     PAT_ENV,
     BillingState,
     BillingStatus,

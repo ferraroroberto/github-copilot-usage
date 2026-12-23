@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import List, Tuple
 
-from src.vscode_parser import RequestRecord
+from src.sources.vscode_parser import RequestRecord
 
 # The category VS Code files the user's own text and attachments under; everything else
 # (system instructions, tool definitions) is overhead the user does not type.

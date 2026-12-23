@@ -14,8 +14,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Callable, Dict, Hashable, List, Optional, Tuple
 
-from src import aggregate, prompt_composition, session_diagnostics
-from src.vscode_parser import RequestRecord
+from src.analysis import aggregate, prompt_composition, session_diagnostics
+from src.sources.vscode_parser import RequestRecord
 
 TOP_N = 8
 CONTEXT_ITEMS_TOP = 20

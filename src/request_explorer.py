@@ -18,9 +18,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from src import aggregate
-from src.model_labels import ModelLabels
-from src.vscode_parser import RequestRecord
+from src.analysis import aggregate
+from src.analysis.model_labels import ModelLabels
+from src.sources.vscode_parser import RequestRecord
 
 SORTS = ("ts", "credits", "tokens", "elapsed")
 ORDERS = ("asc", "desc")

@@ -4,7 +4,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from app.server import app
-from src.security_headers import SECURITY_HEADERS
+from src.web.security_headers import SECURITY_HEADERS
 
 
 @pytest.mark.parametrize("path", ["/", "/healthz", "/api/no-such-route", "/no-such-asset.js"])

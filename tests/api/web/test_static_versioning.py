@@ -10,7 +10,7 @@ from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 
 from src.shell_etag import shell_response
-from src.static_versioning import (
+from src.web.static_versioning import (
     CachingStaticFiles,
     StaticVersion,
     rewrite_index_html,

@@ -27,36 +27,28 @@ from starlette.middleware import Middleware
 from app import build_info
 from app.version import VERSION
 from src import (
-    aggregate,
-    billing,
     config,
-    context_drilldown,
-    data_structure,
     features,
-    health_check,
     index_queries,
-    insights,
-    model_labels,
-    pace_alert,
     password,
-    pools,
-    read_model,
-    refresh,
-    remote_access,
     remote_bind,
     request_explorer,
     session_explorer,
 )
+from src.analysis import aggregate, context_drilldown, insights, model_labels
+from src.billing import billing, pace_alert
 from src.health_routes import health_router
 from src.login_lockout import retry_after_header
 from src.request_timing import RequestTimingMiddleware
-from src.security_headers import SecurityHeadersMiddleware
 from src.security_routes import security_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.shell_etag import shell_response
-from src.static_versioning import CachingStaticFiles, StaticVersion
-from src.usage_store import usage_db_path
-from src.vscode_parser import RequestRecord
+from src.sources.vscode_parser import RequestRecord
+from src.store import data_structure, health_check, read_model, refresh
+from src.store.usage_store import usage_db_path
+from src.web import pools, remote_access
+from src.web.security_headers import SecurityHeadersMiddleware
+from src.web.static_versioning import CachingStaticFiles, StaticVersion
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _log = logging.getLogger(__name__)

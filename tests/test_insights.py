@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from starlette.testclient import TestClient
 
-from src import aggregate, insights
+from src.analysis import aggregate, insights
 
 
 def _of_type(body: dict, kind: str) -> list:

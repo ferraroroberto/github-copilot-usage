@@ -26,8 +26,9 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from src import pools, read_model
-from src.vscode_parser import RequestRecord
+from src.sources.vscode_parser import RequestRecord
+from src.store import read_model
+from src.web import pools
 
 _log = logging.getLogger(__name__)
 
@@ -75,7 +76,7 @@ class Outcome:
 def _clear_parsed() -> None:
     """Forget every parsed record, in memory and in the read model; Copilot's files are untouched."""
     # Imported here so a test that swaps the builder never needs the parsers loaded.
-    from src import cli_parser, vscode_parser
+    from src.sources import cli_parser, vscode_parser
 
     vscode_parser.clear_caches()
     cli_parser.clear_caches()
@@ -109,7 +110,7 @@ class SnapshotStore:
         if self._build is not None:
             return self._build()
         # Resolved per call so a patched gather_records is honoured.
-        from src import aggregate
+        from src.analysis import aggregate
 
         return aggregate.gather_records()
 

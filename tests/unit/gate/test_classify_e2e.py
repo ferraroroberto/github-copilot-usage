@@ -17,12 +17,12 @@ CONFIG = load_config(ROOT / ".fleet.toml")
 # One path per declared rule, in the rules' own order.
 PER_RULE = [
     ("app/webapp/static/app.js", "full"),
-    ("src/static_versioning.py", "full"),
+    ("src/web/static_versioning.py", "full"),
     ("src/shell_etag.py", "full"),
     ("tests/unit/analysis/test_aggregate.py", "skip"),
     ("tests/api/web/test_restart_route.py", "skip"),
     ("tests/test_build_info.py", "skip"),
-    ("src/aggregate.py", "skip"),
+    ("src/analysis/aggregate.py", "skip"),
     ("docs/install.md", "skip"),
     (".ratchets/security.json", "skip"),
 ]
@@ -45,11 +45,11 @@ def test_every_declared_rule_has_its_own_representative_path() -> None:
 
 
 def test_a_backend_change_with_its_tests_and_docs_skips_the_browser() -> None:
-    assert classify(["src/aggregate.py", "tests/unit/analysis/test_aggregate.py", "docs/layout.md"], CONFIG).tier == "skip"
+    assert classify(["src/analysis/aggregate.py", "tests/unit/analysis/test_aggregate.py", "docs/layout.md"], CONFIG).tier == "skip"
 
 
 def test_one_front_end_path_in_a_backend_diff_runs_the_suite() -> None:
-    assert classify(["src/aggregate.py", "app/webapp/static/styles.css"], CONFIG).tier == "full"
+    assert classify(["src/analysis/aggregate.py", "app/webapp/static/styles.css"], CONFIG).tier == "full"
 
 
 def test_the_browser_suite_imports_no_unit_test_module() -> None:

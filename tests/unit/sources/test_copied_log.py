@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 from typing import List, Optional
 
-from src import aggregate, cli_parser, config, discovery, vscode_parser
-from src.discovery import StorageRoot
+from src import config
+from src.analysis import aggregate
+from src.sources import cli_parser, discovery, vscode_parser
+from src.sources.discovery import StorageRoot
 from tests.unit.analysis.test_aggregate import _rec
 
 TS_MS = 1_783_793_828_699

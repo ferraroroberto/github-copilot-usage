@@ -15,7 +15,8 @@ from typing import Optional
 
 import uvicorn
 
-from src import remote_access, remote_bind
+from src import remote_bind
+from src.web import remote_access
 
 _log = logging.getLogger(__name__)
 

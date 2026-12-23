@@ -14,8 +14,9 @@ import pytest
 from starlette.testclient import TestClient
 
 from app.server import app
-from src import password, remote_access, remote_bind
+from src import password, remote_bind
 from src.login_lockout import LoginLockout
+from src.web import remote_access
 
 PHONE = ("203.0.113.7", 50000)
 THIS_PC = ("127.0.0.1", 50000)

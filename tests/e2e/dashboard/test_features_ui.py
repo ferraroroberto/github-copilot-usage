@@ -14,7 +14,10 @@ import pytest
 
 pytest.importorskip("playwright.sync_api", reason="playwright is not installed")
 
-from src import aggregate, billing, config, refresh  # noqa: E402
+from src import config  # noqa: E402
+from src.analysis import aggregate  # noqa: E402
+from src.billing import billing  # noqa: E402
+from src.store import refresh  # noqa: E402
 from tests.e2e.dashboard.test_dashboard_controls_ui import _records  # noqa: E402
 
 

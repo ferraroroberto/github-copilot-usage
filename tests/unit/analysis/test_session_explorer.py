@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from src import config, session_explorer
+from src import config
+from src.explore import session_explorer
 
 
 def _ids(body: dict) -> list:

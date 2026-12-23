@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from src import request_explorer
 from src.analysis import aggregate
+from src.explore import request_explorer
 from src.sources.vscode_parser import RequestRecord
 
 

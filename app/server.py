@@ -26,17 +26,10 @@ from starlette.middleware import Middleware
 
 from app import build_info
 from app.version import VERSION
-from src import (
-    config,
-    features,
-    index_queries,
-    password,
-    remote_bind,
-    request_explorer,
-    session_explorer,
-)
+from src import config, features, password, remote_bind
 from src.analysis import aggregate, context_drilldown, insights, model_labels
 from src.billing import billing, pace_alert
+from src.explore import index_queries, request_explorer, session_explorer
 from src.health_routes import health_router
 from src.login_lockout import retry_after_header
 from src.request_timing import RequestTimingMiddleware

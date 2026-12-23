@@ -20,9 +20,6 @@ github-copilot-usage/
 │   ├── installer_declaration.py # vendored byte-for-byte; parses `.fleet.toml` `[install.migrate]` and `[install.endpoint]`, and resolves the port this machine serves
 │   ├── installer_inplace.py   # vendored byte-for-byte; `setup.bat -Replace` (run from a fresh clone beside the install) and `-InPlace` (from the install): rename the install to a dated backup, put the fresh clone at its path, migrate from the backup
 │   ├── ports_scan.py          # vendored: who listens on a TCP port; a failed or partial scan is unknown, never free
-│   ├── request_explorer.py    # the request explorer query: filters, sorting, paging and facet counts over the parsed requests (the path used when the read model cannot answer)
-│   ├── session_explorer.py    # the session list's model filter: which sessions used a model, its share of each and the model options
-│   ├── index_queries.py       # the request explorer and the session list as SQL over the read model, read from the scan the snapshot came from
 │   ├── analysis/
 │   │   ├── aggregate.py           # period bucketing, per-model and per-session rollups, CSV export
 │   │   ├── model_labels.py        # conservative model-label grouping, exact aliases, provider families and the validation of the model settings
@@ -50,6 +47,10 @@ github-copilot-usage/
 │   │   ├── billing.py             # optional GitHub billing API client (needs a token; absent → visible reason)
 │   │   ├── billing_state.py       # the billing card's declared state and its one derive function (docs/billing-state.md)
 │   │   ├── pace_alert.py          # optional Telegram message once per cycle when the projection reaches the allowance
+│   └── explore/
+│       ├── index_queries.py       # the request explorer and the session list as SQL over the read model, read from the scan the snapshot came from
+│       ├── request_explorer.py    # the request explorer query: filters, sorting, paging and facet counts over the parsed requests (the path used when the read model cannot answer)
+│       └── session_explorer.py    # the session list's model filter: which sessions used a model, its share of each and the model options
 │
 ├── tests/                     # pytest suite, fixtures only — no real logs or credentials; test_python_floor.py holds the 3.9 promise; e2e/ drives the dashboard in a phone-sized browser when Playwright is installed, through one shared Chromium context and a keep-alive test server so a run leaves few TIME_WAIT sockets, and names a drained port pool as its own failure (conftest.py); e2e/budget/ runs the vendored runtime request check on the main page, a visible and a hidden minute on a fake clock against `[request_budget] visible_requests_per_minute` in `.fleet.toml`; e2e/conftest.py keeps this machine's config, .env, logs and remote-access setting out of every browser module; e2e/_geometry.py is vendored byte-for-byte and measures hit targets, overlap and page overflow where test_dashboard_controls_ui.py calls it on every tab; e2e/_surface.py is vendored byte-for-byte and captures a sheet, menu or toast for the design review where a test calls `surface(page, "<surface id>")`
 ├── scripts/

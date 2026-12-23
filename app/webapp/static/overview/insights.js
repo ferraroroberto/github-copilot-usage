@@ -6,7 +6,7 @@
  * already filtered, anything else (a period, the billing cycle) opens it for that period.
  */
 
-import { actionRowHtml, esc, splitMeta } from './rows.js';
+import { actionRowHtml, esc, splitMeta } from '../shared/rows.js';
 
 const SEVERITY_LABEL = { critical: 'Critical', warning: 'Warning', attention: 'Attention', info: 'Info' };
 // What an insight is about, as the row's title; its sentence is the status line.

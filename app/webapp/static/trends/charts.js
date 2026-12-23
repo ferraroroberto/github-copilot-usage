@@ -8,7 +8,7 @@
 
 /* global Chart */
 
-import { seriesColor } from './models.js';
+import { seriesColor } from '../breakdown/models.js';
 import { currentTrend, focusBucket } from './timeline.js';
 
 const COVERAGE_NOTE = {

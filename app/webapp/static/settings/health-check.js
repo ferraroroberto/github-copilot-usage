@@ -5,7 +5,7 @@
  * paints the row's value and the footnote under the group, and polls while a run is going.
  */
 
-import { startPoll } from './_vendored/poll/poll.js';
+import { startPoll } from '../_vendored/poll/poll.js';
 
 const POLL_MS = 1500;
 

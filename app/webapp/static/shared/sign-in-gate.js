@@ -5,7 +5,7 @@
  * included, carries it with no token kept in the page.
  */
 
-import { requestSignIn } from './_vendored/sign-in/sign-in.js';
+import { requestSignIn } from '../_vendored/sign-in/sign-in.js';
 
 const LOGIN = '/api/login';
 const HINT = 'Enter the app password to open this dashboard.';

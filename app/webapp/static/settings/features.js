@@ -6,7 +6,7 @@
  * block that is off (styles.css hides those). A block that is off is never asked for data by the page.
  */
 
-import { setSwitch } from './_vendored/switch/switch.js';
+import { setSwitch } from '../_vendored/switch/switch.js';
 
 const $ = (id) => document.getElementById(id);
 

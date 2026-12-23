@@ -7,8 +7,8 @@
  * paging and the facet counts; this module only draws them.
  */
 
-import { actionRowHtml, esc, splitMeta } from './rows.js';
-import { commitUrl, composeUrl } from './url-state.js';
+import { actionRowHtml, esc, splitMeta } from '../shared/rows.js';
+import { commitUrl, composeUrl } from '../shared/url-state.js';
 
 const DEFAULTS = {
   period: 'week', project: '', model: '', mode: '', ide: '', result: '',

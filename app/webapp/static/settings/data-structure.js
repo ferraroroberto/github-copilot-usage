@@ -4,7 +4,7 @@
  * of data). Read when Settings opens, never polled. The group's markup is here, beside what fills it.
  */
 
-import { initDataStructure } from './_vendored/data-structure/data-structure.js';
+import { initDataStructure } from '../_vendored/data-structure/data-structure.js';
 
 // The clipboard API needs a secure context and may refuse. The fallback copies a selected textarea that
 // sits inside the open sheet: the page behind a modal is inert, so a textarea out there copies nothing.

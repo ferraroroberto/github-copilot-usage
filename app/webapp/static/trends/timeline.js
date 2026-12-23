@@ -5,7 +5,7 @@
  * module holds only which window is open and draws the controls around it.
  */
 
-import { periodLabel } from './insights.js';
+import { periodLabel } from '../overview/insights.js';
 
 const $ = (id) => document.getElementById(id);
 

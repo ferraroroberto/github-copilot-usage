@@ -8,9 +8,9 @@
  * a filter it was not built for.
  */
 
-import { actionRowHtml, esc, splitMeta } from './rows.js';
-import { commitUrl, composeUrl } from './url-state.js';
-import { flagChips } from './insights.js';
+import { actionRowHtml, esc, splitMeta } from '../shared/rows.js';
+import { commitUrl, composeUrl } from '../shared/url-state.js';
+import { flagChips } from '../overview/insights.js';
 
 const PREVIEW = 12;
 

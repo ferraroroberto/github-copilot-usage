@@ -4,7 +4,7 @@
  * ready or partial shows the server's reason, never the empty-data sentence.
  */
 
-import { esc } from './rows.js';
+import { esc } from '../shared/rows.js';
 
 // Billing changes server-side at most every 5 min (src/billing.py caches today),
 // so the 30 s refresh need not re-ask each time; 60 s is a stated guess, not a

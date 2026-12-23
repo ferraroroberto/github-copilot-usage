@@ -134,6 +134,14 @@ def test_requests_open_in_place_with_every_bucket_and_the_sheet_lists_prompt_gro
     page.wait_for_selector("#context-dialog[open] .action-row")
     surface(page, "drill.context")
 
+    # a period with no logged composition says why instead of drawing the lists
+    page.click("#cx-close")
+    page.route("**/api/context**", lambda route: route.fulfill(
+        json={"state": "empty", "reason": "No prompt composition was logged in this period."}))
+    page.click("#context-open")
+    page.wait_for_selector("#cx-empty:not([hidden])")
+    surface(page, "drill.context-empty")
+
 
 def test_on_a_desktop_the_sheet_shares_the_page_columns_edges_beside_the_side_nav(browser, base_url):
     # a fine pointer is what gives the wide layout its side nav, so this needs a desktop context, not the phone one;

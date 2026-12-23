@@ -173,6 +173,14 @@
   </symbol>
   <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" /></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24" fill="none"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none">
+    <path d="M12 5v14" />
+    <path d="m19 12-7 7-7-7" />
+  </symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none">
+    <path d="m5 12 7-7 7 7" />
+    <path d="M12 19V5" />
+  </symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none">
     <path d="m9 18 6-6-6-6" />
   </symbol>
@@ -633,7 +641,9 @@
           <option value="elapsed">Time taken</option>
         </select>
       </label>
-      <button data-track="requests-order" class="button-surface rq-order" id="rq-order" type="button">Newest first</button>
+      <button data-track="requests-order" class="icon-button rq-order" id="rq-order" type="button" aria-label="Newest first" title="Newest first">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+      </button>
     </div>
 
     <details class="rq-filter-box" id="rq-filter-box" data-surface="drill.requests-filters">

@@ -3,7 +3,7 @@
 The app has none of the three surfaces, so each control carries a reasoned exempt marker that the
 security ratchet reads, and `test_the_exempt_surfaces_stay_absent` fails the day one appears: the
 marker is then stale, and the control's check from `fleet_ratchets.security_contract` is wired
-in here instead. Contract: docs/security-ratchet.md ("Safe remote control").
+in here instead. Contract: docs/ratchets/safety/security-ratchet.md ("Safe remote control").
 """
 
 from __future__ import annotations

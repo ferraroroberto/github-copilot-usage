@@ -360,7 +360,7 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .rq-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); margin-top: 8px; }
 .rq-page { font-size: var(--font-label); font-weight: 600; color: var(--fg-muted); }
 .rq-sortbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--gutter); margin-bottom: 4px; }
-.rq-sortbar .rq-order { height: 44px; }
+.rq-sortbar .rq-order { --icon-btn-box: 44px; }
 .rq-filter-box { margin-top: 8px; }
 .rq-filter-box > summary, .growth-box > summary {
   display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
@@ -474,7 +474,7 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
  * value is set, so a filtered list never looks unfiltered. */
 .control-row { display: flex; align-items: center; gap: 8px; }
 .control-row .segmented { flex: 1 1 auto; }
-.filters-btn { --icon-btn-box: 44px; flex: none; position: relative; border: 1px solid var(--control-border); border-radius: var(--r-md); background: var(--card); }
+.filters-btn { --icon-btn-box: 44px; flex: none; position: relative; }
 .filters-count {
   position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px;
   border-radius: var(--r-pill); background: var(--accent-fill); color: var(--accent-fg);

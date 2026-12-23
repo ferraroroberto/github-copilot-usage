@@ -112,6 +112,7 @@ def test_the_start_date_leaves_earlier_records_out_and_labels_the_coverage(page)
     assert "Partial coverage" in page.locator("#coverage-note").inner_text()
     page.click("#settings-close")
     page.wait_for_function("document.querySelector('#t-requests').textContent === '4'")
+    surface(page, "chrome.coverage-note")
 
     page.click("#period-seg [data-period=today]")
     page.wait_for_function("document.querySelector('#t-requests').textContent === '2'")
@@ -187,6 +188,7 @@ def test_the_trend_steps_through_older_windows_and_a_bucket_tap_focuses_the_dash
     assert "Focused on" in page.locator("#focus-label").inner_text()
     assert page.locator("#trend-nav").is_hidden()
     page.wait_for_function("document.querySelector('#t-requests').textContent !== '—'")
+    surface(page, "chrome.focus-bar")
 
     page.click("#focus-clear")
     page.wait_for_selector("#focus-bar", state="hidden")
@@ -234,6 +236,11 @@ def test_each_tab_shows_its_own_pane_under_one_page_header(page):
         surface(page, name)
         page.click(f"#{sheet}-close")
         page.wait_for_selector(f"#{sheet}-dialog", state="hidden")
+    page.click("#securityPasswordRow")
+    page.wait_for_selector(".security-password[open]")
+    surface(page, "shared.set-password")
+    page.click(".security-password .detail-close")
+    page.wait_for_selector(".security-password", state="hidden")
     page.click("#settings-close")
 
     page.click(".page-foot-restart")  # the build readout opens the restart sheet; nothing is confirmed
@@ -247,6 +254,33 @@ def test_each_tab_shows_its_own_pane_under_one_page_header(page):
         _open_tab(page, name)
         assert page.eval_on_selector_all(".pane", "ps => ps.filter(p => !p.hidden).map(p => p.id)") == ["pane-" + name]
         assert _no_horizontal_scroll(page)
+
+
+def _show_surface(page, selector: str, name: str) -> None:
+    page.wait_for_selector(selector)
+    page.locator(selector).scroll_into_view_if_needed()
+    surface(page, name)
+
+
+def test_a_period_without_records_an_update_and_a_signed_out_device_each_say_so(page, base_url):
+    page.goto(base_url + "/?dash=range:2001-01-01..2001-01-01")
+    for tab, selector, name in (
+        ("breakdown", "#model-empty", "breakdown.models-empty"),
+        ("breakdown", "#project-empty", "breakdown.projects-empty"),
+        ("sessions", "#sessions-empty", "sessions.empty"),
+    ):
+        _open_tab(page, tab)
+        _show_surface(page, selector, name)
+
+    # An update found at boot is offered as a toast; nothing is tapped, so nothing pulls or restarts.
+    page.route("**/api/restart/startup-check", lambda route: route.fulfill(json={"state": "behind"}))
+    page.goto(base_url + "/")
+    _show_surface(page, "#startupUpdatePrompt", "app.startup-update")
+
+    # A device that is not this PC meets the sign-in sheet on its first 401.
+    page.route("**/api/config", lambda route: route.fulfill(status=401, json={}))
+    page.goto(base_url + "/")
+    _show_surface(page, '[data-surface="shared.login"][open]', "shared.login")
 
 
 def test_every_tab_meets_the_rendered_geometry_contract_at_phone_and_desktop_widths(page):

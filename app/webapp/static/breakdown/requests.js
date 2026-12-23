@@ -157,7 +157,10 @@ function syncControls() {
   $('rq-max').value = filters.max;
   $('rq-sort').value = filters.sort;
   const labels = ORDER_LABELS[filters.sort] || ORDER_LABELS.ts;
-  $('rq-order').textContent = filters.order === 'asc' ? labels[1] : labels[0];
+  const order = filters.order === 'asc' ? labels[1] : labels[0];
+  $('rq-order').setAttribute('aria-label', order);
+  $('rq-order').title = order;
+  $('rq-order').querySelector('use').setAttribute('href', filters.order === 'asc' ? '#i-arrow-up' : '#i-arrow-down');
   $('rq-period').querySelectorAll('button').forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.period === filters.period)));
   const active = activeFilters();

@@ -92,7 +92,7 @@ def test_filters_sort_and_url_state_survive_a_reload(page, base_url):
     assert page.locator("#rq-list li").count() == 4
 
     page.select_option("#rq-sort", "credits")
-    page.wait_for_function("document.querySelector('#rq-order').textContent === 'Most credits first'")
+    page.wait_for_function("document.querySelector('#rq-order').getAttribute('aria-label') === 'Most credits first'")
     first = page.locator("#rq-list li .action-row-meta-tail").first.inner_text()
     last = page.locator("#rq-list li .action-row-meta-tail").last.inner_text()
     assert float(first.split()[0]) >= float(last.split()[0])
@@ -145,6 +145,13 @@ def test_pagination_walks_the_pages_with_history_entries_and_the_phone_layout_ho
     page.fill("#rq-q", "nothing matches this text")
     page.wait_for_selector("#rq-empty:not([hidden])")
     assert page.inner_text("#rq-summary") == "No requests match"
+    surface(page, "drill.requests-empty")
+
+    # A failed read says so in place of the rows.
+    page.route("**/api/requests**", lambda route: route.fulfill(status=500, json={}))
+    page.fill("#rq-q", "the server fails on this one")
+    page.wait_for_selector("#rq-error:not([hidden])")
+    surface(page, "drill.requests-error")
     page.click("#rq-close")
     page.wait_for_function("!location.search.includes('view=requests')")
 

@@ -26,10 +26,11 @@ from dataclasses import replace
 from datetime import date
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, TypeVar
 
-from src import config, request_explorer
+from src import config
 from src.analysis import aggregate
 from src.analysis.model_labels import ModelLabels
-from src.request_explorer import Query
+from src.explore import request_explorer
+from src.explore.request_explorer import Query
 from src.sources.vscode_parser import RequestRecord
 from src.store.read_model import RECORD_FIELDS, record_from_row
 

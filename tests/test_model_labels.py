@@ -7,9 +7,10 @@ import json
 import pytest
 from starlette.testclient import TestClient
 
-from src import config, request_explorer
+from src import config
 from src.analysis import aggregate, context_drilldown, model_labels
 from src.analysis.model_labels import ModelLabels
+from src.explore import request_explorer
 
 # Spellings of one model that differ in presentation only.
 SAME_MODEL = [

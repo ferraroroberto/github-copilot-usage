@@ -12,7 +12,6 @@ derived for display.
 
 from __future__ import annotations
 
-import csv
 import io
 import logging
 from calendar import monthrange

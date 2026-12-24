@@ -3,7 +3,7 @@
  * of pretending to be live. `status(state)` turns the server's answer into the row's hint and footnote.
  */
 
-import { setSwitch } from '../_vendored/switch/switch.js';
+import { setSwitch } from '../_vendored/controls/switch/switch.js';
 
 const $ = (id) => document.getElementById(id);
 

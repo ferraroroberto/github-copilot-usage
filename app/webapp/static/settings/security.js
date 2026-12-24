@@ -5,8 +5,8 @@
  * fills it; app.js paints the billing token from the config it reads for the whole page.
  */
 
-import { openRestartSheet } from '../_vendored/page-foot/restart-sheet.js';
-import { bindSecuritySettings } from '../_vendored/security-settings/security-settings.js';
+import { openRestartSheet } from '../_vendored/shell/page-foot/restart-sheet.js';
+import { bindSecuritySettings } from '../_vendored/access/security-settings/security-settings.js';
 import { initRemote } from './remote.js';
 
 const GROUP = `

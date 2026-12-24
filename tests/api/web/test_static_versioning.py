@@ -155,9 +155,9 @@ def test_the_real_dashboard_shell_and_modules_are_stamped(tmp_path: Path, monkey
     shell = client.get("/")
     assert shell.headers["cache-control"] == "no-cache, must-revalidate"
     stamp = _stamp(shell.text)
-    for url in ("styles/styles.css", "_vendored/page-foot/page-foot.css", "vendor/chart.umd.min.js", "app.js"):
+    for url in ("styles/styles.css", "_vendored/shell/page-foot/page-foot.css", "vendor/chart.umd.min.js", "app.js"):
         assert f'"{url}?v={stamp}"' in shell.text
     app_js = client.get(f"/app.js?v={stamp}")
     assert app_js.headers["cache-control"] == LONG
-    assert f"./_vendored/usage-log/usage-log.js?v={stamp}" in app_js.text
-    assert f"./_vendored/page-foot/page-foot.js?v={stamp}" in app_js.text
+    assert f"./_vendored/data/usage-log/usage-log.js?v={stamp}" in app_js.text
+    assert f"./_vendored/shell/page-foot/page-foot.js?v={stamp}" in app_js.text

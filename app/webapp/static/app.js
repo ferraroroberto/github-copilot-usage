@@ -9,17 +9,17 @@
  * the secondary encoding.
  */
 
-import { buildReadoutText } from './_vendored/page-foot/page-foot.js';
-import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
-import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
-import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
-import { initUsageLog } from './_vendored/usage-log/usage-log.js';
-import { bindFullscreen } from './_vendored/fullscreen/fullscreen.js';
-import { initNavTabs } from './_vendored/nav/nav-tabs.js';
-import { renderHeadStatus } from './_vendored/home-head/home-head.js';
-import { showToast as showFleetToast, hideToast as hideFleetToast } from './_vendored/toast/toast.js';
-import { createRowMenu } from './_vendored/row-menu/row-menu.js';
-import { startPoll } from './_vendored/poll/poll.js';
+import { buildReadoutText } from './_vendored/shell/page-foot/page-foot.js';
+import { initRestartSheet } from './_vendored/shell/page-foot/restart-sheet.js';
+import { initStartupUpdate } from './_vendored/shell/page-foot/startup-update.js';
+import { bindAutoUpdate } from './_vendored/shell/auto-update/auto-update.js';
+import { initUsageLog } from './_vendored/data/usage-log/usage-log.js';
+import { bindFullscreen } from './_vendored/shell/fullscreen/fullscreen.js';
+import { initNavTabs } from './_vendored/shell/nav/nav-tabs.js';
+import { renderHeadStatus } from './_vendored/shell/home-head/home-head.js';
+import { showToast as showFleetToast, hideToast as hideFleetToast } from './_vendored/surfaces/toast/toast.js';
+import { createRowMenu } from './_vendored/controls/row-menu/row-menu.js';
+import { startPoll } from './_vendored/data/poll/poll.js';
 import { esc } from './shared/rows.js';
 import { initRequests } from './breakdown/requests.js';
 import { commitUrl, composeUrl, readDash, readSessionModel } from './shared/url-state.js';

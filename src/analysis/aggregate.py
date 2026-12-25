@@ -12,7 +12,6 @@ derived for display.
 
 from __future__ import annotations
 
-import csv
 import io
 import logging
 from calendar import monthrange
@@ -25,6 +24,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from src import config
 from src.analysis import prompt_composition, session_diagnostics
 from src.analysis.model_labels import ModelLabels
+from src.safe_files.safe_export import safe_csv_writer
 from src.sources import cli_parser, discovery, vscode_parser
 from src.sources.vscode_parser import RequestRecord
 from src.store import read_model
@@ -835,7 +835,7 @@ def export_csv(records: List[RequestRecord], period: str = "all") -> str:
         key=lambda r: r.ts,
     )
     buf = io.StringIO()
-    writer = csv.writer(buf, lineterminator="\n")
+    writer = safe_csv_writer(buf, lineterminator="\n")
     writer.writerow(_CSV_COLUMNS)
     for r in rows:
         writer.writerow([

@@ -802,7 +802,7 @@ def get_sessions(records: List[RequestRecord], period: str = "all", rows: Option
     for r in in_period:
         by_session[(r.ide, r.session_id)].append(r)
     for row in rows:
-        row.update(context_window.stats(by_session.get((row["ide"], row["session_id"]), [])))
+        row.update(context_window.stats(by_session[(row["ide"], row["session_id"])]))
     return session_diagnostics.attach_flags(rows, in_period)
 
 

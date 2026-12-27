@@ -391,13 +391,6 @@
     <div class="chart-wrap"><canvas id="chart-efficiency"></canvas></div>
     <h3 class="chart-title">Cache read / write</h3>
     <div class="chart-wrap"><canvas id="chart-cache"></canvas></div>
-    <h3 class="chart-title">Context window use</h3>
-    <p class="footnote">Median and peak share of the model's window filled by one call; the dashed lines mark 20% and 30%. A request with no known figure is left out, never counted as 0.</p>
-    <div class="context-filters">
-      <select data-track="context-filter-model" class="select-native" id="context-model" aria-label="Context model"><option value="">All models</option></select>
-      <select data-track="context-filter-project" class="select-native" id="context-project" aria-label="Context project"><option value="">All projects</option></select>
-    </div>
-    <div class="chart-wrap"><canvas id="chart-context"></canvas></div>
   </section>
 
   <!-- Prompt composition -->
@@ -574,9 +567,6 @@
     </form>
     <div id="sd-diagnostics" data-surface="drill.session-diagnostics" hidden></div>
     <div id="sd-mix"></div>
-    <h3 class="chart-title">Context window use</h3>
-    <p class="footnote" id="sd-context-note"></p>
-    <div class="chart-wrap" id="sd-context-wrap" hidden><canvas id="sd-context-chart"></canvas></div>
     <h3 class="chart-title">Requests</h3>
     <div class="card action-list"><ul class="action-rows" id="sd-requests"></ul></div>
     <div class="detail-actions">

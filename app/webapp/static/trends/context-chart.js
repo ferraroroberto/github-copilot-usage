@@ -111,6 +111,26 @@ export function paintContextFilters($, state) {
   });
 }
 
+const TREND_MARKUP = `
+    <h3 class="chart-title">Context window use</h3>
+    <p class="footnote">Median and peak share of the model's window filled by one call; the dashed lines mark 20% and 30%. A request with no known figure is left out, never counted as 0.</p>
+    <div class="context-filters">
+      <select data-track="context-filter-model" class="select-native" id="context-model" aria-label="Context model"><option value="">All models</option></select>
+      <select data-track="context-filter-project" class="select-native" id="context-project" aria-label="Context project"><option value="">All projects</option></select>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-context"></canvas></div>`;
+
+const SESSION_MARKUP = `
+    <h3 class="chart-title">Context window use</h3>
+    <p class="footnote" id="sd-context-note"></p>
+    <div class="chart-wrap" id="sd-context-wrap" hidden><canvas id="sd-context-chart"></canvas></div>`;
+
+/** Add the trend chart to the charts card and the session's curve to its sheet. */
+export function mountContext($) {
+  $('charts-card').insertAdjacentHTML('beforeend', TREND_MARKUP);
+  $('sd-mix').insertAdjacentHTML('afterend', SESSION_MARKUP);
+}
+
 let sessionChart = null;
 
 /** One session's context %, request by request; hidden when no request has a figure. */

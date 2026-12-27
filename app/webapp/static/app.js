@@ -39,7 +39,7 @@ import { DEFAULT_PERIOD, DEFAULT_SORT, initFilters } from './sessions/filters.js
 import { createLoadToast } from './shared/load-toast.js';
 import { initSessionName } from './sessions/session-name.js';
 import { fetchTrend, initTimeline, render as renderTimeline, trendKey } from './trends/timeline.js';
-import { renderSessionContext } from './trends/context-chart.js';
+import { mountContext, renderSessionContext } from './trends/context-chart.js';
 import { cacheLine, fmtNum, fmtTok, tokBreakdown, unknownTokensNote } from './shared/tokens.js';
 
 // Before the first request: a device that is not this PC meets the sign-in sheet on its first 401.
@@ -798,6 +798,7 @@ const nav = initNavTabs({
 });
 initSections(document.querySelector('main.app'));
 const showSessionName = initSessionName({ jsonApi, showToast: toast, reopen: openSession, refresh });
+mountContext($);
 initTimeline({ state, jsonApi, setPeriod, renderCharts, showToast: toast });
 
 // A reload or a shared link keeps the period or focus the address names.

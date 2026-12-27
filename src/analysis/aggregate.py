@@ -427,23 +427,6 @@ def get_summary(records: List[RequestRecord], period: str = "today") -> dict:
     by_mode = group_by(lambda r: r.mode or "unknown", "mode")
     by_ide = group_by(lambda r: r.ide, "ide")
 
-    by_project_groups: Dict[str, Dict[str, Any]] = {}
-    for r in in_period:
-        g = by_project_groups.get(r.project_key)
-        if g is None:
-            g = by_project_groups[r.project_key] = {
-                "project_key": r.project_key,
-                "project": r.project_name,
-                "project_path": r.project_path,
-                **_blank(),
-            }
-        _add(g, r)
-    by_project = sorted(
-        (finish_totals(g) for g in by_project_groups.values()),
-        key=lambda x: (x["credits"], x["requests"]),
-        reverse=True,
-    )
-
     series, window = _time_series(records, period, today, labels, 0, start)
     return {
         "period": period,
@@ -457,7 +440,7 @@ def get_summary(records: List[RequestRecord], period: str = "today") -> dict:
         "by_model": by_model,
         "model_meta": labels.meta(),
         "by_mode": by_mode,
-        "by_project": by_project,
+        "by_project": _by_project(in_period),
         "by_ide": by_ide,
         "prompt_mix": prompt_mix(in_period),
         "time_series": series,
@@ -482,6 +465,26 @@ def get_trends(
         model, project,
     )
     return {"period": period, "time_series": series, "trend_window": window}
+
+
+def _by_project(records: List[RequestRecord]) -> List[dict]:
+    """One row per project, most expensive first."""
+    by_project_groups: Dict[str, Dict[str, Any]] = {}
+    for r in records:
+        g = by_project_groups.get(r.project_key)
+        if g is None:
+            g = by_project_groups[r.project_key] = {
+                "project_key": r.project_key,
+                "project": r.project_name,
+                "project_path": r.project_path,
+                **_blank(),
+            }
+        _add(g, r)
+    return sorted(
+        (finish_totals(g) for g in by_project_groups.values()),
+        key=lambda x: (x["credits"], x["requests"]),
+        reverse=True,
+    )
 
 
 def _context_options(records: List[RequestRecord], labels: ModelLabels) -> Dict[str, List[dict]]:

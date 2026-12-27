@@ -38,7 +38,8 @@ import { initSections } from './shared/sections.js';
 import { DEFAULT_PERIOD, DEFAULT_SORT, initFilters } from './sessions/filters.js';
 import { createLoadToast } from './shared/load-toast.js';
 import { initSessionName } from './sessions/session-name.js';
-import { fetchTrend, initTimeline, render as renderTimeline } from './trends/timeline.js';
+import { fetchTrend, initTimeline, render as renderTimeline, trendKey } from './trends/timeline.js';
+import { renderSessionContext } from './trends/context-chart.js';
 import { cacheLine, fmtNum, fmtTok, tokBreakdown, unknownTokensNote } from './shared/tokens.js';
 
 // Before the first request: a device that is not this PC meets the sign-in sheet on its first 401.
@@ -68,7 +69,9 @@ const state = {
   sessionsSort: DEFAULT_SORT,
   sessionsExpanded: false,
   trendOffset: 0,       // how many trend windows back the charts are stepped
-  trend: null,          // the older window fetched for that offset; null while the latest is open
+  trend: null,          // the window fetched for that offset or context filter; null while the summary's is open
+  contextModel: '',     // the model the context trend is narrowed to; '' is every model
+  contextProject: '',   // the project it is narrowed to; '' is every project
   returnPeriod: null,   // the period a focused date range goes back to
 };
 
@@ -216,7 +219,7 @@ let lastLoadedAt = 0;   // when a load last succeeded; 0 until the first one lan
 // Only a period the user switched to announces itself; a poll or a refresh-menu load stays quiet.
 async function refresh({ announce = false } = {}) {
   const period = encodeURIComponent(state.period);
-  const offset = state.trendOffset;
+  const key = trendKey(state);
   const seq = ++loadSeq;
   loadsInFlight += 1;
   if (announce) loadToast.begin(seq);
@@ -231,7 +234,7 @@ async function refresh({ announce = false } = {}) {
       drawnSeq = seq;
       state.summary = summary;
       state.sessions = sessions;
-      if (offset === state.trendOffset) state.trend = trend;
+      if (key === trendKey(state)) state.trend = trend;
       render();
       lastLoadedAt = Date.now();
       paintFreshness(new Date());
@@ -489,6 +492,7 @@ async function openSession(sid) {
     </div>`).join('') : '';
 
   renderRequestList($('sd-requests'), detail.requests_detail || [], { fmtTime, fmtCredits });
+  renderSessionContext({ $, currentTheme, cssVar, fmtDay, fmtTime }, detail);
 
   if (!$('session-dialog').open) $('session-dialog').showModal();
 }

@@ -11,6 +11,7 @@
 import { actionRowHtml, esc, splitMeta } from '../shared/rows.js';
 import { commitUrl, composeUrl } from '../shared/url-state.js';
 import { flagChips } from '../overview/insights.js';
+import { contextWords } from '../trends/context-chart.js';
 
 const PREVIEW = 12;
 
@@ -32,8 +33,8 @@ function rowHtml(s, { fmtCredits, fmtNum, fmtDay, fmtTime }) {
   const when = fmtDay(s.last_ts) + ' ' + span(s, fmtTime);
   // Most telling words first: a phone width cuts the line from the right.
   const words = use
-    ? [fmtNum(use.requests) + ' of ' + fmtNum(s.requests) + ' req', s.project, when, s.ide]
-    : [s.project, when, fmtNum(s.requests) + ' req', s.ide];
+    ? [fmtNum(use.requests) + ' of ' + fmtNum(s.requests) + ' req', contextWords(s), s.project, when, s.ide]
+    : [contextWords(s), s.project, when, fmtNum(s.requests) + ' req', s.ide];
   if (s.estimated_requests) words.push('estimated');
   let figure = fmtCredits(s.credits) + ' cr';
   // A model none of whose requests billed has no spend figure, which is not the same as zero.

@@ -9,6 +9,7 @@
 /* global Chart */
 
 import { seriesColor } from '../breakdown/models.js';
+import { contextTrendConfig, paintContextFilters } from './context-chart.js';
 import { currentTrend, focusBucket } from './timeline.js';
 
 const COVERAGE_NOTE = {
@@ -228,6 +229,14 @@ function drawCache(env, held, ts, labels) {
   });
 }
 
+// A tap focuses the bucket as on the other charts.
+function drawContext(env, held, ts, labels) {
+  paintContextFilters(env.$, env.state);
+  const { onClick } = commonOptions(env, ts, {});
+  mount(env, held, 'context', 'chart-context',
+    contextTrendConfig(env, ts, labels, (items) => coverageFooter(items, ts), onClick));
+}
+
 const tokenLabel = ({ fmtTok }) => (ctx) => ' ' + ctx.dataset.label + ': ' + fmtTok(ctx.parsed.y);
 
 // Returns the function that (re)draws every chart from the current trend.
@@ -246,5 +255,6 @@ export function createCharts(env) {
     drawTokens(env, held, ts, labels);
     drawEfficiency(env, held, ts, labels);
     drawCache(env, held, ts, labels);
+    drawContext(env, held, ts, labels);
   };
 }

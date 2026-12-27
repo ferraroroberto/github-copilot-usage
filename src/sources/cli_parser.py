@@ -131,6 +131,7 @@ def _record(
     elapsed_ms: Optional[int],
     usage_source: str,
     estimated: bool,
+    context_tokens: Optional[int] = None,
 ) -> RequestRecord:
     key, name, path = _project(cwd)
     cache_read, cache_write = usage.cache_read_tokens, usage.cache_write_tokens
@@ -165,6 +166,7 @@ def _record(
         cache_write_tokens=cache_write,
         usage_source=usage_source,
         usage_estimated=estimated,
+        context_tokens=context_tokens,
     )
 
 
@@ -180,6 +182,15 @@ def _call_uncached(call: cli_session_store.UsageCall) -> Optional[int]:
     if call.input_tokens is None:
         return None
     return max(call.input_tokens - (call.cache_read_tokens or 0) - (call.cache_write_tokens or 0), 0)
+
+
+def _call_context(call: cli_session_store.UsageCall) -> Optional[int]:
+    """One call's whole prompt, cached included; the store's ``input_tokens`` already is that total."""
+    if call.input_tokens is not None:
+        return call.input_tokens or None
+    if call.uncached_input_tokens is None:
+        return None
+    return call.uncached_input_tokens + (call.cache_read_tokens or 0) + (call.cache_write_tokens or 0) or None
 
 
 def _store_records(store: StoreSnapshot, session_state_dir: Path) -> List[RequestRecord]:
@@ -211,6 +222,7 @@ def _store_records(store: StoreSnapshot, session_state_dir: Path) -> List[Reques
             _parse_ts(turn[0] if turn and turn[0] else first_call),
             turn[1] if turn else "",
             usage, sum(durations) if durations else None, "session-store", False,
+            max((v for v in map(_call_context, calls) if v is not None), default=None),
         ))
     return records
 

@@ -575,7 +575,7 @@ surfaces:
       - the Sessions tab
     holds:
       - a count in the heading
-      - one row per session with its project, peak and average context use, time span, request count, editor, credits and flag chips
+      - one row per session with its project, peak and average context use (a line above the list reads the figure), time span, request count, editor, credits and flag chips
       - Show all, or Show fewer
       - "with a model chosen: a line naming it, and each row's requests as \"that model's of the session's\" and its credits for that model, or unbilled"
     does:

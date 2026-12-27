@@ -15,11 +15,12 @@ const CHART_FONT = 12;
 
 export const fmtPct = (v) => (v === null || v === undefined ? '—' : v + '%');
 
-// "ctx 34% peak, 12% avg" for a list row, short enough for a phone; "ctx unknown" with no figure.
+// "ctx 34/12%" (peak/average) for a list row, short enough to leave a phone room for the project;
+// "ctx unknown" with no figure.
 export function contextWords(s) {
   return s.context_peak_pct === null || s.context_peak_pct === undefined
     ? 'ctx unknown'
-    : 'ctx ' + fmtPct(s.context_peak_pct) + ' peak, ' + fmtPct(s.context_avg_pct) + ' avg';
+    : 'ctx ' + Math.round(s.context_peak_pct) + '/' + Math.round(s.context_avg_pct) + '%';
 }
 
 export function contextSummary(s) {

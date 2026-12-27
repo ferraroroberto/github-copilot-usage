@@ -15,6 +15,8 @@ import { contextWords } from '../trends/context-chart.js';
 
 const PREVIEW = 12;
 
+const CONTEXT_KEY = '<p class="footnote">ctx: share of the model’s context window used, peak/average.</p>';
+
 const MODEL_FILTER = `
   <div class="filters-group">
     <label class="filters-label" for="filters-model">Model</label>
@@ -50,6 +52,7 @@ function rowHtml(s, { fmtCredits, fmtNum, fmtDay, fmtTime }) {
 export function initSessions({ $, state, openSession, fmtCredits, fmtNum, fmtDay, fmtTime, onModelChange }) {
   let optionsHtml = '';
   $('sessions-sort').closest('.filters-group').insertAdjacentHTML('afterend', MODEL_FILTER);
+  $('session-list').insertAdjacentHTML('beforebegin', CONTEXT_KEY);
 
   const answer = () => state.sessions || { model: '', models: [], sessions: [] };
 

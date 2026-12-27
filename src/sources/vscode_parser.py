@@ -74,6 +74,9 @@ class RequestRecord:
     # | unavailable (the CLI recorded no input or output tokens for it)
     usage_source: str = ""
     usage_estimated: bool = False   # True = allocated from session/checkpoint totals, not measured per prompt
+    # Prompt tokens, cached included, of the largest single model call; None where no single
+    # call is recorded. prompt_tokens sums a request's calls, so it cannot say how full a window was.
+    context_tokens: Optional[int] = None
     # Set only on the read-time copy of a renamed session: the title the log itself carried.
     parsed_title: str = ""
 
@@ -414,6 +417,7 @@ def parse_session_file(
                 model_requested=str(req.get("modelId") or ""),
                 model=_resolved_model(req),
                 prompt_tokens=optional_int(prompt_tokens),
+                context_tokens=optional_int(prompt_tokens),
                 completion_tokens=optional_int(completion_tokens),
                 credits=float(credits) if credits is not None else None,
                 elapsed_ms=int(req["elapsedMs"]) if isinstance(req.get("elapsedMs"), (int, float)) else None,

@@ -29,7 +29,7 @@ def _record(n: int, **over) -> RequestRecord:
         ts=TODAY_NOON - timedelta(minutes=30 - n), message="prompt %02d" % n, mode="agent",
         model_requested="auto", model="gpt-5-mini", prompt_tokens=10_000 + 2_000 * n, completion_tokens=300,
         credits=1.0, elapsed_ms=1500, cache_read_tokens=4_000, cache_write_tokens=500,
-        usage_source="vscode",
+        usage_source="vscode", context_tokens=80_000 + 2_000 * n,
         prompt_details=[{"category": "System", "label": "Tool Definitions", "percentageOfPrompt": 60}],
     )
     fields.update(over)
@@ -82,6 +82,9 @@ def test_requests_open_in_place_with_every_bucket_and_the_sheet_lists_prompt_gro
 
     # a tap opens a measured request: every bucket and the full prompt, no hover
     assert page.locator("#sd-req-0").is_hidden()
+    # gpt-5-mini has a 400,000 window: 80,000 to 90,000 tokens are 20% to 22.5%.
+    assert "Context peak 22.5%" in page.locator("#sd-context-note").inner_text()
+    assert page.evaluate("Chart.getChart('sd-context-chart').data.datasets[0].data.length") == 6
     page.locator("#sd-requests button[data-req='0']").click()
     assert page.locator("#sd-requests button[data-req='0']").get_attribute("aria-expanded") == "true"
     facts = _facts(page, 0)

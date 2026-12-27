@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "scripts/tray_lifecycle.ps1", "counts": {"port-literal": 1}}
+  ]
+}

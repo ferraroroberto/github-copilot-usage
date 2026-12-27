@@ -108,6 +108,7 @@ def synthetic_records(now: datetime) -> List[RequestRecord]:
                 model_requested="auto",
                 model=model,
                 prompt_tokens=tokens,
+                context_tokens=tokens * (3 + n % 5),
                 completion_tokens=300 + 40 * n,
                 credits=None if (s + n) % 17 == 16 else credits,
                 elapsed_ms=2_000 + 350 * n,

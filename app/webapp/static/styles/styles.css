@@ -458,6 +458,9 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .trend-nav { display: flex; flex-wrap: wrap; gap: var(--gutter); }
 .trend-nav .button-surface { min-width: 72px; }
 .chart-wrap canvas { cursor: pointer; }
+.context-filters { display: flex; flex-wrap: wrap; gap: var(--gutter); margin-bottom: 8px; }
+.context-filters .select-native { flex: 1 1 140px; min-width: 0; }
+#sd-context-wrap canvas { cursor: default; }
 
 /* ---- inline form controls ----
  * An input or select has no ::before to grow its hit area, and the vendored recipes reach the

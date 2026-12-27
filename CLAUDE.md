@@ -51,6 +51,8 @@ That runs `compileall -q app src tests`, `pytest -q` (the unit suite, then the b
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
 - `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`.
+- `[port_host_ratchet]`: `docs/ratchets/machine/port-host-ratchet.md`. Local: `src/config.py` is the one resolver.
+- `[clean_tree_ratchet]`: `docs/ratchets/machine/clean-tree-ratchet.md`. Local: the smoke is `scripts/clean_tree_smoke.py`, a disposable start isolated from this PC.
 
 There is no CI — the gate is local. For changes with a runtime surface, additionally hit `/api/summary?period=all` on a running instance and load `/` in a browser (both themes) before calling it done.
 

@@ -162,7 +162,7 @@ def test_the_trend_steps_through_older_windows_and_a_bucket_tap_focuses_the_dash
     assert page.locator("#trend-newer").is_enabled()
     # The tokens-per-credit and cache charts are drawn from the same window as the credits chart.
     older_labels = page.evaluate("Chart.getChart('chart-credits').data.labels")
-    for chart in ("chart-efficiency", "chart-cache"):
+    for chart in ("chart-efficiency", "chart-cache", "chart-context"):
         assert page.locator("#" + chart).is_visible()
         assert page.evaluate("id => Chart.getChart(id).data.labels", chart) == older_labels
     # Efficiency is bars in the "Tokens in" blue edge and fill; a bucket with no credits is empty, not zero.
@@ -173,6 +173,10 @@ def test_the_trend_steps_through_older_windows_and_a_bucket_tap_focuses_the_dash
         " zero: d.data.filter((v) => v === 0).length}; })()"
     )
     assert eff == {"type": "bar", "same": True, "zero": 0}
+    # A context filter reads the same window again, narrowed, and leaves the other charts alone.
+    with page.expect_response(lambda r: "/api/trends?" in r.url and "model=gpt-5-mini" in r.url):
+        page.select_option("#context-model", "gpt-5-mini")
+    assert page.evaluate("Chart.getChart('chart-credits').data.labels") == older_labels
     page.click("#trend-latest")
     page.wait_for_function("document.querySelector('#trend-latest').disabled === true")
     assert page.locator("#trend-range").inner_text() == latest_range

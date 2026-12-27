@@ -84,6 +84,8 @@ surfaces:
     area: chrome
     title: Page header
     root: data-surface
+    walk:
+      state: initial
     reach:
       - every tab, at the top
     holds:
@@ -109,6 +111,8 @@ surfaces:
     area: chrome
     title: Refresh menu
     root: data-surface
+    walk:
+      trigger: "#menu-btn"
     reach:
       - the freshness readout
       - Arrow Down or Up on the readout
@@ -130,6 +134,8 @@ surfaces:
     area: chrome
     title: Period control
     root: data-surface
+    walk:
+      state: initial
     reach:
       - below the header, on every tab
     holds:
@@ -151,6 +157,9 @@ surfaces:
     area: chrome
     title: Focus bar
     root: data-surface
+    walk:
+      from: trends.charts
+      trigger: "#chart-credits"
     reach:
       - tapping a bar in a Trends chart
     holds:
@@ -167,6 +176,8 @@ surfaces:
     area: chrome
     title: Coverage note
     root: data-surface
+    walk:
+      state: start-date-cuts-period
     reach:
       - appears under the period control when a telemetry start date cuts into the period
     holds:
@@ -180,6 +191,8 @@ surfaces:
     area: chrome
     title: Navigation
     root: data-surface
+    walk:
+      state: initial
     reach:
       - every tab
     holds:
@@ -203,6 +216,8 @@ surfaces:
     area: chrome
     title: Page footer
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the bottom of every tab
     holds:
@@ -219,6 +234,9 @@ surfaces:
     area: chrome
     title: Restart sheet
     root: data-surface
+    walk:
+      from: chrome.footer
+      trigger: "#buildReadout"
     reach:
       - the build line in the page footer
     holds:
@@ -233,6 +251,8 @@ surfaces:
     area: chrome
     title: Startup update prompt
     root: data-surface
+    walk:
+      state: update-pending
     reach:
       - the page load that follows a server start, when the checkout is behind its remote
     holds:
@@ -249,6 +269,8 @@ surfaces:
     area: chrome
     title: Sign-in sheet
     root: data-surface
+    walk:
+      state: remote-signed-out
     reach:
       - the first request a device other than this PC makes with no session
     holds:
@@ -264,6 +286,9 @@ surfaces:
     area: chrome
     title: Toast
     root: data-surface
+    walk:
+      from: chrome.refresh-menu
+      trigger: ".row-menu-item"
     reach:
       - every save, refresh, cache clear and failed write
       - a period switch still loading after half a second
@@ -281,6 +306,8 @@ surfaces:
     area: overview
     title: Overview tab
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the Overview nav tab
       - the first visit
@@ -299,6 +326,8 @@ surfaces:
     area: overview
     title: Stat tiles
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the top of the Overview tab
     holds:
@@ -316,6 +345,8 @@ surfaces:
     area: overview
     title: Billing cycle
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the Overview tab
     holds:
@@ -333,6 +364,8 @@ surfaces:
     area: overview
     title: Insights
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the Overview tab
     holds:
@@ -357,6 +390,8 @@ surfaces:
     area: overview
     title: Official GitHub billing
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the Overview tab
     holds:
@@ -375,6 +410,8 @@ surfaces:
     area: overview
     title: Data sources
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the Overview tab
     holds:
@@ -389,6 +426,8 @@ surfaces:
     area: trends
     title: Trends tab
     root: data-surface
+    walk:
+      trigger: "#tab-trends"
     reach:
       - the Trends nav tab
     holds:
@@ -401,6 +440,8 @@ surfaces:
     area: trends
     title: Charts
     root: data-surface
+    walk:
+      trigger: "#tab-trends"
     reach:
       - the Trends tab
     holds:
@@ -431,6 +472,8 @@ surfaces:
     title: Bar tap
     root:
       none: a gesture on the charts' canvas, which has no element per bar
+    walk:
+      none: a gesture on the chart canvas; what it opens is chrome.focus-bar
     reach:
       - tapping or clicking inside a chart's plot area
     does:
@@ -446,6 +489,8 @@ surfaces:
     title: Chart tooltip
     root:
       none: drawn on the canvas by the chart library
+    walk:
+      none: drawn on the canvas on hover; no element to open or find
     reach:
       - hovering a bar, or touching one on a phone
     holds:
@@ -461,6 +506,8 @@ surfaces:
     area: trends
     title: Where your prompt tokens go
     root: data-surface
+    walk:
+      trigger: "#tab-trends"
     reach:
       - the Trends tab
     holds:
@@ -480,6 +527,8 @@ surfaces:
     area: breakdown
     title: Breakdown tab
     root: data-surface
+    walk:
+      trigger: "#tab-breakdown"
     reach:
       - the Breakdown nav tab
     holds:
@@ -495,6 +544,8 @@ surfaces:
     area: breakdown
     title: By model
     root: data-surface
+    walk:
+      trigger: "#tab-breakdown"
     reach:
       - the Breakdown tab
     holds:
@@ -517,6 +568,9 @@ surfaces:
     area: breakdown
     title: By model, empty
     root: data-surface
+    walk:
+      state: empty-period
+      from: breakdown.pane
     reach:
       - a period with no usage
     holds:
@@ -531,6 +585,8 @@ surfaces:
     area: breakdown
     title: By project
     root: data-surface
+    walk:
+      trigger: "#tab-breakdown"
     reach:
       - the Breakdown tab
     holds:
@@ -546,6 +602,9 @@ surfaces:
     area: breakdown
     title: By project, empty
     root: data-surface
+    walk:
+      state: empty-period
+      from: breakdown.pane
     reach:
       - a period with no usage
     holds:
@@ -559,6 +618,8 @@ surfaces:
     area: sessions
     title: Sessions tab
     root: data-surface
+    walk:
+      trigger: "#tab-sessions"
     reach:
       - the Sessions nav tab
     holds:
@@ -571,6 +632,8 @@ surfaces:
     area: sessions
     title: Sessions
     root: data-surface
+    walk:
+      trigger: "#tab-sessions"
     reach:
       - the Sessions tab
     holds:
@@ -596,6 +659,9 @@ surfaces:
     area: sessions
     title: Sessions filters and sort
     root: data-surface
+    walk:
+      from: sessions.pane
+      trigger: "#filters-btn"
     reach:
       - the Filters & sort button beside the period control, on the Sessions tab
     holds:
@@ -619,6 +685,9 @@ surfaces:
     area: sessions
     title: Sessions, empty
     root: data-surface
+    walk:
+      state: empty-period
+      from: sessions.pane
     reach:
       - a period with no sessions
       - a model no session of the period used
@@ -634,6 +703,8 @@ surfaces:
     area: sessions
     title: Requests entry
     root: data-surface
+    walk:
+      trigger: "#tab-sessions"
     reach:
       - the Sessions tab
     holds:
@@ -650,6 +721,9 @@ surfaces:
     area: drill
     title: Session sheet
     root: data-surface
+    walk:
+      from: sessions.list
+      trigger: "#session-list .action-row-main"
     reach:
       - a row in Sessions, in the request explorer or in the context drill-down
       - an insight about one session
@@ -683,6 +757,9 @@ surfaces:
     area: drill
     title: Session rename
     root: data-surface
+    walk:
+      from: sessions.list
+      trigger: "#session-list .action-row-main"
     reach:
       - the Name row of the session sheet
     holds:
@@ -703,6 +780,9 @@ surfaces:
     area: drill
     title: Session diagnostics
     root: data-surface
+    walk:
+      from: sessions.list
+      trigger: "#session-list .action-row-main"
     reach:
       - the session sheet, when the session has a logged prompt size
     holds:
@@ -720,6 +800,9 @@ surfaces:
     area: drill
     title: Context drill-down
     root: data-surface
+    walk:
+      from: trends.mix
+      trigger: "#context-open"
     reach:
       - Who drives this?
       - a label row in Where your prompt tokens go
@@ -751,6 +834,9 @@ surfaces:
     area: drill
     title: Context items
     root: data-surface
+    walk:
+      from: trends.mix
+      trigger: "#context-open"
     reach:
       - the context drill-down, above Projects
     holds:
@@ -764,6 +850,9 @@ surfaces:
     area: drill
     title: Context drill-down, empty
     root: data-surface
+    walk:
+      state: context-read-failed
+      from: trends.mix
     reach:
       - the context drill-down, when no breakdown is recorded for the label or the read failed
     holds:
@@ -773,6 +862,9 @@ surfaces:
     area: drill
     title: Request explorer
     root: data-surface
+    walk:
+      from: sessions.requests-entry
+      trigger: "#requests-open"
     reach:
       - Search requests
       - a project, a model or a period row from an insight or the context drill-down
@@ -809,6 +901,9 @@ surfaces:
     area: drill
     title: Request filters
     root: data-surface
+    walk:
+      from: drill.requests
+      trigger: "#rq-filter-box:not([open]) > summary, #rq-filter-box[open] .rq-label"
     reach:
       - the Filters disclosure of the request explorer
     holds:
@@ -826,6 +921,9 @@ surfaces:
     area: drill
     title: Requests, loading
     root: data-surface
+    walk:
+      state: requests-read-pending
+      from: sessions.requests-entry
     reach:
       - the first load of the request explorer
     holds:
@@ -837,6 +935,9 @@ surfaces:
     area: drill
     title: Requests, empty
     root: data-surface
+    walk:
+      state: no-matching-requests
+      from: sessions.requests-entry
     reach:
       - a query that matches nothing
     holds:
@@ -846,6 +947,9 @@ surfaces:
     area: drill
     title: Requests, error
     root: data-surface
+    walk:
+      state: requests-read-failed
+      from: sessions.requests-entry
     reach:
       - a failed read
     holds:
@@ -859,6 +963,8 @@ surfaces:
     area: settings
     title: Settings page
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - the header gear
     holds:
@@ -885,6 +991,8 @@ surfaces:
     area: settings
     title: Display
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings
     holds:
@@ -899,6 +1007,8 @@ surfaces:
     area: settings
     title: Billing cycle
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings
     holds:
@@ -916,6 +1026,8 @@ surfaces:
     area: settings
     title: Models
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings
     holds:
@@ -930,6 +1042,8 @@ surfaces:
     area: settings
     title: Data structure group
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings, Data structure
     holds:
@@ -949,6 +1063,9 @@ surfaces:
     area: settings
     title: Data structure sheet
     root: data-surface
+    walk:
+      from: settings.data-structure
+      trigger: "#dataStructure .data-structure-row"
     reach:
       - Settings, Data structure, a database
     holds:
@@ -967,6 +1084,8 @@ surfaces:
     area: settings
     title: Data sources
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings
     holds:
@@ -993,6 +1112,8 @@ surfaces:
     area: settings
     title: Alerts
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings, while the pace alert block is on
     holds:
@@ -1011,6 +1132,8 @@ surfaces:
     area: settings
     title: Available features
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings
     holds:
@@ -1029,6 +1152,8 @@ surfaces:
     area: settings
     title: Security
     root: data-surface
+    walk:
+      trigger: "#settings-btn"
     reach:
       - Settings
     holds:
@@ -1050,6 +1175,9 @@ surfaces:
     area: settings
     title: Set password sheet
     root: data-surface
+    walk:
+      from: shared.security
+      trigger: "#securityPasswordRow"
     reach:
       - Settings, Security, Password
     holds:
@@ -1068,6 +1196,9 @@ surfaces:
     area: settings
     title: Extra storage roots sheet
     root: data-surface
+    walk:
+      from: settings.sources
+      trigger: "#roots-open"
     reach:
       - Settings → Extra storage roots
     holds:
@@ -1083,6 +1214,9 @@ surfaces:
     area: settings
     title: Models sheet
     root: data-surface
+    walk:
+      from: settings.models
+      trigger: "#models-open"
     reach:
       - Settings → Merge and colour
     holds:

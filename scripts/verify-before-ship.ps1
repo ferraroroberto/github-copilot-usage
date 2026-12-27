@@ -74,6 +74,13 @@
                              email address, the owner's handle or a word from the
                              machine-local term list in a tracked file, against the
                              baseline; no term list to read is exit 3, a failure
+     18. design lint and security ratchets - fleet_ratchets.design_lint_ratchet (run after
+                             stage 13) and fleet_ratchets.security_ratchet; exit 3 is a failure
+     19. port host ratchet     - fleet_ratchets.port_host_ratchet: a port or machine-local host
+                             literal outside src/config.py, against the baseline; exit 3 is a failure
+     20. clean tree ratchet    - fleet_ratchets.clean_tree_ratchet: a disposable start of the server
+                             (scripts/clean_tree_smoke.py) that leaves `git status` changed, against
+                             the baseline; exit 3 is a failure
 
     Verdict line: the last line on stdout is `GATE-RESULT: PASS` or
     `GATE-RESULT: FAIL`, on every path that can still run code. Never pipe the
@@ -207,6 +214,8 @@ Invoke-Stage "install standard ratchet" { & $py -m fleet_ratchets.install_standa
 Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
 Invoke-Stage "personal data ratchet" { & $py -m fleet_ratchets.personal_data_ratchet }
 Invoke-Stage "security ratchet" { & $py -m fleet_ratchets.security_ratchet }
+Invoke-Stage "port host ratchet" { & $py -m fleet_ratchets.port_host_ratchet }
+Invoke-Stage "clean tree ratchet" { & $py -m fleet_ratchets.clean_tree_ratchet }
 
 Write-Host ""
 Write-Host "[PASS] all checks green - safe to ship." -ForegroundColor Green

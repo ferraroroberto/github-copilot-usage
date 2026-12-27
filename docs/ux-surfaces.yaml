@@ -411,8 +411,10 @@ surfaces:
       - the tokens in and out chart
       - the Efficiency chart, effective tokens per credit as bars, with a one-line note
       - the cache read and write chart
+      - the context window chart, median and peak per bucket with 20% and 30% marks, under a model and a project select
     does:
       - Older, Newer and Latest step through earlier windows of the same period
+      - the model and project selects narrow the context window chart only
     states:
       - the step buttons are dimmed at the ends of the history
       - the step buttons are hidden while a bucket is focused
@@ -573,7 +575,7 @@ surfaces:
       - the Sessions tab
     holds:
       - a count in the heading
-      - one row per session with its project, time span, request count, editor, credits and flag chips
+      - one row per session with its project, peak and average context use (a line above the list reads the figure), time span, request count, editor, credits and flag chips
       - Show all, or Show fewer
       - "with a model chosen: a line naming it, and each row's requests as \"that model's of the session's\" and its credits for that model, or unbilled"
     does:
@@ -657,8 +659,9 @@ surfaces:
       - the rename row
       - the diagnostics block
       - the prompt composition of the session
+      - the context window use of the session, a summary line and its curve request by request, the line saying unknown when no request has a figure
       - a list of requests, each a row with the prompt, time, model, tokens in and out and credits
-      - "under a request that is opened: the requested and used model, mode, input volume, context processed, uncached input, cache read, cache write, output, credits and time taken, the stored prompt in full, and the names of its attached files, tools and attachments when it logged any"
+      - "under a request that is opened: the requested and used model, mode, input volume, context processed, uncached input, cache read, cache write, output, credits, context used and time taken, the stored prompt in full, and the names of its attached files, tools and attachments when it logged any"
       - Save name
     does:
       - the close button and Esc close it

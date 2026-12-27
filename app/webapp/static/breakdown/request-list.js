@@ -42,6 +42,7 @@ function facts(r, fmt) {
     ['Cache write', figure(r, r.cache_write_tokens)],
     ['Output', figure(r, r.completion_tokens)],
     ['Credits', credits],
+    ['Context used', r.context_pct === null || r.context_pct === undefined ? 'unknown' : r.context_pct + '%'],
     ['Took', took],
   ];
 }

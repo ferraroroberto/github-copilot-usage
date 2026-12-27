@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from src import config
-from src.analysis import prompt_composition, session_diagnostics
+from src.analysis import context_window, prompt_composition, session_diagnostics
 from src.analysis.model_labels import ModelLabels
 from src.safe_files.safe_export import safe_csv_writer
 from src.sources import cli_parser, discovery, vscode_parser
@@ -427,23 +427,6 @@ def get_summary(records: List[RequestRecord], period: str = "today") -> dict:
     by_mode = group_by(lambda r: r.mode or "unknown", "mode")
     by_ide = group_by(lambda r: r.ide, "ide")
 
-    by_project_groups: Dict[str, Dict[str, Any]] = {}
-    for r in in_period:
-        g = by_project_groups.get(r.project_key)
-        if g is None:
-            g = by_project_groups[r.project_key] = {
-                "project_key": r.project_key,
-                "project": r.project_name,
-                "project_path": r.project_path,
-                **_blank(),
-            }
-        _add(g, r)
-    by_project = sorted(
-        (finish_totals(g) for g in by_project_groups.values()),
-        key=lambda x: (x["credits"], x["requests"]),
-        reverse=True,
-    )
-
     series, window = _time_series(records, period, today, labels, 0, start)
     return {
         "period": period,
@@ -457,23 +440,63 @@ def get_summary(records: List[RequestRecord], period: str = "today") -> dict:
         "by_model": by_model,
         "model_meta": labels.meta(),
         "by_mode": by_mode,
-        "by_project": by_project,
+        "by_project": _by_project(in_period),
         "by_ide": by_ide,
         "prompt_mix": prompt_mix(in_period),
         "time_series": series,
         "trend_window": window,
+        "context_options": _context_options(records, labels),
         "top_sessions": build_sessions(in_period, labels)[:_TOP_SESSIONS],
         "budget": budget_status(records, today),
     }
 
 
-def get_trends(records: List[RequestRecord], period: str = "today", offset: int = 0) -> dict:
-    """The trend buckets ``offset`` windows before the latest one, with the window they cover."""
+def get_trends(
+    records: List[RequestRecord], period: str = "today", offset: int = 0, model: str = "", project: str = "",
+) -> dict:
+    """The trend buckets ``offset`` windows before the latest one, with the window they cover.
+
+    ``model`` (a group key or label) and ``project`` (a project key) narrow each bucket's
+    ``context`` figures only; every other figure stays over all records.
+    """
     period = normalize_period(period, "today")
     series, window = _time_series(
         records, period, date.today(), labels_for(records), max(int(offset), 0), telemetry_start(),
+        model, project,
     )
     return {"period": period, "time_series": series, "trend_window": window}
+
+
+def _by_project(records: List[RequestRecord]) -> List[dict]:
+    """One row per project, most expensive first."""
+    by_project_groups: Dict[str, Dict[str, Any]] = {}
+    for r in records:
+        g = by_project_groups.get(r.project_key)
+        if g is None:
+            g = by_project_groups[r.project_key] = {
+                "project_key": r.project_key,
+                "project": r.project_name,
+                "project_path": r.project_path,
+                **_blank(),
+            }
+        _add(g, r)
+    return sorted(
+        (finish_totals(g) for g in by_project_groups.values()),
+        key=lambda x: (x["credits"], x["requests"]),
+        reverse=True,
+    )
+
+
+def _context_options(records: List[RequestRecord], labels: ModelLabels) -> Dict[str, List[dict]]:
+    """The models and projects the context trend can be narrowed to, over the whole history."""
+    models = [{"value": g.key, "label": g.label} for g in labels.groups()]
+    projects = {r.project_key: r.project_name for r in records}
+    return {
+        "models": sorted(models, key=lambda o: o["label"].lower()),
+        "projects": sorted(
+            ({"value": k, "label": v} for k, v in projects.items()), key=lambda o: o["label"].lower(),
+        ),
+    }
 
 
 def prompt_mix(records: List[RequestRecord]) -> List[dict]:
@@ -582,7 +605,7 @@ def _bucket_totals(slots: Dict[str, dict]) -> Dict[str, Any]:
 
 def _time_series(
     records: List[RequestRecord], period: str, today: date, labels: ModelLabels,
-    offset: int, start: Optional[date],
+    offset: int, start: Optional[date], model: str = "", project: str = "",
 ) -> Tuple[List[dict], dict]:
     """Oldest-first buckets with per-model credits/tokens/requests, and the window they cover.
 
@@ -600,6 +623,8 @@ def _time_series(
         spans[b] = (first, min(_bucket_end(unit, b), clip_hi))
 
     bmap: Dict[date, Dict[str, dict]] = {b: {} for b in buckets}
+    context: Dict[date, List[RequestRecord]] = {b: [] for b in buckets}
+    wanted = labels.key(model) if model else ""
     earliest: Optional[date] = None
     for r in records:
         d = _local_date(r)
@@ -608,6 +633,8 @@ def _time_series(
         bk = _bucket_key(unit, d)
         if bk not in bmap or (focus and not _in_bounds(d, focus[0], focus[1])):
             continue
+        if (not wanted or labels.key(r.model) == wanted) and (not project or r.project_key == project):
+            context[bk].append(r)
         label = labels.label(r.model)
         slot = bmap[bk].get(label)
         if slot is None:
@@ -628,6 +655,7 @@ def _time_series(
             "end": spans[b][1].isoformat(),
             "coverage": span_coverage(spans[b][0], spans[b][1], start),
             "models": bmap[b],
+            "context": context_window.stats(context[b]),
             **_bucket_totals(bmap[b]),
         }
         for b in buckets
@@ -766,10 +794,15 @@ def records_in_period(records: List[RequestRecord], period: str) -> List[Request
 
 
 def get_sessions(records: List[RequestRecord], period: str = "all", rows: Optional[List[dict]] = None) -> List[dict]:
-    """The period's session rows with their flags; ``rows`` are the rows already built by a query."""
+    """The period's session rows with their flags and context figures; ``rows`` come from a query if built."""
     in_period = records_in_period(records, period)
     if rows is None:
         rows = build_sessions(in_period, labels_for(records))
+    by_session: Dict[Tuple[str, str], List[RequestRecord]] = defaultdict(list)
+    for r in in_period:
+        by_session[(r.ide, r.session_id)].append(r)
+    for row in rows:
+        row.update(context_window.stats(by_session[(row["ide"], row["session_id"])]))
     return session_diagnostics.attach_flags(rows, in_period)
 
 
@@ -781,6 +814,7 @@ def get_session_detail(records: List[RequestRecord], session_id: str) -> Optiona
     sess.sort(key=lambda r: r.ts)
     labels = labels_for(records)
     header = build_sessions(sess, labels)[0]
+    header.update(context_window.stats(sess))
     header["requests_detail"] = [
         {
             "request_id": r.request_id,
@@ -801,6 +835,9 @@ def get_session_detail(records: List[RequestRecord], session_id: str) -> Optiona
             ),
             "usage_source": r.usage_source,
             "usage_estimated": r.usage_estimated,
+            "context_tokens": r.context_tokens,
+            "context_window": context_window.window_for(r.model),
+            "context_pct": context_window.context_pct(r),
             "credits": r.credits,
             "usd": round(r.credits * USD_PER_CREDIT, 4) if r.credits is not None else None,
             "elapsed_ms": r.elapsed_ms,
@@ -824,6 +861,7 @@ _CSV_COLUMNS = [
     "request_id", "mode", "model", "model_requested", "prompt_tokens",
     "completion_tokens", "cache_read_tokens", "cache_write_tokens", "credits",
     "usd", "elapsed_ms", "error", "usage_source", "usage_estimated", "message",
+    "context_tokens", "context_window", "context_pct",
 ]
 
 
@@ -847,5 +885,6 @@ def export_csv(records: List[RequestRecord], period: str = "all") -> str:
             "" if r.credits is None else round(r.credits * USD_PER_CREDIT, 4),
             "" if r.elapsed_ms is None else r.elapsed_ms,
             int(r.error), r.usage_source, int(r.usage_estimated), r.message,
+            r.context_tokens, context_window.window_for(r.model), context_window.context_pct(r),
         ])
     return buf.getvalue()

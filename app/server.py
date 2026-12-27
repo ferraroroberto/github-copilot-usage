@@ -214,8 +214,10 @@ async def api_summary(
 async def api_trends(
     period: str = Query("week", description="today | week | month | cycle | all | range:YYYY-MM-DD..YYYY-MM-DD"),
     offset: int = Query(0, ge=0, le=520, description="how many whole windows before the latest"),
+    model: str = Query("", description="narrows the context figures to one model key"),
+    project: str = Query("", description="narrows the context figures to one project key"),
 ) -> dict:
-    return aggregate.get_trends(await _records(), period, offset)
+    return aggregate.get_trends(await _records(), period, offset, model, project)
 
 
 @app.get("/api/sessions")

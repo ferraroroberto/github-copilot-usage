@@ -20,10 +20,16 @@ export function currentTrend(state) {
   return state.trend || state.summary;
 }
 
-// The older window for the offset in state, or null when the latest one (already in the summary) is open.
+// What a fetched window depends on besides the period: the offset and the context filters.
+export function trendKey(state) {
+  return [state.trendOffset, state.contextModel, state.contextProject].join('|');
+}
+
+// The window for the offset and context filters in state, or null when the summary already holds it.
 export function fetchTrend(state) {
-  if (!state.trendOffset) return Promise.resolve(null);
-  return deps.jsonApi('/api/trends?period=' + encodeURIComponent(state.period) + '&offset=' + state.trendOffset);
+  if (!state.trendOffset && !state.contextModel && !state.contextProject) return Promise.resolve(null);
+  return deps.jsonApi('/api/trends?period=' + encodeURIComponent(state.period) + '&offset=' + state.trendOffset
+    + '&model=' + encodeURIComponent(state.contextModel) + '&project=' + encodeURIComponent(state.contextProject));
 }
 
 function fmtDate(iso) {
@@ -45,14 +51,19 @@ export function focusBucket(state, bucket) {
   deps.setPeriod(period);
 }
 
-async function stepTo(state, offset) {
-  const before = state.trendOffset;
-  state.trendOffset = Math.max(0, offset);
+// Change what the charts show and fetch it; a failed read keeps what was on show.
+async function show(state, change) {
+  const before = { trendOffset: state.trendOffset, contextModel: state.contextModel, contextProject: state.contextProject };
+  Object.assign(state, change);
+  const key = trendKey(state);
   try {
-    state.trend = await fetchTrend(state);
+    const trend = await fetchTrend(state);
+    if (key !== trendKey(state)) return;
+    state.trend = trend;
   } catch (exc) {
     console.error(exc);
-    state.trendOffset = before;
+    Object.assign(state, before);
+    deps.renderCharts();
     deps.showToast('Could not load that window. Try again.', 'error');
     return;
   }
@@ -98,9 +109,12 @@ function renderCoverage(coverage) {
 export function initTimeline(d) {
   deps = d;
   const { state } = d;
-  $('trend-older').addEventListener('click', () => stepTo(state, state.trendOffset + 1));
-  $('trend-newer').addEventListener('click', () => stepTo(state, state.trendOffset - 1));
-  $('trend-latest').addEventListener('click', () => stepTo(state, 0));
+  const stepTo = (offset) => show(state, { trendOffset: Math.max(0, offset) });
+  $('trend-older').addEventListener('click', () => stepTo(state.trendOffset + 1));
+  $('trend-newer').addEventListener('click', () => stepTo(state.trendOffset - 1));
+  $('trend-latest').addEventListener('click', () => stepTo(0));
+  $('context-model').addEventListener('change', (e) => show(state, { contextModel: e.target.value }));
+  $('context-project').addEventListener('change', (e) => show(state, { contextProject: e.target.value }));
   $('focus-clear').addEventListener('click', () => {
     const back = state.returnPeriod || 'week';
     state.returnPeriod = null;

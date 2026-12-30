@@ -518,3 +518,9 @@ not_run      = [
     "fleet_ratchets.design_lint_ratchet: its linter and the design spec are in fleet-config, which a host does not have",
     "fleet_ratchets.security_ratchet: its scanners are not on a host by default",
 ]
+
+# Nightly CI on the Mac (project-scaffolding docs/testing/mac-runner.md).
+[ci.nightly]
+python       = "3.14"
+requirements = ["requirements.txt", "requirements-dev.txt"]
+unit         = ["tests", "--ignore=tests/e2e"]

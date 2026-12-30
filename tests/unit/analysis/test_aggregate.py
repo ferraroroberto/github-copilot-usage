@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 
 import pytest
 
 from src.analysis import aggregate
 from src.sources.vscode_parser import RequestRecord
+from tests.conftest import TODAY_NOON
 
 
 def _rec(**kw) -> RequestRecord:
@@ -20,7 +21,7 @@ def _rec(**kw) -> RequestRecord:
         session_id="sess-1",
         session_title="A session",
         request_id="req-1",
-        ts=datetime.now(tz=timezone.utc),
+        ts=TODAY_NOON,
         message="hello",
         mode="agent",
         model_requested="copilot/gpt-5-mini",
@@ -39,7 +40,7 @@ def test_summary_totals_and_breakdowns():
         _rec(),
         _rec(request_id="req-2", model="claude-sonnet-4.5", credits=1.0),
         _rec(request_id="req-3", credits=None),  # unbilled
-        _rec(request_id="req-4", ts=datetime.now(tz=timezone.utc) - timedelta(days=40)),
+        _rec(request_id="req-4", ts=TODAY_NOON - timedelta(days=40)),
     ]
     body = aggregate.get_summary(records, "today")
     t = body["totals"]
@@ -78,7 +79,7 @@ def test_prompt_mix_weighted_by_prompt_tokens():
 
 
 def test_sessions_grouping_and_detail():
-    t0 = datetime.now(tz=timezone.utc)
+    t0 = TODAY_NOON
     records = [
         _rec(ts=t0 - timedelta(minutes=10)),
         _rec(request_id="req-2", ts=t0, model="claude-sonnet-4.5", credits=2.0),

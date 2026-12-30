@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from pathlib import Path
 
 from src.analysis import aggregate, context_window
 from src.sources import cli_parser
 from src.sources.cli_session_store import StoreSnapshot, UsageCall
 from src.sources.vscode_parser import RequestRecord
+from tests.conftest import TODAY_NOON
 
 DOC = Path(__file__).resolve().parents[3] / "docs" / "context-usage.md"
 
@@ -18,7 +19,7 @@ def _rec(n: int = 1, **kw) -> RequestRecord:
     base = dict(
         ide="Code", source="vscode", project_key="p", project_name="p", project_path=None,
         session_id="s", session_title="s", request_id="r%d" % n,
-        ts=datetime.now(tz=timezone.utc) - timedelta(seconds=100 - n), message="", mode="agent",
+        ts=TODAY_NOON - timedelta(seconds=100 - n), message="", mode="agent",
         model_requested="m", model="claude-haiku-4.5", prompt_tokens=1, completion_tokens=1,
         credits=1.0, elapsed_ms=None, context_tokens=50_000,
     )

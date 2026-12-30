@@ -7,7 +7,7 @@ The page's usage-log posts are intercepted so the run writes nothing to the user
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import timedelta, timezone
 from pathlib import Path
 from typing import Iterator, List
 
@@ -24,9 +24,10 @@ from tests.e2e._geometry import (  # noqa: E402
     assert_no_horizontal_overflow,
     assert_no_overlap,
 )
+from tests.conftest import TODAY_NOON  # noqa: E402
 from tests.e2e._surface import surface  # noqa: E402
 
-NOW = datetime.now(tz=timezone.utc)
+NOW = TODAY_NOON.astimezone(timezone.utc)
 DESKTOP = {"width": 1280, "height": 900}
 
 
@@ -105,7 +106,7 @@ def test_the_start_date_leaves_earlier_records_out_and_labels_the_coverage(page)
     page.wait_for_function("document.querySelector('#t-requests').textContent === '6'")
     assert page.locator("#coverage-note").is_hidden()
 
-    start = (date.today() - timedelta(days=10)).isoformat()
+    start = (TODAY_NOON.date() - timedelta(days=10)).isoformat()
     page.click("#settings-btn")
     page.fill("#set-start", start)
     page.wait_for_function("document.querySelector('#coverage-note') && !document.querySelector('#coverage-note').hidden")

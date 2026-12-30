@@ -13,8 +13,9 @@ from src.analysis import aggregate
 from src.explore import request_explorer
 from src.explore.request_explorer import Query, explore
 from src.sources.vscode_parser import RequestRecord
+from tests.conftest import TODAY_NOON
 
-NOW = datetime.now(tz=timezone.utc)
+NOW = TODAY_NOON.astimezone(timezone.utc)
 
 
 def _rec(n: int, **kw) -> RequestRecord:

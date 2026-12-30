@@ -19,12 +19,12 @@ from src import config  # noqa: E402
 from src.analysis import aggregate  # noqa: E402
 from src.sources.vscode_parser import RequestRecord  # noqa: E402
 from src.store import refresh  # noqa: E402
+from tests.conftest import TODAY_NOON  # noqa: E402
 from tests.e2e._geometry import (  # noqa: E402
     assert_min_target,
     assert_no_horizontal_overflow,
     assert_no_overlap,
 )
-from tests.conftest import TODAY_NOON  # noqa: E402
 from tests.e2e._surface import surface  # noqa: E402
 
 NOW = TODAY_NOON.astimezone(timezone.utc)

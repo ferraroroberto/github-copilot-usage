@@ -11,8 +11,9 @@ from starlette.testclient import TestClient
 from src import config
 from src.analysis import aggregate
 from src.store import refresh
+from tests.conftest import TODAY_NOON
 
-TODAY = date.today()
+TODAY = TODAY_NOON.date()
 
 
 def _day(days_ago: int) -> str:

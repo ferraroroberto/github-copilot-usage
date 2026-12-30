@@ -24,7 +24,8 @@ from src import config
 from src.sources.vscode_parser import RequestRecord
 from src.web import remote_access
 
-# Noon local time: a day-bucketed period test cannot straddle midnight.
+# The test session's one day, at noon local time. Records are dated from it and ``_pinned_today`` makes the app
+# agree, so a run that crosses midnight cannot split them.
 TODAY_NOON = datetime.combine(date.today(), clock(12, 0)).astimezone()
 
 PHONE = {"width": 390, "height": 844}
@@ -48,6 +49,25 @@ _port_pool_failures: List[str] = []
 def port_pool_failure(report_text: str) -> Optional[str]:
     """The distinct message when a failure's text names the drained port pool, else None."""
     return PORT_POOL_MESSAGE if PORT_POOL_ERROR in report_text else None
+
+
+class _SessionDate(date):
+    """``date`` as the app sees it under test: ``today()`` is the session's day, not the wall clock's."""
+
+    @classmethod
+    def today(cls) -> date:
+        return TODAY_NOON.date()
+
+
+@pytest.fixture(autouse=True)
+def _pinned_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every module that asks for today gets the day the records are dated from."""
+    from src.analysis import aggregate
+    from src.explore import index_queries
+    from src.store import refresh
+
+    for module in (aggregate, index_queries, refresh):
+        monkeypatch.setattr(module, "date", _SessionDate)
 
 
 @pytest.fixture(autouse=True)

@@ -27,11 +27,12 @@
   --danger-text: #a40e26;
   --card-2: var(--canvas-subtle);
   --input-bg: var(--canvas-subtle);
-  --toggle-knob: #ffffff;
+  --toggle-knob: var(--accent-fg);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius: 16px;
   --radius-pill: 9999px;
+  --radius-code: 6px;       /* rounded.code: inline code and key hints */
   --radius-nav: 30px;
   /* spacing — design.md `spacing` and `rows` roles */
   --space-xs: 4px;
@@ -107,8 +108,8 @@
   --tabbar-bg: rgba(42, 45, 52, 0.55);
   --tabbar-border: rgba(255, 255, 255, 0.14);
   --tabbar-pill: rgba(255, 255, 255, 0.14);
-  --tabbar-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.6);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --tabbar-shadow: 0 10px 30px -6px rgba(1, 4, 9, 0.6);
+  --shadow: 0 8px 24px rgba(1, 4, 9, 0.6);
 }
 
 * { box-sizing: border-box; }
@@ -211,7 +212,7 @@ body {
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.875em; background: var(--neutral-soft); color: var(--fg);
-  border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere;
+  border-radius: var(--radius-code); padding: 1px 6px; overflow-wrap: anywhere;
 }
 
 /* inline Lucide status glyphs (replace emoji in JS-rendered copy) */
@@ -266,6 +267,7 @@ td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border-muted); verti
 tr:last-child td { border-bottom: 0; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .td-trunc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* radius-role-exempt: a 10px legend swatch, too small for any token */
 .model-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: baseline; }
 /* The model name opens the Sessions list narrowed to it, so the button, not the cell's padding,
  * makes each row the 44px target. The focus ring sits inside: the truncating cell clips outside. */
@@ -446,8 +448,8 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .focus-bar .button-surface { flex: none; }
 .coverage-note {
   margin: 0; padding: 8px 12px; font-size: var(--font-label); font-weight: 600; color: var(--attention-text);
-  background: color-mix(in srgb, var(--attention) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--attention) 30%, transparent); border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--attention) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--attention) 28%, transparent); border-radius: var(--r-md);
 }
 
 /* ---- feature blocks: whatever belongs to a block that is switched off (features.js) ---- */

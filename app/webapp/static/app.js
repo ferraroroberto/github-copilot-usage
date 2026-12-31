@@ -606,16 +606,13 @@ function paintSettings(cfg) {
   const pat = $('set-pat-value');
   pat.textContent = patSet ? 'Configured' : 'Not set';
   if (patSet) delete pat.dataset.tone; else pat.dataset.tone = 'attention';
-  // Static copy only (no user data), so innerHTML is safe and lets the env var wear the code chip.
-  $('set-pat-note').innerHTML = 'Add <code>GITHUB_COPILOT_BILLING_PAT</code> to <code>.env</code> for the official billing card.';
-  $('set-pat-note').hidden = patSet;
   const alertReason = cfg.pace_alert_reason;
   const alertValue = $('set-alert-value');
   alertValue.textContent = alertReason ? 'Off' : 'On';
   if (alertReason) alertValue.dataset.tone = 'attention'; else delete alertValue.dataset.tone;
-  setNote($('set-alert-note'), alertReason
-    ? 'Off — ' + alertReason + ', then restart. One message per cycle when the projection reaches your allowance.'
-    : 'One Telegram message per cycle when the projection reaches your allowance. Chat: ' + cfg.pace_alert_chat + '.');
+  // Why it is off, and what to set, is said once: under Available features.
+  setNote($('set-alert-note'), 'One Telegram message per cycle when the projection reaches your allowance.'
+    + (alertReason ? '' : ' Chat: ' + cfg.pace_alert_chat + '.'));
   // The test button is the group's one row, so the group goes with it.
   $('group-alerts').hidden = !!alertReason;
   $('alerts-group').hidden = !!alertReason;
@@ -765,6 +762,7 @@ $('cache-clear').addEventListener('click', async () => {
 const features = initFeatures({
   jsonApi,
   showToast: toast,
+  setNote,
   // The data and the billing card follow the switches, so a toggle re-reads them.
   afterToggle: () => { billing.reset(); refresh(); },
 });

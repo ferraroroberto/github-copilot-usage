@@ -10,7 +10,7 @@ import { setSwitch } from '../_vendored/controls/switch/switch.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function initFeatures({ jsonApi, showToast, afterToggle }) {
+export function initFeatures({ jsonApi, showToast, setNote, afterToggle }) {
   let blocks = [];
   const listeners = [];
 
@@ -33,7 +33,9 @@ export function initFeatures({ jsonApi, showToast, afterToggle }) {
       el.toggleAttribute('data-feature-off', !!block && !block.enabled);
     });
     const missing = blocks.filter((b) => !b.available);
-    $('features-note').textContent = missing.map((b) => b.label + ': ' + b.reason + '.').join(' ');
+    const why = missing.map((b) => b.label + ': ' + b.reason + '.').join(' ');
+    // .env is read once, at start, so a value added there needs a restart.
+    setNote($('features-note'), why.includes('.env') ? why + ' Restart after editing .env.' : why);
     $('features-note').hidden = !missing.length;
     listeners.forEach((fn) => fn());
   }

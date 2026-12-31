@@ -92,6 +92,11 @@ def test_billing_card_off_hides_it_and_stops_its_calls_then_restores_them_and_sa
     assert hint.inner_text() == "Unavailable on this machine"
     note = page.locator("#features-note")
     assert note.is_visible() and "GITHUB_COPILOT_BILLING_PAT" in note.inner_text()
+    # Each setup instruction is said once on the whole page, with its restart step.
+    page_text = page.locator("#settings-dialog").inner_text()
+    assert page_text.count("GITHUB_COPILOT_BILLING_PAT") == 1
+    assert page_text.count("COPILOT_USAGE_TELEGRAM_BOT_TOKEN") == 1
+    assert "Restart after editing .env." in note.inner_text()
 
     _toggle(page, "billing_card", False)
     assert page.locator("#billing-card").is_hidden()

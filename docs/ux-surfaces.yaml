@@ -1136,11 +1136,10 @@ surfaces:
     holds:
       - Billing token with its status
       - Pace alert (Telegram) with its status
-      - footnotes under the group
+      - a footnote on what the pace alert sends
     states:
       - each row exists only while its feature block is on; with both off the group is hidden
-      - the billing note names the environment variable to set while no token is configured
-      - the alert reads Off with the reason when no bot token or chat is set, or the chat file gives none; the note names the chat setting in use when it is on
+      - the alert reads Off when no bot token or chat is set, or the chat file gives none; the note says what the alert sends and, when it is on, names the chat setting in use
     why: facts the page only reads, kept apart from the rows that change something
 
   - id: settings.features
@@ -1159,7 +1158,7 @@ surfaces:
       - a switch applies at once, hides or shows its part of the page and stops or starts its work
       - Update automatically is off by default; when on, the server pulls a new version at its start and the startup prompt offers the restart
     states:
-      - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group
+      - a block this machine cannot run reads "Unavailable on this machine" with the reason under the group, the one place that names what to set, with the restart step when it is a .env value
       - the Update automatically row stays hidden when the server offers no restart, and its hint says when a save was refused
     why: each switch is for this machine only, so a block that cannot run never looks broken
 

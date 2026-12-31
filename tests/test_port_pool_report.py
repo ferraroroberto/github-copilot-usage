@@ -26,8 +26,12 @@ def test_a_failing_run_names_the_port_pool_in_its_report_and_summary(pytester):
             raise RuntimeError("Page.goto: net::ERR_CONNECTION_REFUSED")
         """
     )
-    result = pytester.runpytest_inprocess("-q", "-p", "no:cacheprovider")
+    # No short test summary: it repeats the whole failure reason when CI is set or the terminal is wide.
+    result = pytester.runpytest_inprocess("-q", "-rN", "-p", "no:cacheprovider")
     result.assert_outcomes(failed=2)
-    out = result.stdout.str()
-    assert out.count("PORT POOL EXHAUSTED") == 2  # the failing test's report and the closing summary, not test_other
-    result.stdout.fnmatch_lines(["*port pool*", "*PORT POOL EXHAUSTED*", "*test_drained"])
+    failures, _, summary = result.stdout.str().partition(" port pool ")
+    drained, _, other = failures.partition(" test_other ")
+    assert drained.count("PORT POOL EXHAUSTED") == 1
+    assert "PORT POOL EXHAUSTED" not in other
+    assert summary.count("PORT POOL EXHAUSTED") == 1
+    assert "::test_drained" in summary

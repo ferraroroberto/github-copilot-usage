@@ -149,9 +149,9 @@ function fmtDay(iso) {
   } catch { return ''; }
 }
 
-// A status line can name an environment variable (the server's own reason text);
+// A status line can name an environment variable or the .env file (the server's own reason text);
 // each name is drawn as inline code, never as ordinary prose.
-const ENV_NAME = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
+const ENV_NAME = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|\.env\b/g;
 function setNote(el, text) {
   el.innerHTML = esc(text).replace(ENV_NAME, '<code>$&</code>');
 }

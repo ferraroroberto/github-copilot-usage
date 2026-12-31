@@ -262,3 +262,11 @@ def test_a_send_at_the_servers_log_level_never_logs_the_token(channel, caplog):
     caplog.set_level("INFO")
     _send(Telegram())
     assert "123:abc" not in caplog.text
+
+
+def test_a_missing_token_and_chat_read_as_one_sentence(monkeypatch):
+    for name in (pace_alert.TOKEN_ENV, pace_alert.CHAT_ENV, pace_alert.CHAT_FILE_ENV):
+        monkeypatch.delenv(name, raising=False)
+    reason = pace_alert.channel_reason()
+    assert reason.count("not set") == 1
+    assert pace_alert.TOKEN_ENV in reason and pace_alert.CHAT_ENV in reason

@@ -110,6 +110,8 @@ export function summarizeModelSettings(cfg) {
   return parts.join(' · ') || 'Default';
 }
 
+const CHEVRON = '<svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>';
+
 // What the sheet draws from: the server's catalog, the saved settings and the page's helpers.
 const optionHtml = (view, value, text, selected) =>
   `<option value="${view.esc(value)}"${selected ? ' selected' : ''}>${view.esc(text)}</option>`;
@@ -124,8 +126,9 @@ function mergeField(view, m, aliases, isTarget) {
   // A target written by hand that has no history yet stays selectable, so it can be cleared.
   if (aliases[m.key] && !byKey.has(aliases[m.key])) options.push(optionHtml(view, aliases[m.key], aliases[m.key], true));
   return `
-    <label class="rq-label"><span>Merge into</span>
-      <select data-track="model-merge" class="select-native" data-key="${view.esc(m.key)}" data-field="merge"${isTarget ? ' disabled' : ''}>${options.join('')}</select>
+    <label class="settings-row row-control"><span class="settings-row-label">Merge into</span>
+      <select data-track="model-merge" class="settings-row-select" data-key="${view.esc(m.key)}" data-field="merge"${isTarget ? ' disabled' : ''}>${options.join('')}</select>
+      ${CHEVRON}
     </label>`;
 }
 
@@ -138,11 +141,13 @@ function colourFields(view, m, override) {
   const opacityOptions = [optionHtml(view, '', 'By usage', override.opacity === undefined)].concat(
     levels.map((o) => optionHtml(view, String(o), Math.round(o * 100) + '%', override.opacity === o)));
   return `
-    <label class="rq-label"><span>Colour family</span>
-      <select data-track="model-family" class="select-native" data-key="${view.esc(m.key)}" data-field="family">${familyOptions.join('')}</select>
+    <label class="settings-row row-control"><span class="settings-row-label">Colour family</span>
+      <select data-track="model-family" class="settings-row-select" data-key="${view.esc(m.key)}" data-field="family">${familyOptions.join('')}</select>
+      ${CHEVRON}
     </label>
-    <label class="rq-label"><span>Opacity</span>
-      <select data-track="model-opacity" class="select-native" data-key="${view.esc(m.key)}" data-field="opacity">${opacityOptions.join('')}</select>
+    <label class="settings-row row-control"><span class="settings-row-label">Opacity</span>
+      <select data-track="model-opacity" class="settings-row-select" data-key="${view.esc(m.key)}" data-field="opacity">${opacityOptions.join('')}</select>
+      ${CHEVRON}
     </label>`;
 }
 
@@ -163,7 +168,7 @@ function modelCard(view, m, cfg) {
         <span class="muted">${esc(view.fmtNum(m.requests))} ${m.requests === 1 ? 'request' : 'requests'}</span>
       </div>
       ${spellings || note ? `<p class="mdl-sub muted">${esc([spellings, note].filter(Boolean).join(' · '))}</p>` : ''}
-      <div class="mdl-grid">
+      <div class="row-control-group" data-row-surface="edit">
         ${mergeField(view, m, aliases, absorbed > 0)}
         ${mergedInto ? '' : colourFields(view, m, (cfg.model_colors || {})[m.key] || {})}
       </div>

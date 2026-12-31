@@ -125,7 +125,8 @@ def channel_reason() -> Optional[str]:
         reasons.append("not set: add %s to .env" % TOKEN_ENV)
     problem = resolve_chat().problem
     if problem:
-        reasons.append(problem)
+        # With the token missing too, the sentence already opens with "not set".
+        reasons.append(problem[len("not set: "):] if reasons and problem.startswith("not set: ") else problem)
     if reasons:
         return "; ".join(reasons)
     if httpx is None:

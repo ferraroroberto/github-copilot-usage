@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="_vendored/controls/switch/switch.css">
   <link rel="stylesheet" href="_vendored/shell/fullscreen/fullscreen.css">
   <link rel="stylesheet" href="_vendored/surfaces/settings-group/settings-group.css">
+  <link rel="stylesheet" href="_vendored/controls/row-control/row-control.css">
   <link rel="stylesheet" href="_vendored/controls/select-native/select-native.css">
   <link rel="stylesheet" href="_vendored/surfaces/modal/modal.css">
   <link rel="stylesheet" href="_vendored/access/sign-in/sign-in.css">
@@ -183,6 +184,13 @@
   </symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none">
     <path d="m9 18 6-6-6-6" />
+  </symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none">
+    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+    <path d="m15 5 4 4" />
+  </symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none">
+    <path d="m6 9 6 6 6-6" />
   </symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
@@ -556,13 +564,14 @@
     </div>
     <div class="dialog-meta" id="sd-meta"></div>
     <form id="sd-rename" data-surface="drill.session-rename" autocomplete="off">
-      <div class="row">
-        <span>Name</span>
-        <input class="input-native" id="sd-name" type="text" maxlength="120" placeholder="Custom name" aria-label="Custom session name" enterkeyhint="done">
-      </div>
-      <div class="row" id="sd-name-restore" hidden>
-        <span>Original title</span>
-        <button data-track="session-rename-clear" class="button-ghost" id="sd-name-clear" type="button">Restore title</button>
+      <div class="row-control-group" data-row-surface="edit">
+        <label class="settings-row row-control">
+          <span class="settings-row-label">Name</span>
+          <input class="row-control-input" id="sd-name" type="text" maxlength="120" placeholder="Custom name" aria-label="Custom session name" enterkeyhint="done">
+        </label>
+        <button data-track="session-rename-clear" class="settings-row" id="sd-name-clear" type="button" hidden>
+          <span class="settings-row-label">Restore original title</span>
+        </button>
       </div>
     </form>
     <div id="sd-diagnostics" data-surface="drill.session-diagnostics" hidden></div>
@@ -651,14 +660,14 @@
         <span>Filters</span><span class="badge" id="rq-filter-count" hidden></span>
         <svg class="icon rq-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
       </summary>
-    <div class="rq-filters">
-      <label class="rq-label">Project<select data-track="requests-filter-project" class="select-native rq-control" id="rq-project"></select></label>
-      <label class="rq-label">Model<select data-track="requests-filter-model" class="select-native rq-control" id="rq-model"></select></label>
-      <label class="rq-label">Mode<select data-track="requests-filter-mode" class="select-native rq-control" id="rq-mode"></select></label>
-      <label class="rq-label">Editor<select data-track="requests-filter-ide" class="select-native rq-control" id="rq-ide"></select></label>
-      <label class="rq-label">Result<select data-track="requests-filter-result" class="select-native rq-control" id="rq-result"></select></label>
-      <label class="rq-label">Min credits<input data-track="requests-min-credits" class="input-native rq-control" id="rq-min" type="number" inputmode="decimal" min="0" step="any" placeholder="Any"></label>
-      <label class="rq-label">Max credits<input data-track="requests-max-credits" class="input-native rq-control" id="rq-max" type="number" inputmode="decimal" min="0" step="any" placeholder="Any"></label>
+    <div class="row-control-group" data-row-surface="edit">
+      <label class="settings-row row-control"><span class="settings-row-label">Project</span><select data-track="requests-filter-project" class="settings-row-select" id="rq-project"></select><svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg></label>
+      <label class="settings-row row-control"><span class="settings-row-label">Model</span><select data-track="requests-filter-model" class="settings-row-select" id="rq-model"></select><svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg></label>
+      <label class="settings-row row-control"><span class="settings-row-label">Mode</span><select data-track="requests-filter-mode" class="settings-row-select" id="rq-mode"></select><svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg></label>
+      <label class="settings-row row-control"><span class="settings-row-label">Editor</span><select data-track="requests-filter-ide" class="settings-row-select" id="rq-ide"></select><svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg></label>
+      <label class="settings-row row-control"><span class="settings-row-label">Result</span><select data-track="requests-filter-result" class="settings-row-select" id="rq-result"></select><svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg></label>
+      <label class="settings-row row-control"><span class="settings-row-label">Min credits</span><input data-track="requests-min-credits" class="row-control-input" id="rq-min" type="text" inputmode="decimal" placeholder="Any" autocomplete="off"></label>
+      <label class="settings-row row-control"><span class="settings-row-label">Max credits</span><input data-track="requests-max-credits" class="row-control-input" id="rq-max" type="text" inputmode="decimal" placeholder="Any" autocomplete="off"></label>
     </div>
     <div class="rq-toolbar">
       <button data-track="requests-clear" class="button-surface" id="rq-clear" type="button" hidden>Clear filters</button>
@@ -701,7 +710,7 @@
     </button>
   </header>
 
-  <div class="settings-page-body">
+  <div class="settings-page-body" data-row-surface="settings">
   <h3 class="settings-group-label" id="group-display">Display</h3>
   <section class="card settings-group" data-surface="settings.display" aria-labelledby="group-display">
     <div class="settings-row">
@@ -727,21 +736,25 @@
 
   <h3 class="settings-group-label" id="group-cycle">Billing cycle</h3>
   <section class="card settings-group" data-surface="settings.cycle" aria-labelledby="group-cycle">
-    <label class="settings-row">
+    <label class="settings-row row-control">
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-gauge"></use></svg>
       <span class="settings-row-label">Allowance</span>
       <span class="settings-row-number">
-        <input class="settings-row-input" data-track="setting-allowance" id="set-allowance" type="number" inputmode="numeric" min="0" step="1">
+        <input class="settings-row-input" data-track="setting-allowance" id="set-allowance" type="text" inputmode="numeric" pattern="[0-9]*" data-min="0" data-max="1000000" aria-describedby="set-allowance-error">
         <span class="settings-row-unit">credits</span>
       </span>
+      <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-pencil"></use></svg>
+      <span class="row-control-error" id="set-allowance-error" role="alert" hidden></span>
     </label>
-    <label class="settings-row">
+    <label class="settings-row row-control">
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-calendar-days"></use></svg>
       <span class="settings-row-label">Reset day</span>
       <span class="settings-row-number">
-        <input class="settings-row-input" data-track="setting-reset-day" id="set-reset" type="number" inputmode="numeric" min="1" max="28" step="1">
+        <input class="settings-row-input" data-track="setting-reset-day" id="set-reset" type="text" inputmode="numeric" pattern="[0-9]*" data-min="1" data-max="28" aria-describedby="set-reset-error">
         <span class="settings-row-unit">of month</span>
       </span>
+      <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-pencil"></use></svg>
+      <span class="row-control-error" id="set-reset-error" role="alert" hidden></span>
     </label>
   </section>
   <p class="settings-footnote">Monthly allowance: the total in VS Code's Copilot menu ("Credits X / Y used", enter Y). Plan defaults: Business 300 · Enterprise 1000 · Pro 300 · Pro+ 1500; an org pool can be far larger.</p>
@@ -759,13 +772,15 @@
 
   <h3 class="settings-group-label" id="group-sources">Data sources</h3>
   <section class="card settings-group" data-surface="settings.sources" aria-labelledby="group-sources">
-    <label class="settings-row">
+    <div class="settings-row row-control row-control-dated" id="set-start-row">
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-calendar-days"></use></svg>
       <span class="settings-row-label">Start date</span>
-      <span class="settings-row-number settings-row-number-date">
-        <input class="settings-row-input settings-row-date" data-track="setting-start-date" id="set-start" type="date" aria-label="Telemetry start date">
-      </span>
-    </label>
+      <input class="row-control-input" data-track="setting-start-date" id="set-start" type="text" placeholder="None" aria-label="Telemetry start date">
+      <button data-track="setting-start-pick" type="button" class="icon-button" aria-label="Pick a start date">
+        <svg class="icon icon" aria-hidden="true"><use href="#i-calendar-days"></use></svg>
+      </button>
+      <input data-track="setting-start-picker" class="row-control-date" id="set-start-picker" type="date" tabindex="-1" aria-hidden="true">
+    </div>
     <button data-track="setting-start-clear" class="settings-row" id="set-start-clear" type="button" hidden>
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-x"></use></svg>
       <span class="settings-row-label">Count every record</span>
@@ -790,18 +805,12 @@
   <p class="settings-footnote" id="health-check-note">Not run yet.</p>
 
   <h3 class="settings-group-label" id="group-alerts" data-feature-ui="pace_alert">Alerts</h3>
-  <section class="card settings-group" data-surface="settings.alerts" aria-labelledby="group-alerts" data-feature-ui="pace_alert">
-    <div class="settings-row">
-      <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-bell"></use></svg>
-      <span class="settings-row-label">Pace alert (Telegram)</span>
-      <span class="settings-row-value" id="set-alert-value">Off</span>
-    </div>
-    <button data-track="alert-test" class="settings-row" id="alert-test" type="button" hidden>
+  <section class="card settings-group" id="alerts-group" data-surface="settings.alerts" aria-labelledby="group-alerts" data-feature-ui="pace_alert">
+    <button data-track="alert-test" class="settings-row" id="alert-test" type="button">
       <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-send-horizontal"></use></svg>
       <span class="settings-row-label">Send test message</span>
     </button>
   </section>
-  <p class="settings-footnote" id="set-alert-note" data-feature-ui="pace_alert"></p>
 
   <h3 class="settings-group-label" id="group-features">Available features</h3>
   <section class="card settings-group" data-surface="settings.features" aria-labelledby="group-features">
@@ -845,6 +854,22 @@
   </section>
   <p class="settings-footnote">Each switch is for this machine only and applies at once. Update automatically pulls a new version when the server starts and never restarts it. A block that is off hides its part of the page and stops its work.</p>
   <p class="settings-footnote" id="features-note" hidden></p>
+
+  <h3 class="settings-group-label" id="group-info">Info</h3>
+  <section class="card settings-group" data-surface="settings.info" aria-labelledby="group-info">
+    <div class="settings-row" data-feature-ui="billing_card">
+      <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+      <span class="settings-row-label">Billing token</span>
+      <span class="settings-row-value" id="set-pat-value">Not set</span>
+    </div>
+    <div class="settings-row" data-feature-ui="pace_alert">
+      <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+      <span class="settings-row-label">Pace alert (Telegram)</span>
+      <span class="settings-row-value" id="set-alert-value">Off</span>
+    </div>
+  </section>
+  <p class="settings-footnote" id="set-pat-note" data-feature-ui="billing_card" hidden></p>
+  <p class="settings-footnote" id="set-alert-note" data-feature-ui="pace_alert"></p>
   </div>
 </dialog>
 

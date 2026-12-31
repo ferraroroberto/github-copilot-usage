@@ -7,6 +7,7 @@
  * paging and the facet counts; this module only draws them.
  */
 
+import { parseNumber } from '../_vendored/controls/row-control/number-row.js';
 import { actionRowHtml, esc, splitMeta } from '../shared/rows.js';
 import { commitUrl, composeUrl } from '../shared/url-state.js';
 
@@ -236,7 +237,13 @@ function bindFilters() {
   }
   $('rq-q').addEventListener('input', (e) => debouncedChange(() => ({ q: e.target.value.trim() })));
   for (const [id, key] of [['rq-min', 'min'], ['rq-max', 'max']]) {
-    $(id).addEventListener('input', (e) => debouncedChange(() => ({ [key]: e.target.value.trim() })));
+    // A text field with a decimal keypad: empty means any, and anything but a number is marked, not sent.
+    $(id).addEventListener('input', (e) => {
+      const text = e.target.value.trim();
+      const n = text === '' ? '' : parseNumber(text, { min: 0, max: Infinity, decimal: true });
+      e.target.setAttribute('aria-invalid', String(n === null));
+      if (n !== null) debouncedChange(() => ({ [key]: String(n) }));
+    });
   }
   $('rq-sort').addEventListener('change', (e) => change({ sort: e.target.value, order: 'desc' }));
   $('rq-order').addEventListener('click', () => change({ order: filters.order === 'desc' ? 'asc' : 'desc' }));

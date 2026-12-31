@@ -109,13 +109,16 @@ def test_billing_card_off_hides_it_and_stops_its_calls_then_restores_them_and_sa
     assert len(page.billing_calls) > calls
 
 
-def test_pace_alert_off_hides_the_alerts_group_and_on_restores_it(page):
+def test_pace_alert_off_hides_its_status_and_on_restores_it(page):
+    row = page.locator('.settings-row[data-feature-ui="pace_alert"]')
     _open_settings(page)
-    assert page.locator("#group-alerts").is_visible()
+    assert row.is_visible() and page.locator("#set-alert-note").is_visible()
+    # No bot token here, so there is no test message to send: the Alerts group has no row and stays away.
+    assert page.locator("#group-alerts").is_hidden() and page.locator("#alert-test").is_hidden()
     _toggle(page, "pace_alert", False)
-    assert page.locator("#group-alerts").is_hidden() and page.locator("#set-alert-note").is_hidden()
+    assert row.is_hidden() and page.locator("#set-alert-note").is_hidden()
     _toggle(page, "pace_alert", True)
-    assert page.locator("#group-alerts").is_visible()
+    assert row.is_visible() and page.locator("#set-alert-note").is_visible()
 
 
 def test_usage_log_off_sends_nothing_and_on_sends_again(page):

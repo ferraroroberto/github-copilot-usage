@@ -19,8 +19,12 @@ const CONTEXT_KEY = '<p class="footnote">ctx: share of the model’s context win
 
 const MODEL_FILTER = `
   <div class="filters-group">
-    <label class="filters-label" for="filters-model">Model</label>
-    <select data-track="filters-model" class="select-native" id="filters-model"><option value="">All models</option></select>
+    <div class="row-control-group" data-row-surface="edit">
+      <label class="settings-row row-control"><span class="settings-row-label">Model</span>
+        <select data-track="filters-model" class="settings-row-select" id="filters-model"><option value="">All models</option></select>
+        <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </label>
+    </div>
   </div>`;
 
 // "9:42 PM–10:03 PM", or one time when the session began and ended in the same minute.

@@ -330,13 +330,11 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 
 /* Models sheet: one card per model, the merge / family / opacity choices in a grid of fields. */
 .mdl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
-.mdl { border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; }
+.mdl .row-control-group { margin-top: var(--space-sm); }
+.mdl .settings-row-select:disabled { cursor: default; }
 .mdl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .mdl-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mdl-sub { margin: 2px 0 0; font-size: var(--font-label); overflow-wrap: anywhere; }
-.mdl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px var(--gutter); margin-top: 10px; }
-.mdl-grid .select-native { width: 100%; min-width: 0; }
-.mdl-grid .select-native:disabled { color: var(--fg-muted); cursor: default; }
 
 /* The vendored toast is a manual popover here, so it can sit above an open dialog; the UA's
  * popover box (inset: 0, auto margins) would otherwise pull it to the top of the screen. */
@@ -353,8 +351,6 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .rq-period { margin: 8px 0 12px; width: 100%; }
 .rq-control { width: 100%; min-width: 0; }
 .rq-search { margin-bottom: 12px; }
-.rq-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px var(--gutter); }
-@media (min-width: 560px) { .rq-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .rq-label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: var(--font-label); font-weight: 600; color: var(--fg-muted); }
 .rq-toolbar { display: flex; flex-wrap: wrap; gap: var(--gutter); margin-top: 4px; }
 .rq-summary { margin: 14px 0 4px; font-weight: 600; }
@@ -468,10 +464,12 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
  * An input or select has no ::before to grow its hit area, and the vendored recipes reach the
  * 44px floor on touch only, so every pointer gets real 44px geometry. */
 .input-native, .select-native { height: var(--hit-min); }
-/* The start date shrinks to the room its label leaves, up to 12em: WebKit draws a native date field
- * wider than a phone row, so it has to be told to shrink. */
-.settings-row-number-date { flex: 0 1 auto; min-width: 0; }
-.settings-row-date { width: 100%; max-width: 12em; min-width: 0; text-align: left; -moz-appearance: auto; }
+
+/* An allowance runs to seven digits. */
+.settings-row:has(#set-allowance) { --number-row-width: 8ch; }
+/* Both Info rows belong to feature blocks, so with both off the group goes too. */
+#group-info:has(+ .settings-group > [data-feature-off] + [data-feature-off]),
+#group-info + .settings-group:has(> [data-feature-off] + [data-feature-off]) { display: none; }
 
 /* ---- control row and Filters & sort sheet ----
  * The period stays under the header on every tab; on Sessions the Filters & sort trigger sits
@@ -494,6 +492,5 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .filters-group { padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
 .filters-group + .filters-group { border-top: 1px solid var(--line); }
 .filters-label { font-size: var(--font-label); font-weight: 600; }
-.filters-group .select-native { width: 100%; min-width: 0; }
 .filters-actions { display: flex; gap: 10px; }
 .filters-actions .button-primary { flex: 1 1 auto; }

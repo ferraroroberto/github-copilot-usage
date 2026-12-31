@@ -45,7 +45,7 @@ export function initSessionName({ jsonApi, showToast, reopen, refresh }) {
     saved = detail.custom_name || '';
     $('sd-name').value = saved;
     $('sd-name').placeholder = detail.parsed_title || 'Custom name';
-    $('sd-name-restore').hidden = !saved;
+    $('sd-name-clear').hidden = !saved;
     syncSave();
   };
 }

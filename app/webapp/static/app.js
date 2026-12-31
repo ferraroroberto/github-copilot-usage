@@ -9,6 +9,8 @@
  * the secondary encoding.
  */
 
+import { bindDateRow } from './_vendored/controls/row-control/date-row.js';
+import { bindNumberRow, showNumberRow } from './_vendored/controls/row-control/number-row.js';
 import { buildReadoutText } from './_vendored/shell/page-foot/page-foot.js';
 import { initRestartSheet } from './_vendored/shell/page-foot/restart-sheet.js';
 import { initStartupUpdate } from './_vendored/shell/page-foot/startup-update.js';
@@ -595,10 +597,9 @@ function rootsLabel(roots) {
 
 function paintSettings(cfg) {
   settings = cfg;
-  $('set-allowance').value = cfg.monthly_credits;
-  $('set-reset').value = cfg.cycle_reset_day;
-  $('set-start').value = cfg.telemetry_start_date || '';
-  syncStartClear();
+  showNumberRow($('set-allowance'), cfg.monthly_credits);
+  showNumberRow($('set-reset'), cfg.cycle_reset_day);
+  showStart(cfg.telemetry_start_date || '');
   $('set-roots-value').textContent = rootsLabel(cfg.extra_roots || []);
   $('set-models-value').textContent = summarizeModelSettings(cfg);
   const patSet = !!cfg.billing_pat_configured;
@@ -615,7 +616,9 @@ function paintSettings(cfg) {
   setNote($('set-alert-note'), alertReason
     ? 'Off — ' + alertReason + ', then restart. One message per cycle when the projection reaches your allowance.'
     : 'One Telegram message per cycle when the projection reaches your allowance. Chat: ' + cfg.pace_alert_chat + '.');
-  $('alert-test').hidden = !!alertReason;
+  // The test button is the group's one row, so the group goes with it.
+  $('group-alerts').hidden = !!alertReason;
+  $('alerts-group').hidden = !!alertReason;
 }
 
 const dataStructure = initDataStructureSettings($('group-alerts'));
@@ -631,41 +634,35 @@ $('settings-btn').addEventListener('click', async () => {
 
 $('settings-close').addEventListener('click', () => $('settings-dialog').close());
 
-// A number saves when its field loses focus (the change event); a value out of
-// range snaps to the nearest valid one, an empty or non-numeric one is put back.
-function bindNumberSetting(id, key, min, max, label) {
+// A number row checks itself when the field is left; a refused one is not saved.
+function bindNumberSetting(id, key, label) {
   const el = $(id);
-  el.addEventListener('change', async () => {
-    const n = el.value.trim() === '' ? NaN : Number(el.value);
-    if (!Number.isFinite(n)) { el.value = settings[key]; return; }
-    const value = Math.min(max, Math.max(min, Math.round(n)));
-    el.value = value;
-    if (value === settings[key]) return;
-    if (!(await saveSetting(key, value, label + ' saved'))) el.value = settings[key];
+  bindNumberRow(el, async (value) => {
+    if (!(await saveSetting(key, value, label + ' saved'))) showNumberRow(el, settings[key]);
   });
 }
-bindNumberSetting('set-allowance', 'monthly_credits', 0, 1_000_000, 'Allowance');
-bindNumberSetting('set-reset', 'cycle_reset_day', 1, 28, 'Reset day');
+bindNumberSetting('set-allowance', 'monthly_credits', 'Allowance');
+bindNumberSetting('set-reset', 'cycle_reset_day', 'Reset day');
 
-// The "Count every record" row only exists while a start date is set.
-function syncStartClear() {
-  $('set-start-clear').hidden = !$('set-start').value;
+// The typed field and the native picker hold the same day. The "Count every record" row only exists
+// while a start date is set.
+function showStart(value) {
+  $('set-start').value = value;
+  $('set-start-picker').value = value;
+  $('set-start-clear').hidden = !value;
 }
 
 // An empty value counts every record again; the server refuses a date it cannot read.
-$('set-start').addEventListener('change', async () => {
-  const el = $('set-start');
+async function saveStart(value) {
   const before = settings.telemetry_start_date || '';
-  if (el.value === before) return;
-  const saved = await saveSetting('telemetry_start_date', el.value,
-    el.value ? 'Counting from ' + fmtDay(el.value + 'T00:00:00') : 'Counting every record');
-  if (!saved) el.value = before;
-  syncStartClear();
-});
-$('set-start-clear').addEventListener('click', () => {
-  $('set-start').value = '';
-  $('set-start').dispatchEvent(new Event('change'));
-});
+  if (value === before) return;
+  const saved = await saveSetting('telemetry_start_date', value,
+    value ? 'Counting from ' + fmtDay(value + 'T00:00:00') : 'Counting every record');
+  showStart(saved ? value : before);
+}
+$('set-start').addEventListener('change', () => saveStart($('set-start').value.trim()));
+bindDateRow($('set-start-row'), saveStart);
+$('set-start-clear').addEventListener('click', () => saveStart(''));
 
 $('roots-open').addEventListener('click', () => {
   $('set-roots').value = (settings.extra_roots || []).join('\n');

@@ -764,17 +764,17 @@ surfaces:
       - the Name row of the session sheet
     holds:
       - a name field placeholdered with the parsed title
-      - Restore title, once a custom name is set
+      - Restore original title, once a custom name is set
     does:
       - Save name stays asleep until the name differs from the saved one
       - Save name stores the name in this dashboard's config, never in Copilot's files
-      - Restore title clears the custom name
+      - Restore original title clears the custom name
     states:
       - a failed save toasts "Could not save the name. Try again."
     why: the name lives in config.json so a rename never touches a file the editor owns
     links:
       - to: chrome.toast
-        via: Save name or Restore title
+        via: Save name or Restore original title
 
   - id: drill.session-diagnostics
     area: drill
@@ -986,6 +986,7 @@ surfaces:
       - to: settings.alerts
       - to: settings.features
       - to: shared.security
+      - to: settings.info
 
   - id: settings.display
     area: settings
@@ -1016,9 +1017,8 @@ surfaces:
       - Reset day of the month
       - a footnote with the plan defaults
     does:
-      - a value saves when the field loses focus
-      - a value out of range snaps to the nearest valid one
-      - an empty or non-numeric value is put back
+      - a value saves when the field loses focus or on Enter; Escape puts the stored one back
+      - a value that is empty, not a whole number or out of range stays in the field with the reason under the row, unsaved
     states:
       - a failed save puts the field back and toasts an error
 
@@ -1095,7 +1095,7 @@ surfaces:
       - Clear cache
       - Health check with its last result, and a sentence under the group with the slowest check
     does:
-      - Start date leaves every earlier record out of every total
+      - Start date leaves every earlier record out of every total; it is typed as YYYY-MM-DD or picked from the calendar the row opens
       - Count every record clears the start date
       - Extra storage roots opens the roots sheet
       - Clear cache rebuilds from the files and toasts
@@ -1117,16 +1117,31 @@ surfaces:
     reach:
       - Settings, while the pace alert block is on
     holds:
-      - Pace alert (Telegram) with its status
       - Send test message
-      - a footnote with the reason it is off, when it is, or the name of the chat setting in use, when it is on
     does:
       - Send test message posts to Telegram and toasts the result
     states:
       - the group is hidden when the pace alert block is off
-      - Send test message is hidden while the alert is off
-      - the status reads Off with the reason when no bot token or chat is set, or the chat file gives none
+      - the group is hidden while the alert is off
     why: one message per cycle, sent after Telegram accepted it, so a failed send is retried
+
+  - id: settings.info
+    area: settings
+    title: Info
+    root: data-surface
+    walk:
+      trigger: "#settings-btn"
+    reach:
+      - Settings, at the end of the page, while the billing card or the pace alert block is on
+    holds:
+      - Billing token with its status
+      - Pace alert (Telegram) with its status
+      - footnotes under the group
+    states:
+      - each row exists only while its feature block is on; with both off the group is hidden
+      - the billing note names the environment variable to set while no token is configured
+      - the alert reads Off with the reason when no bot token or chat is set, or the chat file gives none; the note names the chat setting in use when it is on
+    why: facts the page only reads, kept apart from the rows that change something
 
   - id: settings.features
     area: settings
@@ -1159,14 +1174,12 @@ surfaces:
     holds:
       - Password, reading Set, Not set or Unknown
       - Remote access, with the line that says what this server serves and the address to open
-      - Billing token with its status
-      - footnotes
+      - a footnote on remote access
     does:
       - Password opens the Set password sheet
       - Remote access applies when the server restarts
     states:
       - the Remote access hint reads On, Off, This PC only or Applies after restart; its footnote says why the server is on this PC only, for example that no app password is set yet
-      - Billing token and its note exist only while the billing card is on; the note names the environment variable to set
     links:
       - to: shared.set-password
         via: Password

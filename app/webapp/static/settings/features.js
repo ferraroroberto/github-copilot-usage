@@ -33,7 +33,7 @@ export function initFeatures({ jsonApi, showToast, setNote, afterToggle }) {
       el.toggleAttribute('data-feature-off', !!block && !block.enabled);
     });
     const missing = blocks.filter((b) => !b.available);
-    const why = missing.map((b) => b.label + ': ' + b.reason + '.').join(' ');
+    const why = missing.map((b) => b.label + ': ' + b.reason.replace(/^not set: /, '') + '.').join(' ');
     // .env is read once, at start, so a value added there needs a restart.
     setNote($('features-note'), why.includes('.env') ? why + ' Restart after editing .env.' : why);
     $('features-note').hidden = !missing.length;

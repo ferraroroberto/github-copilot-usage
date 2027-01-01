@@ -390,8 +390,9 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .mix-pick {
   width: 100%; min-height: 44px; margin: 0; border: 0; background: none;
   color: inherit; font: inherit; text-align: left; cursor: pointer;
+  /* The fill runs past the text, into the card's padding. */
+  box-shadow: -8px 0 0 var(--row-fill, transparent), 8px 0 0 var(--row-fill, transparent);
 }
-.mix-pick:hover .mix-top > span:first-child { color: var(--accent); }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .chip {
   position: relative; min-height: 36px; padding: 0 12px;

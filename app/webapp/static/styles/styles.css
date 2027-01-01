@@ -157,7 +157,9 @@ body {
   border-radius: var(--r-sm);
 }
 .head-readout::before { content: ""; position: absolute; inset: -5px 0; }
-.head-readout:hover { color: var(--fg); }
+@media (hover: hover) and (pointer: fine) {
+  .head-readout:hover { color: var(--fg); }
+}
 .head-readout:disabled { cursor: progress; }
 .home-head .head-readout + .home-toggle { margin-left: 0; }
 

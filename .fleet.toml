@@ -47,6 +47,7 @@ row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = 
 select-native = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
 action-row = { src = "app/webapp/static/_vendored/controls/action-row", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/action-row" }
 toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/surfaces/toast" }
+reference-link = { src = "app/webapp/static/_vendored/controls/reference-link", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/reference-link" }
 row-menu = { src = "app/webapp/static/_vendored/controls/row-menu", sha = "c30f4fc902bce4f2f882abdd1a0412338d2f2a14", dest = "app/webapp/static/_vendored/controls/row-menu" }
 fullscreen = { src = "app/webapp/static/_vendored/shell/fullscreen", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/fullscreen" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }

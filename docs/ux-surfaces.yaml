@@ -549,7 +549,7 @@ surfaces:
     reach:
       - the Breakdown tab
     holds:
-      - a table of model, requests, credits, share and tokens in and out, one coloured swatch per model, each model name a link-coloured button
+      - a table of model, requests, credits, share and tokens in and out, one coloured swatch per model, each model name a reference link
     does:
       - a model's hover names every spelling merged into it
       - a model name opens the Sessions list narrowed to that model; Back returns here

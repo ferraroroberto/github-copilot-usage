@@ -438,7 +438,7 @@ function renderModelTable(rows) {
   $('model-empty').hidden = rows.length > 0;
   tbody.innerHTML = rows.map((r) => `
     <tr>
-      <td class="td-trunc" title="${esc(modelTitle(r))}"><button type="button" class="model-link" data-track="model-sessions" data-model="${esc(r.model_key)}" aria-label="Sessions that used ${esc(r.model)}"><span class="model-dot" style="background:${colors.colorOf(r.model)}"></span><span class="model-name">${esc(r.model)}</span></button></td>
+      <td class="td-trunc" title="${esc(modelTitle(r))}"><button type="button" class="reference-link" data-track="model-sessions" data-model="${esc(r.model_key)}" aria-label="Sessions that used ${esc(r.model)}"><span class="model-dot" style="background:${colors.colorOf(r.model)}"></span><span class="reference-link-text reference-link-text--truncate">${esc(r.model)}</span></button></td>
       <td class="num">${fmtNum(r.requests)}</td>
       <td class="num">${fmtCredits(r.credits)}</td>
       <td class="num">${r.credits_share_pct}%</td>

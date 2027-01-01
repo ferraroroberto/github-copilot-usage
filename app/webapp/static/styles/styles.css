@@ -269,15 +269,13 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .td-trunc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* radius-role-exempt: a 10px legend swatch, too small for any token */
 .model-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: baseline; }
-/* The model name opens the Sessions list narrowed to it, so the button, not the cell's padding,
- * makes each row the 44px target. The focus ring sits inside: the truncating cell clips outside. */
+/* The model name is a vendored reference link. Its 44px hit area and focus ring both reach outside
+ * the link, and the truncating cell clips them: the row is 44px tall, the first column is inset by
+ * the ring's reach, and a short name is still 44px wide. The link's own gap spaces the dot. */
 #model-table td { vertical-align: middle; padding-block: 0; height: var(--hit-min); }
-.model-link {
-  display: flex; align-items: center; max-width: 100%; min-height: var(--hit-min); min-width: var(--hit-min);
-  padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer;
-}
-.model-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.model-link:focus-visible { outline-offset: -2px; }
+#model-table :is(th, td):first-child { padding-left: var(--space-xs); }
+#model-table .reference-link { min-width: var(--hit-min); }
+#model-table .model-dot { margin-right: 0; }
 .sessions-model-note { margin: 0 0 6px; }
 
 /* ---- rows (vendored action-row) ----

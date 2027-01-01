@@ -16,6 +16,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="playwright is not 
 from src.analysis import aggregate  # noqa: E402
 from src.sources.vscode_parser import RequestRecord  # noqa: E402
 from tests.conftest import TODAY_NOON  # noqa: E402
+from tests.e2e._geometry import assert_min_target  # noqa: E402
 
 
 def _records() -> List[RequestRecord]:
@@ -86,8 +87,15 @@ def test_the_model_filter_narrows_and_reorders_the_list_and_survives_reload_back
 
     # "By model" opens the list narrowed to the tapped model, and Back returns to the table.
     page.click('.tabs .tab[data-tab="breakdown"]')
-    link = page.locator('.model-link[data-model="gpt-5-mini"]')
-    assert link.bounding_box()["height"] >= 44
+    link = page.locator('#model-table .reference-link[data-model="gpt-5-mini"]')
+    assert_min_target(link)
+    # The cell clips, so the expanded area counts only where a tap really lands on the link.
+    link.scroll_into_view_if_needed()
+    assert link.evaluate(
+        "el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;"
+        " return [[0, -21], [0, 21], [-21, 0], [21, 0]].every(([dx, dy]) =>"
+        " el.contains(document.elementFromPoint(x + dx, y + dy))); }"
+    )
     link.click()
     page.wait_for_selector("#pane-sessions:not([hidden])")
     _wait_rows(page, MINI)

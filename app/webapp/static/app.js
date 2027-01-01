@@ -416,7 +416,7 @@ function renderMix(mix, card, container) {
   card.hidden = false;
   // Each row is a button: it opens the drill-down for that label (see insights.js).
   container.innerHTML = mix.map((row) => `
-    <button data-track="context-open-label" class="mix-row mix-pick" type="button" data-label="${esc(row.label)}" aria-haspopup="dialog">
+    <button data-track="context-open-label" class="mix-row mix-pick row-hover" type="button" data-label="${esc(row.label)}" aria-haspopup="dialog">
       <span class="mix-top">
         <span>${esc(row.label)}</span>
         <span class="pct">${row.pct}% · ~${fmtTok(row.est_tokens)} tok</span>
